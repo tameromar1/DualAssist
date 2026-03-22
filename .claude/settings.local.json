@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm create:*)",
+      "Bash(cp -r dualassist-temp/* .)",
+      "Bash(cp dualassist-temp/.gitignore .)",
+      "Bash(rm -rf dualassist-temp)",
+      "Bash(npm install:*)",
+      "Bash(cd:*)",
+      "Bash(npx vite:*)",
+      "Bash(npx tsc:*)",
+      "Bash(npm ls:*)",
+      "Bash(npm run:*)",
+      "Bash(npm list:*)",
+      "Bash(timeout 5)",
+      "Bash(python3 .claude/skills/ui-ux-pro-max/scripts/search.py \"AI SaaS education coding dark mode glassmorphism\" --design-system --persist -p \"DualAssist\")",
+      "Bash(python3 .claude/skills/ui-ux-pro-max/scripts/search.py \"glassmorphism dark\" --domain style)",
+      "Bash(python3 .claude/skills/ui-ux-pro-max/scripts/search.py \"IDE code editor dark\" --domain style)",
+      "Bash(supabase functions:*)",
+      "Bash(npx supabase:*)"
+    ]
+  }
+}

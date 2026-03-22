@@ -1,0 +1,803 @@
+@import "tailwindcss";
+@import "./styles/design-system.css";
+
+/* ============================================
+   DualAssist — Global Theme & Glassmorphism
+   ============================================ */
+
+@theme {
+  --color-dark-bg: #0A0A0F;
+  --color-dark-surface: #0D0D18;
+  --color-dark-border: rgba(255, 255, 255, 0.08);
+  --color-purple-accent: #7C3AED;
+  --color-purple-glow: rgba(124, 58, 237, 0.4);
+  --color-teal-accent: #14B8A6;
+  --color-teal-glow: rgba(20, 184, 166, 0.4);
+  --color-ide-bg: #0D0F14;
+  --color-glass-bg: rgba(255, 255, 255, 0.04);
+  --color-glass-border: rgba(255, 255, 255, 0.08);
+  --color-glass-bg-hover: rgba(255, 255, 255, 0.08);
+}
+
+/* Base styles */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Global placeholder color */
+::placeholder {
+  color: rgba(255, 255, 255, 0.3) !important;
+  opacity: 1;
+}
+
+/* Global input/textarea text color */
+input, textarea {
+  color: #fff;
+  background: transparent;
+}
+
+/* Remove textarea blue outline on focus */
+textarea:focus {
+  outline: none;
+}
+
+html, body {
+  height: 100%;
+  width: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: #0A0A0F !important;
+}
+
+#root {
+  height: 100%;
+  width: 100%;
+  overflow: clip;
+}
+
+* {
+  font-family: 'Inter', sans-serif !important;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0px 1000px #1a1a2e inset !important;
+  -webkit-text-fill-color: white !important;
+  caret-color: white !important;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: var(--color-dark-bg);
+  color: #ffffff;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ============================================
+   Glassmorphism Utility Classes
+   ============================================ */
+
+.glass {
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.glass-hover:hover {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.glass-strong {
+  background: rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+}
+
+/* Elevated glass — for modals, dropdowns */
+.glass-elevated {
+  background: rgba(16, 16, 28, 0.92);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255,255,255,0.05) inset;
+}
+
+/* Card glass — for content cards (quiz, flashcard, suggestions) */
+.glass-card {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.2), 0 1px 0 rgba(255,255,255,0.04) inset;
+}
+
+.glass-input {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.glass-input:focus {
+  border-color: rgba(124, 58, 237, 0.6);
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.12), 0 0 20px rgba(124, 58, 237, 0.1);
+}
+
+/* ============================================
+   Glow Border Variants
+   ============================================ */
+
+.glow-border-purple {
+  border-color: rgba(124, 58, 237, 0.45);
+  box-shadow: 0 0 16px rgba(124, 58, 237, 0.15), 0 0 40px rgba(124, 58, 237, 0.06);
+}
+
+.glow-border-teal {
+  border-color: rgba(20, 184, 166, 0.45);
+  box-shadow: 0 0 16px rgba(20, 184, 166, 0.15), 0 0 40px rgba(20, 184, 166, 0.06);
+}
+
+/* ============================================
+   Gradient Text
+   ============================================ */
+
+.text-gradient-purple {
+  background: linear-gradient(135deg, #A78BFA 0%, #7C3AED 50%, #EC4899 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.text-gradient-teal {
+  background: linear-gradient(135deg, #2DD4BF 0%, #14B8A6 50%, #38BDF8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ============================================
+   Radial Glow Backgrounds
+   ============================================ */
+
+.bg-radial-purple {
+  background: radial-gradient(
+    ellipse 70% 55% at 50% 45%,
+    rgba(124, 58, 237, 0.1) 0%,
+    rgba(139, 92, 246, 0.04) 50%,
+    transparent 75%
+  );
+}
+
+.bg-radial-teal {
+  background: radial-gradient(
+    ellipse 70% 55% at 50% 45%,
+    rgba(20, 184, 166, 0.1) 0%,
+    rgba(45, 212, 191, 0.04) 50%,
+    transparent 75%
+  );
+}
+
+/* ============================================
+   Custom Scrollbar
+   ============================================ */
+
+::-webkit-scrollbar {
+  width: 3px;
+  height: 3px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 2px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+/* ============================================
+   Text Selection
+   ============================================ */
+
+::selection {
+  background: rgba(124, 58, 237, 0.35);
+  color: #fff;
+}
+
+/* ============================================
+   Smooth scroll
+   ============================================ */
+
+* {
+  scroll-behavior: smooth;
+}
+
+/* ============================================
+   Skeleton loader animation
+   ============================================ */
+
+@keyframes skeleton-pulse {
+  0%, 100% { opacity: 0.3; }
+  50%       { opacity: 0.6; }
+}
+
+.skeleton {
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 6px;
+  animation: skeleton-pulse 1.8s ease-in-out infinite;
+}
+
+/* ============================================
+   Typing dots animation
+   ============================================ */
+
+@keyframes typing-bounce {
+  0%, 100% { transform: translateY(0); opacity: 0.4; }
+  50%       { transform: translateY(-5px); opacity: 1; }
+}
+
+/* ============================================
+   Purple Gradient Button
+   ============================================ */
+
+.btn-purple {
+  background: linear-gradient(135deg, #7C3AED 0%, #6D28D9 60%, #5B21B6 100%);
+  color: white;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 16px rgba(124, 58, 237, 0.3);
+}
+
+.btn-purple:hover {
+  background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 60%, #6D28D9 100%);
+  box-shadow: 0 6px 24px rgba(124, 58, 237, 0.45), 0 0 0 1px rgba(167,139,250,0.2);
+  transform: translateY(-1px);
+}
+
+.btn-purple:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 8px rgba(124, 58, 237, 0.3);
+}
+
+/* ============================================
+   Glow Border Animation
+   ============================================ */
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.4; }
+}
+
+@keyframes glow-pulse {
+  0%, 100% {
+    box-shadow: 0 0 12px rgba(124, 58, 237, 0.3), 0 0 24px rgba(124, 58, 237, 0.1);
+  }
+  50% {
+    box-shadow: 0 0 24px rgba(124, 58, 237, 0.5), 0 0 48px rgba(124, 58, 237, 0.2);
+  }
+}
+
+.glow-border {
+  animation: glow-pulse 2.5s ease-in-out infinite;
+  border-color: var(--color-purple-accent);
+}
+
+/* ============================================
+   Aurora Background Animation
+   ============================================ */
+
+@keyframes aurora-1 {
+  0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.6; }
+  33%       { transform: translate(30px, -20px) scale(1.1); opacity: 0.8; }
+  66%       { transform: translate(-20px, 10px) scale(0.95); opacity: 0.5; }
+}
+
+@keyframes aurora-2 {
+  0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.5; }
+  33%       { transform: translate(-25px, 15px) scale(1.05); opacity: 0.7; }
+  66%       { transform: translate(15px, -25px) scale(0.98); opacity: 0.4; }
+}
+
+/* ============================================
+   Float animation for orb
+   ============================================ */
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-8px); }
+}
+
+/* ============================================
+   Shimmer animation
+   ============================================ */
+
+@keyframes shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+.shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(255,255,255,0.03) 0%,
+    rgba(255,255,255,0.08) 50%,
+    rgba(255,255,255,0.03) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 2s ease-in-out infinite;
+}
+
+/* ============================================
+   Iridescent Orb
+   ============================================ */
+
+.orb {
+  position: relative;
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  animation: float 5s ease-in-out infinite;
+}
+
+.orb-core {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 28% 28%, rgba(255, 255, 255, 0.3) 0%, transparent 45%),
+    radial-gradient(circle at 72% 65%, rgba(124, 58, 237, 0.7) 0%, transparent 45%),
+    radial-gradient(circle at 35% 72%, rgba(236, 72, 153, 0.6) 0%, transparent 45%),
+    radial-gradient(circle at 65% 28%, rgba(56, 189, 248, 0.6) 0%, transparent 45%),
+    radial-gradient(circle at 50% 50%, rgba(20, 184, 166, 0.5) 0%, transparent 55%),
+    radial-gradient(circle at 80% 80%, rgba(139, 92, 246, 0.4) 0%, transparent 40%);
+  animation: orb-shimmer 7s ease-in-out infinite, orb-breathe 4.5s ease-in-out infinite;
+}
+
+.orb-glass {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 32% 22%,
+    rgba(255, 255, 255, 0.4) 0%,
+    rgba(255, 255, 255, 0.08) 35%,
+    transparent 65%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.25);
+}
+
+.orb-glow {
+  position: absolute;
+  inset: -40px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(124, 58, 237, 0.2) 0%,
+    rgba(139, 92, 246, 0.1) 35%,
+    rgba(236, 72, 153, 0.06) 55%,
+    transparent 70%
+  );
+  animation: orb-glow-pulse 4.5s ease-in-out infinite;
+  filter: blur(24px);
+}
+
+/* Particle ring around orb */
+.orb-ring {
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 1px solid rgba(124, 58, 237, 0.15);
+  animation: orb-ring-spin 12s linear infinite;
+}
+
+.orb-ring::before {
+  content: '';
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(167, 139, 250, 0.8);
+  top: 50%;
+  right: -3px;
+  transform: translateY(-50%);
+  box-shadow: 0 0 8px rgba(167, 139, 250, 0.6);
+}
+
+@keyframes orb-ring-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+@keyframes orb-shimmer {
+  0%   { filter: hue-rotate(0deg) brightness(1); }
+  33%  { filter: hue-rotate(25deg) brightness(1.08); }
+  66%  { filter: hue-rotate(-15deg) brightness(0.95); }
+  100% { filter: hue-rotate(0deg) brightness(1); }
+}
+
+@keyframes orb-breathe {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.07); }
+}
+
+@keyframes orb-glow-pulse {
+  0%, 100% { opacity: 0.5; transform: scale(1); }
+  50%      { opacity: 1; transform: scale(1.15); }
+}
+
+/* ============================================
+   Ensure body background stays dark
+   ============================================ */
+
+body {
+  background-color: #0A0A0F !important;
+}
+
+/* ============================================
+   GlowButton — Reusable Conic Gradient Glow Wrapper
+   ============================================ */
+
+@keyframes glow-btn-spin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to   { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+@keyframes glow-btn-spin-rev {
+  from { transform: translate(-50%, -50%) rotate(360deg); }
+  to   { transform: translate(-50%, -50%) rotate(0deg); }
+}
+
+.glow-btn-root {
+  position: relative;
+  display: inline-flex;
+  /* isolation: isolate creates a local stacking context so glow-btn-clip's
+     z-index is scoped here and NEVER overlaps adjacent sibling elements */
+  isolation: isolate;
+}
+
+.glow-btn-clip {
+  position: absolute;
+  inset: -2px;
+  overflow: hidden;
+  z-index: -1; /* behind content within the isolated stacking context */
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+/* Trigger on hover or force-show */
+.glow-btn-root:hover .glow-btn-clip,
+.glow-btn-force .glow-btn-clip {
+  opacity: 1;
+}
+
+.glow-btn-layer {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.glow-btn-content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+}
+
+/* ── Purple variant ────────────────────────── */
+.glow-btn-purple .glow-btn-layer-1 {
+  width: 500px; height: 500px;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    rgba(124, 58, 237, 0.85) 60deg,
+    rgba(167, 139, 250, 0.65) 120deg,
+    transparent 180deg
+  );
+  animation: glow-btn-spin 2.5s linear infinite;
+  filter: blur(8px);
+}
+.glow-btn-purple .glow-btn-layer-2 {
+  width: 450px; height: 450px;
+  background: conic-gradient(
+    from 180deg,
+    transparent 0deg,
+    rgba(236, 72, 153, 0.65) 60deg,
+    rgba(124, 58, 237, 0.5) 120deg,
+    transparent 180deg
+  );
+  animation: glow-btn-spin-rev 3.5s linear infinite;
+  filter: blur(12px);
+}
+
+/* ── Green variant ─────────────────────────── */
+.glow-btn-green .glow-btn-layer-1 {
+  width: 500px; height: 500px;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    rgba(16, 185, 129, 0.85) 60deg,
+    rgba(52, 211, 153, 0.65) 120deg,
+    transparent 180deg
+  );
+  animation: glow-btn-spin 2.5s linear infinite;
+  filter: blur(8px);
+}
+.glow-btn-green .glow-btn-layer-2 {
+  width: 450px; height: 450px;
+  background: conic-gradient(
+    from 180deg,
+    transparent 0deg,
+    rgba(5, 150, 105, 0.6) 60deg,
+    rgba(16, 185, 129, 0.4) 120deg,
+    transparent 180deg
+  );
+  animation: glow-btn-spin-rev 3.5s linear infinite;
+  filter: blur(12px);
+}
+
+/* ── Teal variant ──────────────────────────── */
+.glow-btn-teal .glow-btn-layer-1 {
+  width: 500px; height: 500px;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    rgba(20, 184, 166, 0.85) 60deg,
+    rgba(45, 212, 191, 0.65) 120deg,
+    transparent 180deg
+  );
+  animation: glow-btn-spin 2.5s linear infinite;
+  filter: blur(8px);
+}
+.glow-btn-teal .glow-btn-layer-2 {
+  width: 450px; height: 450px;
+  background: conic-gradient(
+    from 180deg,
+    transparent 0deg,
+    rgba(56, 189, 248, 0.55) 60deg,
+    rgba(20, 184, 166, 0.4) 120deg,
+    transparent 180deg
+  );
+  animation: glow-btn-spin-rev 3.5s linear infinite;
+  filter: blur(12px);
+}
+
+/* ── Subtle variant ────────────────────────── */
+.glow-btn-subtle .glow-btn-layer-1 {
+  width: 500px; height: 500px;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    rgba(124, 58, 237, 0.45) 60deg,
+    rgba(167, 139, 250, 0.3) 120deg,
+    transparent 180deg
+  );
+  animation: glow-btn-spin 3s linear infinite;
+  filter: blur(10px);
+}
+.glow-btn-subtle .glow-btn-layer-2 {
+  width: 400px; height: 400px;
+  background: conic-gradient(
+    from 90deg,
+    transparent 0deg,
+    rgba(255, 255, 255, 0.18) 55deg,
+    transparent 110deg
+  );
+  animation: glow-btn-spin-rev 4s linear infinite;
+  filter: blur(14px);
+}
+/* Subtle variant shows at lower opacity on hover */
+.glow-btn-subtle:hover .glow-btn-clip {
+  opacity: 0.65;
+}
+
+/* ── Red variant (wrong quiz answer) ──────── */
+.glow-btn-red .glow-btn-layer-1 {
+  width: 500px; height: 500px;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    rgba(239, 68, 68, 0.75) 60deg,
+    rgba(252, 165, 165, 0.55) 120deg,
+    transparent 180deg
+  );
+  animation: glow-btn-spin 2.5s linear infinite;
+  filter: blur(8px);
+}
+.glow-btn-red .glow-btn-layer-2 {
+  width: 450px; height: 450px;
+  background: conic-gradient(
+    from 180deg,
+    transparent 0deg,
+    rgba(220, 38, 38, 0.5) 55deg,
+    transparent 120deg
+  );
+  animation: glow-btn-spin-rev 3.5s linear infinite;
+  filter: blur(12px);
+}
+
+/* ============================================
+   Tailwind v4 custom utilities
+   ============================================ */
+
+@layer utilities {
+  .animate-spin-slow {
+    animation: spin 3s linear infinite;
+  }
+}
+
+/* ============================================
+   Animated Glowing Search Bar
+   ============================================ */
+
+@keyframes agsb-rotate {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to   { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+@keyframes agsb-rotate-rev {
+  from { transform: translate(-50%, -50%) rotate(360deg); }
+  to   { transform: translate(-50%, -50%) rotate(0deg); }
+}
+
+.agsb-glow-1,
+.agsb-glow-2,
+.agsb-glow-3 {
+  position: absolute;
+  width: 500px;
+  height: 500px;
+  left: 50%;
+  top: 50%;
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+
+.agsb-glow-1 {
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    rgba(124, 58, 237, 0.7) 60deg,
+    rgba(167, 139, 250, 0.5) 120deg,
+    transparent 180deg
+  );
+  animation: agsb-rotate 3s linear infinite;
+  filter: blur(8px);
+  transform: translate(-50%, -50%);
+}
+
+.agsb-glow-2 {
+  background: conic-gradient(
+    from 180deg,
+    transparent 0deg,
+    rgba(20, 184, 166, 0.5) 60deg,
+    rgba(45, 212, 191, 0.3) 120deg,
+    transparent 180deg
+  );
+  animation: agsb-rotate-rev 4s linear infinite;
+  filter: blur(12px);
+  transform: translate(-50%, -50%);
+}
+
+.agsb-glow-3 {
+  background: conic-gradient(
+    from 90deg,
+    transparent 0deg,
+    rgba(236, 72, 153, 0.4) 45deg,
+    rgba(124, 58, 237, 0.3) 90deg,
+    transparent 150deg
+  );
+  animation: agsb-rotate 5s linear infinite;
+  filter: blur(16px);
+  transform: translate(-50%, -50%);
+}
+
+/* Show glow on focus-within */
+.agsb-root:focus-within .agsb-glow-1,
+.agsb-root:focus-within .agsb-glow-2,
+.agsb-root:focus-within .agsb-glow-3 {
+  opacity: 1;
+}
+
+/* Hover — subtle preview */
+.agsb-root:hover .agsb-glow-1,
+.agsb-root:hover .agsb-glow-2,
+.agsb-root:hover .agsb-glow-3 {
+  opacity: 0.45;
+}
+
+/* Container border on focus */
+.agsb-root:focus-within .agsb-container {
+  border-color: rgba(124, 58, 237, 0.5) !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.12);
+}
+
+/* Icon color on focus */
+.agsb-root:focus-within .agsb-icon {
+  color: rgba(167, 139, 250, 0.8) !important;
+}
+
+/* ============================================
+   Chat input glow (Study Mode)
+   ============================================ */
+
+@keyframes chat-glow-rotate {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to   { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+.chat-input-glow-wrap {
+  position: relative;
+  border-radius: 16px;
+}
+
+/* Clipping shell — overflow hidden here only clips the spinning gradient,
+   not the glass card itself (which is a sibling, not a child) */
+.chat-input-glow-clip {
+  position: absolute;
+  inset: -2px;
+  border-radius: 18px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.chat-input-glow-clip::before {
+  content: '';
+  position: absolute;
+  width: 800px;
+  height: 800px;
+  left: 50%;
+  top: 50%;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    rgba(124, 58, 237, 0.55) 60deg,
+    rgba(167, 139, 250, 0.35) 120deg,
+    transparent 180deg,
+    transparent 220deg,
+    rgba(20, 184, 166, 0.35) 280deg,
+    transparent 340deg
+  );
+  animation: chat-glow-rotate 4s linear infinite;
+  filter: blur(8px);
+  transform: translate(-50%, -50%);
+}
+
+.chat-input-glow-wrap:focus-within .chat-input-glow-clip {
+  opacity: 1;
+}
+
+.chat-input-glow-wrap:hover .chat-input-glow-clip {
+  opacity: 0.45;
+}
+
+.chat-input-inner {
+  position: relative;
+  z-index: 1;
+}

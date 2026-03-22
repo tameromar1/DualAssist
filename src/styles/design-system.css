@@ -1,0 +1,162 @@
+/* ============================================
+   DualAssist — Design System CSS Variables
+   Generated from MASTER.md + Study/Project Mode specs
+   ============================================ */
+
+:root {
+  /* ── Color Palette ── */
+  --color-primary: #2563EB;
+  --color-secondary: #3B82F6;
+  --color-cta: #F97316;
+  --color-background: #F8FAFC;
+  --color-text: #1E293B;
+
+  /* ── Dark Mode Core ── */
+  --color-dark-bg: #0A0A0F;
+  --color-dark-surface: #0D0D18;
+  --color-dark-elevated: #12121F;
+  --color-dark-card: #14142A;
+  --color-dark-border: rgba(255, 255, 255, 0.08);
+  --color-dark-border-hover: rgba(255, 255, 255, 0.14);
+
+  /* ── Study Mode (Purple) ── */
+  --color-purple-accent: #7C3AED;
+  --color-purple-light: #8B5CF6;
+  --color-purple-dark: #6D28D9;
+  --color-purple-deeper: #5B21B6;
+  --color-purple-glow: rgba(124, 58, 237, 0.4);
+  --color-purple-subtle: rgba(124, 58, 237, 0.12);
+  --color-purple-border: rgba(124, 58, 237, 0.3);
+
+  /* ── Project Mode (Teal) ── */
+  --color-teal-accent: #14B8A6;
+  --color-teal-light: #2DD4BF;
+  --color-teal-dark: #0D9488;
+  --color-teal-glow: rgba(20, 184, 166, 0.4);
+  --color-teal-subtle: rgba(20, 184, 166, 0.12);
+  --color-teal-border: rgba(20, 184, 166, 0.3);
+
+  /* ── IDE Colors ── */
+  --color-ide-bg: #0D0F14;
+  --color-ide-sidebar: #111318;
+  --color-ide-panel: #0F1117;
+  --color-ide-tab: #1A1D26;
+  --color-ide-tab-active: #0D0F14;
+  --color-ide-border: rgba(255, 255, 255, 0.06);
+
+  /* ── Glassmorphism ── */
+  --glass-bg: rgba(255, 255, 255, 0.04);
+  --glass-bg-hover: rgba(255, 255, 255, 0.08);
+  --glass-bg-strong: rgba(255, 255, 255, 0.07);
+  --glass-bg-elevated: rgba(16, 16, 28, 0.92);
+  --glass-bg-card: rgba(255, 255, 255, 0.03);
+  --glass-bg-input: rgba(255, 255, 255, 0.05);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-border-hover: rgba(255, 255, 255, 0.14);
+  --glass-border-focus: rgba(124, 58, 237, 0.5);
+  --glass-blur: 12px;
+  --glass-blur-strong: 20px;
+  --glass-blur-elevated: 24px;
+
+  /* ── Typography ── */
+  --font-heading: 'Inter', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+
+  /* ── Font Scale ── */
+  --text-xs: 0.75rem;       /* 12px */
+  --text-sm: 0.875rem;      /* 14px */
+  --text-base: 1rem;        /* 16px */
+  --text-lg: 1.125rem;      /* 18px */
+  --text-xl: 1.25rem;       /* 20px */
+  --text-2xl: 1.5rem;       /* 24px */
+  --text-3xl: 1.875rem;     /* 30px */
+  --text-4xl: 2.25rem;      /* 36px */
+  --text-5xl: 3rem;         /* 48px */
+
+  /* ── Font Weights ── */
+  --font-light: 300;
+  --font-regular: 400;
+  --font-medium: 500;
+  --font-semibold: 600;
+  --font-bold: 700;
+
+  /* ── Line Heights ── */
+  --leading-tight: 1.25;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.75;
+
+  /* ── Spacing Scale (4px base) ── */
+  --space-xs: 0.25rem;      /* 4px */
+  --space-sm: 0.5rem;       /* 8px */
+  --space-md: 1rem;         /* 16px */
+  --space-lg: 1.5rem;       /* 24px */
+  --space-xl: 2rem;         /* 32px */
+  --space-2xl: 3rem;        /* 48px */
+  --space-3xl: 4rem;        /* 64px */
+
+  /* ── Border Radius ── */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+  --radius-full: 9999px;
+
+  /* ── Shadows ── */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+  --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.15);
+  --shadow-glow-purple: 0 0 20px rgba(124, 58, 237, 0.25), 0 0 40px rgba(124, 58, 237, 0.1);
+  --shadow-glow-teal: 0 0 20px rgba(20, 184, 166, 0.25), 0 0 40px rgba(20, 184, 166, 0.1);
+  --shadow-glass: 0 4px 24px rgba(0, 0, 0, 0.2), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+  --shadow-elevated: 0 16px 48px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+
+  /* ── Transitions ── */
+  --transition-fast: 150ms ease;
+  --transition-normal: 200ms ease;
+  --transition-slow: 300ms ease;
+  --transition-spring: 400ms cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* ── Z-Index Scale ── */
+  --z-base: 0;
+  --z-dropdown: 10;
+  --z-sticky: 20;
+  --z-overlay: 30;
+  --z-modal: 40;
+  --z-toast: 50;
+  --z-tooltip: 60;
+
+  /* ── Layout ── */
+  --sidebar-width: 260px;
+  --sidebar-collapsed: 0px;
+  --topbar-height: 52px;
+  --input-bar-height: auto;
+  --chat-max-width: 720px;
+  --content-max-width: 1200px;
+
+  /* ── Breakpoints (for reference) ── */
+  /* mobile: 375px */
+  /* tablet: 768px */
+  /* desktop: 1024px */
+  /* wide: 1440px */
+
+  /* ── Status Colors ── */
+  --color-success: #22C55E;
+  --color-success-subtle: rgba(34, 197, 94, 0.12);
+  --color-error: #EF4444;
+  --color-error-subtle: rgba(239, 68, 68, 0.12);
+  --color-warning: #F59E0B;
+  --color-warning-subtle: rgba(245, 158, 11, 0.12);
+  --color-info: #3B82F6;
+  --color-info-subtle: rgba(59, 130, 246, 0.12);
+
+  /* ── Text Colors ── */
+  --text-primary: #FFFFFF;
+  --text-secondary: rgba(255, 255, 255, 0.7);
+  --text-tertiary: rgba(255, 255, 255, 0.45);
+  --text-disabled: rgba(255, 255, 255, 0.25);
+  --text-link: #8B5CF6;
+  --text-link-hover: #A78BFA;
+}
