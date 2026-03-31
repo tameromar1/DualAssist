@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>DualAssist - Study Mode</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&amp;family=Manrope:wght@200..800&amp;family=Space+Grotesk:wght@300..700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "surface-container-low": "#1c1b1b",
+                        "on-secondary-fixed": "#1c1c17",
+                        "on-tertiary-fixed-variant": "#2f3aa3",
+                        "inverse-on-surface": "#313030",
+                        "on-primary": "#4d2700",
+                        "secondary-fixed-dim": "#cac6bf",
+                        "secondary-fixed": "#e6e2db",
+                        "surface-container-highest": "#353534",
+                        "error-container": "#93000a",
+                        "tertiary-fixed-dim": "#bdc2ff",
+                        "surface-container-lowest": "#0e0e0e",
+                        "inverse-primary": "#845326",
+                        "primary-container": "#c68b59",
+                        "primary": "#fab983",
+                        "secondary-container": "#484742",
+                        "inverse-surface": "#e5e2e1",
+                        "on-secondary": "#31302c",
+                        "on-tertiary-fixed": "#000767",
+                        "surface": "#131313",
+                        "on-background": "#e5e2e1",
+                        "secondary": "#cac6bf",
+                        "primary-fixed-dim": "#fab983",
+                        "primary-fixed": "#ffdcc2",
+                        "on-tertiary-container": "#121d8c",
+                        "tertiary": "#bdc2ff",
+                        "on-tertiary": "#131e8c",
+                        "on-secondary-fixed-variant": "#484742",
+                        "on-primary-fixed": "#2e1500",
+                        "surface-tint": "#fab983",
+                        "on-error-container": "#ffdad6",
+                        "outline": "#9e8e82",
+                        "tertiary-fixed": "#e0e0ff",
+                        "on-secondary-container": "#b8b5ae",
+                        "surface-container": "#201f1f",
+                        "outline-variant": "#51443b",
+                        "tertiary-container": "#838efa",
+                        "surface-container-high": "#2a2a2a",
+                        "on-surface": "#e5e2e1",
+                        "surface-dim": "#131313",
+                        "surface-bright": "#393939",
+                        "on-primary-fixed-variant": "#683c11",
+                        "error": "#ffb4ab",
+                        "surface-variant": "#353534",
+                        "on-surface-variant": "#d6c3b6",
+                        "background": "#131313",
+                        "on-error": "#690005",
+                        "on-primary-container": "#4c2600"
+                    },
+                    fontFamily: {
+                        "headline": ["Newsreader"],
+                        "body": ["Manrope"],
+                        "label": ["Space Grotesk"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            background-color: #131313;
+            color: #e5e2e1;
+            font-family: 'Manrope', sans-serif;
+        }
+    </style>
+</head>
+<body class="flex min-h-screen overflow-hidden">
+<!-- SideNavBar (Authority: JSON & Design System) -->
+<aside class="bg-gradient-to-r from-[#131313] to-[#1c1c1c] h-screen w-64 fixed left-0 top-0 z-40 flex flex-col border-r border-[#51443b]/20 font-['Manrope'] text-sm tracking-wide">
+<div class="p-8 flex items-center gap-3">
+<div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-on-primary text-xl" data-icon="auto_stories">auto_stories</span>
+</div>
+<div>
+<h1 class="font-['Newsreader'] text-xl text-[#fab983]">DualAssist</h1>
+<p class="text-[10px] uppercase tracking-[0.2em] text-outline">Study Mode</p>
+</div>
+</div>
+<div class="px-4 mb-8">
+<button class="w-full py-3 px-4 rounded-lg bg-gradient-to-br from-[#fab983] to-[#c68b59] text-on-primary font-bold flex items-center justify-center gap-2 hover:opacity-90 transition-all">
+<span class="material-symbols-outlined text-lg" data-icon="add">add</span>
+<span>New Session</span>
+</button>
+</div>
+<nav class="flex-1 px-4 space-y-2">
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-[#e5e2e1] hover:bg-[#51443b]/10 transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="menu_book">menu_book</span>
+<span>Current Study</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg bg-[#51443b]/20 text-[#fab983] border-l-4 border-[#fab983] transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="forum" style="font-variation-settings: 'FILL' 1;">forum</span>
+<span>Deep Chat</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-[#e5e2e1] hover:bg-[#51443b]/10 transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="bookmarks">bookmarks</span>
+<span>Reference Materials</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-[#e5e2e1] hover:bg-[#51443b]/10 transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="tune">tune</span>
+<span>Settings</span>
+</a>
+</nav>
+<div class="p-6 mt-auto border-t border-[#51443b]/10 space-y-4">
+<a class="flex items-center gap-3 text-outline hover:text-[#fab983] transition-colors" href="#">
+<span class="material-symbols-outlined text-sm" data-icon="maps_ugc">maps_ugc</span>
+<span class="text-xs uppercase tracking-widest font-label">Feedback</span>
+</a>
+<a class="flex items-center gap-3 text-outline hover:text-[#fab983] transition-colors" href="#">
+<span class="material-symbols-outlined text-sm" data-icon="help_outline">help_outline</span>
+<span class="text-xs uppercase tracking-widest font-label">Help</span>
+</a>
+</div>
+</aside>
+<main class="ml-64 flex-1 flex flex-col h-screen">
+<!-- TopNavBar (Authority: JSON & Design System) -->
+<header class="bg-[#131313]/70 backdrop-blur-3xl flex justify-between items-center w-full px-8 py-4 z-50 sticky top-0 bg-[#131313] shadow-[0_1px_0_0_rgba(81,68,59,0.2)]">
+<div class="flex items-center gap-8">
+<nav class="hidden md:flex items-center gap-8 font-['Newsreader'] font-medium">
+<a class="text-[#e5e2e1] opacity-70 hover:text-[#fab983] hover:opacity-100 transition-all duration-300" href="#">Library</a>
+<a class="text-[#fab983] border-b-2 border-[#fab983] pb-1" href="#">Projects</a>
+<a class="text-[#e5e2e1] opacity-70 hover:text-[#fab983] hover:opacity-100 transition-all duration-300" href="#">Archives</a>
+</nav>
+</div>
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-4 text-outline">
+<button class="hover:text-[#fab983] transition-all"><span class="material-symbols-outlined" data-icon="settings">settings</span></button>
+<button class="hover:text-[#fab983] transition-all"><span class="material-symbols-outlined" data-icon="auto_awesome">auto_awesome</span></button>
+</div>
+<div class="w-10 h-10 rounded-full overflow-hidden border border-outline-variant/30">
+<img alt="User profile avatar" class="w-full h-full object-cover" data-alt="Portrait of a user avatar in a warm lit setting with soft depth of field" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCnBoAsZzo0LRv98asxAufRh3nD8XQ_kWKdE-gOrsJ2AJ1_4ZJ4RHKS1lVEtxRTTDCXt3At8XuTs0_n8usWXL7cWiBZkifrvy8pB8tKZHz1hHxNpJvGk7FDNurjKEFN1jlyHel7RaJc2ADymzD48_Q_xAJm6Js2VHkGY1jdWVnCQ9xULtUSStpAC-kKnOO9Vun9uUPpoc_Gm0rrgHM24j5R6GYaFmO4XN8gU8t20flA1lJDe76Vbg03GBNb8ak5hXoHHZsekWBAaTw"/>
+</div>
+</div>
+</header>
+<!-- Main Chat Content: The Digital Atelier -->
+<section class="flex-1 overflow-y-auto px-12 py-10 flex flex-col items-center bg-surface">
+<!-- Content Header -->
+<div class="w-full max-w-4xl mb-12">
+<div class="flex flex-col gap-2">
+<span class="font-label text-primary text-xs tracking-[0.3em] uppercase">Session Active</span>
+<h2 class="font-headline text-5xl text-on-surface leading-tight">Existentialism in <br/><span class="italic text-primary-container">Modern Literature</span></h2>
+</div>
+<div class="mt-6 flex gap-4">
+<span class="px-3 py-1 rounded-sm bg-surface-container-high text-outline text-[10px] font-label uppercase tracking-widest border border-outline-variant/10">Sartre</span>
+<span class="px-3 py-1 rounded-sm bg-surface-container-high text-outline text-[10px] font-label uppercase tracking-widest border border-outline-variant/10">Kafka</span>
+<span class="px-3 py-1 rounded-sm bg-surface-container-high text-outline text-[10px] font-label uppercase tracking-widest border border-outline-variant/10">Camus</span>
+</div>
+</div>
+<!-- Chat Thread -->
+<div class="w-full max-w-4xl space-y-12">
+<!-- User Message -->
+<div class="flex justify-end ml-24">
+<div class="bg-surface-container-high p-6 rounded-xl border border-outline-variant/10 shadow-sm relative">
+<div class="absolute -top-3 right-6 bg-surface px-2 text-[10px] font-label text-outline tracking-widest uppercase">Kast</div>
+<p class="font-body text-on-surface leading-relaxed italic opacity-90">
+                            "Could you elaborate on how Camus' concept of 'The Absurd' differs from Sartre's 'Existence precedes essence'? I'm struggling to see the practical bridge between them in a narrative context."
+                        </p>
+</div>
+</div>
+<!-- AI Response -->
+<div class="flex flex-col gap-6 mr-12">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded bg-primary/20 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-sm" data-icon="auto_fix_high" style="font-variation-settings: 'FILL' 1;">auto_fix_high</span>
+</div>
+<span class="font-label text-xs tracking-widest text-primary uppercase">DualAssist AI</span>
+</div>
+<div class="space-y-6">
+<div class="bg-surface-container-lowest p-8 rounded-lg border-l-2 border-primary-container shadow-2xl">
+<h3 class="font-headline text-2xl text-on-surface-variant mb-4">The Bridge of Meaning-Making</h3>
+<div class="font-body text-on-surface leading-relaxed space-y-4">
+<p>To understand the bridge, Kast, we must look at the <strong>act of rebellion</strong>. While both agree the universe lacks inherent meaning, their starting points define the character's journey differently:</p>
+<ul class="space-y-4 my-6">
+<li class="flex gap-4">
+<span class="text-primary font-bold">01.</span>
+<span><strong class="text-primary-fixed">Sartre:</strong> Focuses on the burden of freedom. In a narrative, a Sartrean character is defined by their choices. 'Existence precedes essence' means there is no blueprint; the character *is* their actions. The tension is in the <em>responsibility</em> of that freedom.</span>
+</li>
+<li class="flex gap-4">
+<span class="text-primary font-bold">02.</span>
+<span><strong class="text-primary-fixed">Camus:</strong> Focuses on the conflict. 'The Absurd' is the collision between our search for meaning and the silent universe. A Camusean character (like Meursault or Sisyphus) finds freedom not in creating an essence, but in the <em>recognition</em> of the absurdity itself.</span>
+</li>
+</ul>
+<p class="text-on-surface/80">In modern literature, this manifests as the difference between a character trying to <strong>build a legacy</strong> (Sartre) versus a character trying to <strong>live authentically</strong> despite inevitable decay (Camus). Think of it as the difference between writing a book to define yourself vs. dancing because the music is there, even if it eventually stops.</p>
+</div>
+<div class="mt-8 pt-6 border-t border-outline-variant/10 flex items-center justify-between">
+<div class="flex gap-4">
+<button class="text-xs font-label text-outline hover:text-primary transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-sm" data-icon="content_copy">content_copy</span> Copy to Notes
+                                    </button>
+<button class="text-xs font-label text-outline hover:text-primary transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-sm" data-icon="bookmark">bookmark</span> Reference
+                                    </button>
+</div>
+<div class="flex gap-2">
+<button class="p-2 hover:bg-surface-container rounded-full text-outline hover:text-primary transition-all">
+<span class="material-symbols-outlined text-sm" data-icon="thumb_up">thumb_up</span>
+</button>
+<button class="p-2 hover:bg-surface-container rounded-full text-outline hover:text-error transition-all">
+<span class="material-symbols-outlined text-sm" data-icon="thumb_down">thumb_down</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Secondary Context Card -->
+<div class="grid grid-cols-2 gap-4">
+<div class="p-6 bg-surface-container rounded-lg border border-outline-variant/10">
+<span class="font-label text-[10px] text-primary uppercase tracking-widest block mb-2">Recommended Reading</span>
+<h4 class="font-headline text-lg text-on-surface">The Myth of Sisyphus</h4>
+<p class="text-xs text-outline mt-1 italic">Albert Camus, 1942</p>
+</div>
+<div class="p-6 bg-surface-container rounded-lg border border-outline-variant/10">
+<span class="font-label text-[10px] text-primary uppercase tracking-widest block mb-2">Cross-Reference</span>
+<h4 class="font-headline text-lg text-on-surface">Nausea (La Nausée)</h4>
+<p class="text-xs text-outline mt-1 italic">Jean-Paul Sartre, 1938</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Spacing for bottom bar -->
+<div class="h-32 w-full"></div>
+</section>
+<!-- Input Area (Floating/Docked) -->
+<footer class="fixed bottom-0 left-64 right-0 p-8 flex justify-center pointer-events-none">
+<div class="w-full max-w-4xl pointer-events-auto">
+<div class="bg-surface-container-high/80 backdrop-blur-2xl p-2 rounded-xl border border-outline-variant/20 shadow-2xl flex items-center gap-4">
+<button class="p-3 text-outline hover:text-primary transition-colors">
+<span class="material-symbols-outlined" data-icon="attach_file">attach_file</span>
+</button>
+<input class="flex-1 bg-transparent border-none focus:ring-0 text-on-surface font-body placeholder:text-outline/50" placeholder="Continue the inquiry..." type="text"/>
+<div class="flex items-center gap-2">
+<button class="p-3 text-outline hover:text-primary transition-colors">
+<span class="material-symbols-outlined" data-icon="mic">mic</span>
+</button>
+<button class="bg-primary text-on-primary p-3 rounded-lg hover:bg-primary-container transition-all shadow-lg shadow-primary/10">
+<span class="material-symbols-outlined" data-icon="arrow_forward">arrow_forward</span>
+</button>
+</div>
+</div>
+<div class="mt-3 flex justify-center">
+<p class="text-[10px] font-label text-outline uppercase tracking-[0.2em] opacity-50">Deep Insight Mode Active • Using Newsreader Model 4.0</p>
+</div>
+</div>
+</footer>
+</main>
+<!-- Interactive Mode Switcher (Design System Feature) -->
+<div class="fixed bottom-8 left-8 z-50">
+<div class="bg-[#131313]/90 backdrop-blur-xl border border-[#51443b]/30 rounded-full p-1 flex items-center gap-1 shadow-2xl">
+<button class="px-4 py-1.5 rounded-full bg-primary text-on-primary text-[10px] font-label uppercase tracking-widest flex items-center gap-2">
+<span class="material-symbols-outlined text-xs" data-icon="menu_book" style="font-variation-settings: 'FILL' 1;">menu_book</span> Study
+            </button>
+<button class="px-4 py-1.5 rounded-full text-outline hover:text-tertiary transition-colors text-[10px] font-label uppercase tracking-widest flex items-center gap-2">
+<span class="material-symbols-outlined text-xs" data-icon="code">code</span> Forge
+            </button>
+</div>
+</div>
+</body></html>

@@ -2,7 +2,7 @@ import React from 'react';
 
 interface GlowButtonProps {
   children: React.ReactNode;
-  variant?: 'purple' | 'green' | 'teal' | 'subtle' | 'red';
+  variant?: 'purple' | 'green' | 'teal' | 'subtle' | 'red' | 'primary';
   className?: string;
   style?: React.CSSProperties;
   /** border-radius to match the wrapped button. Default '8px'. Use '50%' for circles, '9999px' for pills. */

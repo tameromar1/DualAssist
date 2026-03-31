@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>DualAssist Forge | Project Alpha</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&amp;family=Manrope:wght@200..800&amp;family=Space+Grotesk:wght@300..700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "surface-container": "#201f1f",
+              "primary": "#fab983",
+              "error": "#ffb4ab",
+              "primary-container": "#c68b59",
+              "secondary-container": "#484742",
+              "primary-fixed-dim": "#fab983",
+              "tertiary-fixed-dim": "#bdc2ff",
+              "on-secondary": "#31302c",
+              "secondary-fixed": "#e6e2db",
+              "on-error": "#690005",
+              "inverse-surface": "#e5e2e1",
+              "on-tertiary-fixed": "#000767",
+              "tertiary-fixed": "#e0e0ff",
+              "surface-container-low": "#1c1b1b",
+              "secondary-fixed-dim": "#cac6bf",
+              "on-primary-container": "#4c2600",
+              "surface-container-lowest": "#0e0e0e",
+              "surface-container-highest": "#353534",
+              "error-container": "#93000a",
+              "on-tertiary-fixed-variant": "#2f3aa3",
+              "on-secondary-container": "#b8b5ae",
+              "on-primary": "#4d2700",
+              "on-error-container": "#ffdad6",
+              "surface-tint": "#fab983",
+              "tertiary": "#bdc2ff",
+              "surface-container-high": "#2a2a2a",
+              "primary-fixed": "#ffdcc2",
+              "background": "#131313",
+              "surface-dim": "#131313",
+              "on-secondary-fixed-variant": "#484742",
+              "on-secondary-fixed": "#1c1c17",
+              "secondary": "#cac6bf",
+              "on-surface-variant": "#d6c3b6",
+              "on-primary-fixed-variant": "#683c11",
+              "surface": "#131313",
+              "outline-variant": "#51443b",
+              "outline": "#9e8e82",
+              "on-tertiary-container": "#121d8c",
+              "inverse-primary": "#845326",
+              "on-surface": "#e5e2e1",
+              "tertiary-container": "#838efa",
+              "surface-variant": "#353534",
+              "on-primary-fixed": "#2e1500",
+              "surface-bright": "#393939",
+              "on-background": "#e5e2e1",
+              "on-tertiary": "#131e8c",
+              "inverse-on-surface": "#313030"
+            },
+            fontFamily: {
+              "headline": ["Newsreader"],
+              "body": ["Manrope"],
+              "label": ["Space Grotesk"],
+              "mono": ["JetBrains Mono"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .glass-panel {
+            background: rgba(32, 31, 31, 0.7);
+            backdrop-filter: blur(24px);
+        }
+        .code-shadow {
+            box-shadow: 0 0 40px 0 rgba(189, 194, 255, 0.04);
+        }
+        .forge-gradient {
+            background: linear-gradient(135deg, #bdc2ff 0%, #838efa 100%);
+        }
+    </style>
+</head>
+<body class="bg-surface font-body text-on-surface select-none overflow-hidden h-screen flex flex-col">
+<!-- Top Navigation Bar -->
+<header class="bg-[#1c1c1c] no-border flat no shadows flex justify-between items-center w-full px-6 h-14 docked full-width top-0 z-50">
+<div class="flex items-center gap-6">
+<span class="font-['Newsreader'] text-xl font-medium text-[#e5e2e1]">DualAssist</span>
+<!-- Breadcrumbs -->
+<nav class="flex items-center gap-2 text-xs font-label uppercase tracking-widest text-on-surface-variant/60">
+<span class="hover:text-tertiary cursor-pointer">src</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="hover:text-tertiary cursor-pointer">components</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-tertiary font-medium">Dashboard.tsx</span>
+</nav>
+</div>
+<!-- Mode Switcher -->
+<div class="flex items-center bg-surface-container-lowest rounded-full p-1 border border-outline-variant/10">
+<button class="px-4 py-1 text-xs font-label rounded-full transition-all text-on-surface/40 hover:text-on-surface">Hearth</button>
+<button class="px-4 py-1 text-xs font-label rounded-full transition-all bg-tertiary/10 text-tertiary font-bold">Forge</button>
+</div>
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-on-surface-variant/60 hover:text-on-surface p-2 transition-colors cursor-pointer" data-icon="settings">settings</span>
+<span class="material-symbols-outlined text-on-surface-variant/60 hover:text-on-surface p-2 transition-colors cursor-pointer" data-icon="account_circle">account_circle</span>
+</div>
+</div>
+</header>
+<div class="flex flex-1 overflow-hidden">
+<!-- Sidebar Navigation (SideNavBar) -->
+<aside class="bg-[#131313]/70 backdrop-blur-xl flex flex-col h-full py-4 border-r border-[#51443b]/15 docked h-screen left-0 w-16 md:w-64 transition-all duration-300">
+<div class="px-4 mb-8 hidden md:block">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded bg-tertiary/20 flex items-center justify-center">
+<span class="material-symbols-outlined text-tertiary" data-icon="terminal">terminal</span>
+</div>
+<div>
+<p class="font-['Space_Grotesk'] label-md tracking-wider text-[#bdc2ff] leading-none">Project Alpha</p>
+<p class="text-[10px] text-on-surface/40 mt-1">DualAssist Forge</p>
+</div>
+</div>
+</div>
+<nav class="flex-1 px-2 space-y-1">
+<!-- Explorer (Active) -->
+<div class="bg-[#bdc2ff]/10 text-[#bdc2ff] border-l-4 border-[#bdc2ff] cursor-pointer active:scale-98 flex items-center gap-3 px-3 py-2.5 group">
+<span class="material-symbols-outlined" data-icon="folder_open">folder_open</span>
+<span class="font-['Space_Grotesk'] label-md tracking-wider hidden md:block">Explorer</span>
+</div>
+<!-- Search -->
+<div class="text-[#e5e2e1]/40 hover:text-[#e5e2e1] hover:bg-[#1c1c1c] transition-all cursor-pointer active:scale-98 flex items-center gap-3 px-3 py-2.5 group">
+<span class="material-symbols-outlined" data-icon="search">search</span>
+<span class="font-['Space_Grotesk'] label-md tracking-wider hidden md:block">Search</span>
+</div>
+<!-- Source Control -->
+<div class="text-[#e5e2e1]/40 hover:text-[#e5e2e1] hover:bg-[#1c1c1c] transition-all cursor-pointer active:scale-98 flex items-center gap-3 px-3 py-2.5 group">
+<span class="material-symbols-outlined" data-icon="grid_view">grid_view</span>
+<span class="font-['Space_Grotesk'] label-md tracking-wider hidden md:block">Source Control</span>
+</div>
+<!-- AI Assistant -->
+<div class="text-[#e5e2e1]/40 hover:text-[#e5e2e1] hover:bg-[#1c1c1c] transition-all cursor-pointer active:scale-98 flex items-center gap-3 px-3 py-2.5 group">
+<span class="material-symbols-outlined" data-icon="smart_toy">smart_toy</span>
+<span class="font-['Space_Grotesk'] label-md tracking-wider hidden md:block">AI Assistant</span>
+</div>
+</nav>
+<div class="px-2 pt-4 border-t border-outline-variant/10">
+<div class="text-[#e5e2e1]/40 hover:text-[#e5e2e1] hover:bg-[#1c1c1c] transition-all cursor-pointer active:scale-98 flex items-center gap-3 px-3 py-2.5">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="font-['Space_Grotesk'] label-md tracking-wider hidden md:block">Settings</span>
+</div>
+<div class="text-[#e5e2e1]/40 hover:text-[#e5e2e1] hover:bg-[#1c1c1c] transition-all cursor-pointer active:scale-98 flex items-center gap-3 px-3 py-2.5">
+<span class="material-symbols-outlined" data-icon="help">help</span>
+<span class="font-['Space_Grotesk'] label-md tracking-wider hidden md:block">Help</span>
+</div>
+</div>
+</aside>
+<!-- Main Workspace -->
+<main class="flex-1 flex flex-col bg-surface-container-lowest relative overflow-hidden">
+<!-- File Tabs -->
+<div class="flex bg-surface-container-low h-10 items-end px-2 gap-1 border-b border-outline-variant/5">
+<div class="px-4 py-2 bg-transparent text-on-surface/40 text-xs font-label cursor-pointer hover:bg-surface-container flex items-center gap-2 border-r border-outline-variant/10">
+<span class="material-symbols-outlined text-blue-400 text-sm">terminal</span>
+                    App.tsx
+                </div>
+<div class="px-4 py-2 bg-surface-container-lowest text-tertiary text-xs font-label cursor-pointer flex items-center gap-2 border-t-2 border-tertiary rounded-t-sm shadow-sm">
+<span class="material-symbols-outlined text-cyan-400 text-sm">javascript</span>
+                    Dashboard.tsx
+                    <span class="material-symbols-outlined text-[12px] hover:text-on-surface">close</span>
+</div>
+<div class="px-4 py-2 bg-transparent text-on-surface/40 text-xs font-label cursor-pointer hover:bg-surface-container flex items-center gap-2">
+<span class="material-symbols-outlined text-yellow-500 text-sm">description</span>
+                    utils.ts
+                </div>
+</div>
+<!-- Editor Content -->
+<div class="flex-1 font-mono text-sm leading-relaxed p-6 overflow-y-auto relative selection:bg-tertiary/30">
+<div class="flex">
+<div class="w-12 text-on-surface/20 text-right pr-6 select-none leading-relaxed">
+                        1<br/>2<br/>3<br/>4<br/>5<br/>6<br/>7<br/>8<br/>9<br/>10<br/>11<br/>12<br/>13<br/>14<br/>15<br/>16<br/>17<br/>18
+                    </div>
+<div class="flex-1">
+<span class="text-tertiary">import</span> React <span class="text-tertiary">from</span> <span class="text-primary-container">'react'</span>;<br/>
+<span class="text-tertiary">import</span> { Card } <span class="text-tertiary">from</span> <span class="text-primary-container">'@/components/ui'</span>;<br/>
+<br/>
+<span class="text-tertiary">export const</span> <span class="text-primary">Dashboard</span> = () =&gt; {<br/>
+                          <span class="text-tertiary">return</span> (<br/>
+                            &lt;<span class="text-tertiary-fixed-dim">div</span> className=<span class="text-primary-container">"p-8 grid grid-cols-12 gap-6"</span>&gt;<br/>
+                              &lt;<span class="text-tertiary-fixed-dim">div</span> className=<span class="text-primary-container">"col-span-12"</span>&gt;<br/>
+                                &lt;<span class="text-tertiary-fixed-dim">h1</span>&gt;Project Dashboard&lt;/<span class="text-tertiary-fixed-dim">h1</span>&gt;<br/>
+                              &lt;/<span class="text-tertiary-fixed-dim">div</span>&gt;<br/>
+                              {<span class="text-on-surface-variant">/* AI Injected Refactor Marker */</span>}<br/>
+                              <span class="bg-tertiary/10 border-l-2 border-tertiary">&lt;<span class="text-tertiary-fixed-dim">section</span> className=<span class="text-primary-container">"col-span-4"</span>&gt;</span><br/>
+                                &lt;<span class="text-tertiary-fixed-dim">Card</span> title=<span class="text-primary-container">"Performance"</span> /&gt;<br/>
+                              &lt;/<span class="text-tertiary-fixed-dim">section</span>&gt;<br/>
+                            &lt;/<span class="text-tertiary-fixed-dim">div</span>&gt;<br/>
+                          );<br/>
+                        };
+                    </div>
+</div>
+<!-- AI Suggestion Bubble (Floating) -->
+<div class="absolute top-48 left-64 glass-panel border border-tertiary/30 rounded-lg p-4 w-72 shadow-2xl code-shadow z-40">
+<div class="flex items-start gap-3 mb-3">
+<div class="w-8 h-8 rounded-full forge-gradient flex items-center justify-center shrink-0 shadow-lg">
+<span class="material-symbols-outlined text-on-primary text-sm" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+</div>
+<div>
+<p class="text-xs font-bold text-tertiary uppercase tracking-wider mb-1">AI Suggestion</p>
+<p class="text-on-surface text-[13px] leading-snug">Refactor this component into a dedicated StatsGrid for improved reusability and performance.</p>
+</div>
+</div>
+<div class="flex gap-2">
+<button class="flex-1 bg-tertiary text-on-tertiary py-1.5 rounded-sm text-[11px] font-bold hover:opacity-90 transition-opacity">Apply</button>
+<button class="flex-1 bg-surface-container-high text-on-surface-variant py-1.5 rounded-sm text-[11px] font-bold hover:bg-surface-container-highest transition-colors">Dismiss</button>
+</div>
+</div>
+</div>
+<!-- Terminal Output -->
+<footer class="h-10 bg-surface-container border-t border-outline-variant/10 flex items-center px-4 justify-between font-mono text-[11px]">
+<div class="flex items-center gap-4">
+<span class="flex items-center gap-1.5 text-emerald-400">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+                        Successfully compiled.
+                    </span>
+<span class="text-on-surface/40">Listening on port 3000</span>
+</div>
+<div class="flex items-center gap-4 text-on-surface/40">
+<span>UTF-8</span>
+<span>TypeScript JSX</span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">account_tree</span>
+                        main*
+                    </span>
+</div>
+</footer>
+</main>
+<!-- Right Panel (AI Chat) -->
+<aside class="w-80 bg-surface border-l border-outline-variant/15 flex flex-col">
+<div class="p-4 border-b border-outline-variant/10 flex items-center justify-between bg-surface-container-low">
+<h2 class="font-['Newsreader'] text-lg font-medium text-on-surface italic">Atelier Intelligence</h2>
+<span class="material-symbols-outlined text-on-surface/40 hover:text-on-surface cursor-pointer text-sm">more_horiz</span>
+</div>
+<div class="flex-1 overflow-y-auto p-4 space-y-6">
+<!-- User Message -->
+<div class="space-y-2">
+<p class="text-[10px] font-label text-on-surface/40 uppercase tracking-widest text-right">You</p>
+<div class="bg-surface-container-high rounded-xl rounded-tr-none p-3 text-sm text-on-surface ml-8 border border-outline-variant/10">
+                        Help me fix the layout on the dashboard. It needs more spacing.
+                    </div>
+</div>
+<!-- AI Response -->
+<div class="space-y-3">
+<div class="flex items-center gap-2">
+<div class="w-5 h-5 rounded-full forge-gradient flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-on-primary text-[10px]" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+</div>
+<p class="text-[10px] font-label text-tertiary uppercase tracking-widest">Atelier</p>
+</div>
+<div class="space-y-3">
+<p class="text-[13px] text-on-surface-variant leading-relaxed">
+                            I recommend adjusting the grid container. Here is a proposal using <span class="text-tertiary">gap-8</span> and a refined padding:
+                        </p>
+<div class="bg-surface-container-lowest rounded-lg border border-outline-variant/20 overflow-hidden">
+<div class="bg-surface-container-high px-3 py-1.5 flex justify-between items-center border-b border-outline-variant/10">
+<span class="text-[10px] font-mono text-on-surface/40">Dashboard.tsx</span>
+<button class="text-[10px] font-label text-tertiary flex items-center gap-1 hover:underline">
+<span class="material-symbols-outlined text-[12px]">content_copy</span>
+                                    Copy
+                                </button>
+</div>
+<div class="p-3 font-mono text-[11px] leading-relaxed text-on-surface/80">
+<span class="text-on-surface/40">- grid-cols-12 gap-6</span><br/>
+<span class="text-emerald-400">+ grid-cols-12 gap-8 p-12</span>
+</div>
+<button class="w-full py-2 bg-tertiary/10 text-tertiary text-[11px] font-bold border-t border-tertiary/20 hover:bg-tertiary/20 transition-colors">
+                                Apply to Editor
+                            </button>
+</div>
+</div>
+</div>
+</div>
+<!-- Chat Input -->
+<div class="p-4 border-t border-outline-variant/10 bg-surface-container-low">
+<div class="relative">
+<textarea class="w-full bg-surface-container-lowest border-none rounded-lg text-sm text-on-surface placeholder:text-on-surface/20 focus:ring-1 focus:ring-tertiary/30 resize-none p-3" placeholder="Ask Atelier to code..." rows="3"></textarea>
+<div class="absolute bottom-2 right-2 flex gap-2">
+<span class="material-symbols-outlined text-on-surface/40 hover:text-tertiary cursor-pointer text-lg">mic</span>
+<span class="material-symbols-outlined text-tertiary cursor-pointer text-lg">send</span>
+</div>
+</div>
+</div>
+</aside>
+</div>
+</body></html>

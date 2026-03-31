@@ -1,66 +1,67 @@
 /* ============================================
    DualAssist — Design System CSS Variables
-   Generated from MASTER.md + Study/Project Mode specs
+   The Curated Hearth — Warm Earthy Palette
    ============================================ */
 
 :root {
   /* ── Color Palette ── */
-  --color-primary: #2563EB;
-  --color-secondary: #3B82F6;
-  --color-cta: #F97316;
-  --color-background: #F8FAFC;
-  --color-text: #1E293B;
+  --color-primary: #fab983;
+  --color-secondary: #cac6bf;
+  --color-cta: #fab983;
+  --color-background: #131312;
+  --color-text: #e5e2e0;
 
   /* ── Dark Mode Core ── */
-  --color-dark-bg: #0A0A0F;
-  --color-dark-surface: #0D0D18;
-  --color-dark-elevated: #12121F;
-  --color-dark-card: #14142A;
-  --color-dark-border: rgba(255, 255, 255, 0.08);
-  --color-dark-border-hover: rgba(255, 255, 255, 0.14);
+  --color-dark-bg: #131312;
+  --color-dark-surface: #1c1c1a;
+  --color-dark-elevated: #20201e;
+  --color-dark-card: #2a2a29;
+  --color-dark-border: rgba(81, 68, 59, 0.15);
+  --color-dark-border-hover: rgba(81, 68, 59, 0.3);
 
-  /* ── Study Mode (Purple) ── */
-  --color-purple-accent: #7C3AED;
-  --color-purple-light: #8B5CF6;
-  --color-purple-dark: #6D28D9;
-  --color-purple-deeper: #5B21B6;
-  --color-purple-glow: rgba(124, 58, 237, 0.4);
-  --color-purple-subtle: rgba(124, 58, 237, 0.12);
-  --color-purple-border: rgba(124, 58, 237, 0.3);
+  /* ── Primary (Warm Sand) ── */
+  --color-primary-accent: #fab983;
+  --color-primary-light: #ffdcc2;
+  --color-primary-dark: #c68b59;
+  --color-primary-deeper: #4d2700;
+  --color-primary-glow: rgba(250, 185, 131, 0.4);
+  --color-primary-subtle: rgba(250, 185, 131, 0.12);
+  --color-primary-border: rgba(250, 185, 131, 0.3);
 
-  /* ── Project Mode (Teal) ── */
-  --color-teal-accent: #14B8A6;
-  --color-teal-light: #2DD4BF;
-  --color-teal-dark: #0D9488;
-  --color-teal-glow: rgba(20, 184, 166, 0.4);
-  --color-teal-subtle: rgba(20, 184, 166, 0.12);
-  --color-teal-border: rgba(20, 184, 166, 0.3);
+  /* ── Tertiary (Cool Teal) ── */
+  --color-tertiary-accent: #90d0e3;
+  --color-tertiary-light: #b8e4f0;
+  --color-tertiary-dark: #61a1b3;
+  --color-tertiary-glow: rgba(144, 208, 227, 0.4);
+  --color-tertiary-subtle: rgba(144, 208, 227, 0.12);
+  --color-tertiary-border: rgba(144, 208, 227, 0.3);
 
   /* ── IDE Colors ── */
-  --color-ide-bg: #0D0F14;
-  --color-ide-sidebar: #111318;
-  --color-ide-panel: #0F1117;
-  --color-ide-tab: #1A1D26;
-  --color-ide-tab-active: #0D0F14;
-  --color-ide-border: rgba(255, 255, 255, 0.06);
+  --color-ide-bg: #131312;
+  --color-ide-sidebar: #0e0e0d;
+  --color-ide-panel: #0e0e0d;
+  --color-ide-tab: #1c1c1a;
+  --color-ide-tab-active: #131312;
+  --color-ide-border: rgba(81, 68, 59, 0.15);
 
   /* ── Glassmorphism ── */
-  --glass-bg: rgba(255, 255, 255, 0.04);
-  --glass-bg-hover: rgba(255, 255, 255, 0.08);
-  --glass-bg-strong: rgba(255, 255, 255, 0.07);
-  --glass-bg-elevated: rgba(16, 16, 28, 0.92);
-  --glass-bg-card: rgba(255, 255, 255, 0.03);
-  --glass-bg-input: rgba(255, 255, 255, 0.05);
-  --glass-border: rgba(255, 255, 255, 0.08);
-  --glass-border-hover: rgba(255, 255, 255, 0.14);
-  --glass-border-focus: rgba(124, 58, 237, 0.5);
+  --glass-bg: rgba(53, 53, 51, 0.8);
+  --glass-bg-hover: rgba(53, 53, 51, 0.9);
+  --glass-bg-strong: rgba(53, 53, 51, 0.85);
+  --glass-bg-elevated: rgba(28, 28, 26, 0.92);
+  --glass-bg-card: rgba(32, 32, 30, 0.7);
+  --glass-bg-input: rgba(28, 28, 26, 0.8);
+  --glass-border: rgba(81, 68, 59, 0.15);
+  --glass-border-hover: rgba(81, 68, 59, 0.3);
+  --glass-border-focus: rgba(250, 185, 131, 0.5);
   --glass-blur: 12px;
   --glass-blur-strong: 20px;
   --glass-blur-elevated: 24px;
 
   /* ── Typography ── */
-  --font-heading: 'Inter', system-ui, sans-serif;
-  --font-body: 'Inter', system-ui, sans-serif;
+  --font-heading: 'Newsreader', serif;
+  --font-headline: 'Newsreader', serif;
+  --font-body: 'Public Sans', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
 
   /* ── Font Scale ── */
@@ -96,27 +97,27 @@
   --space-3xl: 4rem;        /* 64px */
 
   /* ── Border Radius ── */
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
-  --radius-2xl: 20px;
+  --radius-sm: 2px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
   --radius-full: 9999px;
 
   /* ── Shadows ── */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
-  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
-  --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.15);
-  --shadow-glow-purple: 0 0 20px rgba(124, 58, 237, 0.25), 0 0 40px rgba(124, 58, 237, 0.1);
-  --shadow-glow-teal: 0 0 20px rgba(20, 184, 166, 0.25), 0 0 40px rgba(20, 184, 166, 0.1);
-  --shadow-glass: 0 4px 24px rgba(0, 0, 0, 0.2), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
-  --shadow-elevated: 0 16px 48px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.1);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.15);
+  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.2);
+  --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.25);
+  --shadow-glow-primary: 0 0 20px rgba(250, 185, 131, 0.25), 0 0 40px rgba(250, 185, 131, 0.1);
+  --shadow-glow-tertiary: 0 0 20px rgba(144, 208, 227, 0.25), 0 0 40px rgba(144, 208, 227, 0.1);
+  --shadow-glass: 0 4px 24px rgba(0, 0, 0, 0.3), 0 1px 0 rgba(255, 255, 255, 0.02) inset;
+  --shadow-elevated: 0 20px 40px rgba(0, 0, 0, 0.4);
 
   /* ── Transitions ── */
-  --transition-fast: 150ms ease;
-  --transition-normal: 200ms ease;
-  --transition-slow: 300ms ease;
+  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-normal: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 300ms cubic-bezier(0.4, 0, 0.2, 1);
   --transition-spring: 400ms cubic-bezier(0.34, 1.56, 0.64, 1);
 
   /* ── Z-Index Scale ── */
@@ -129,34 +130,28 @@
   --z-tooltip: 60;
 
   /* ── Layout ── */
-  --sidebar-width: 260px;
-  --sidebar-collapsed: 0px;
-  --topbar-height: 52px;
+  --sidebar-width: 256px;
+  --sidebar-collapsed: 68px;
+  --topbar-height: 56px;
   --input-bar-height: auto;
   --chat-max-width: 720px;
   --content-max-width: 1200px;
 
-  /* ── Breakpoints (for reference) ── */
-  /* mobile: 375px */
-  /* tablet: 768px */
-  /* desktop: 1024px */
-  /* wide: 1440px */
-
   /* ── Status Colors ── */
-  --color-success: #22C55E;
-  --color-success-subtle: rgba(34, 197, 94, 0.12);
-  --color-error: #EF4444;
-  --color-error-subtle: rgba(239, 68, 68, 0.12);
-  --color-warning: #F59E0B;
-  --color-warning-subtle: rgba(245, 158, 11, 0.12);
-  --color-info: #3B82F6;
-  --color-info-subtle: rgba(59, 130, 246, 0.12);
+  --color-success: #90d0e3;
+  --color-success-subtle: rgba(144, 208, 227, 0.12);
+  --color-error: #ffb4ab;
+  --color-error-subtle: rgba(255, 180, 171, 0.12);
+  --color-warning: #fab983;
+  --color-warning-subtle: rgba(250, 185, 131, 0.12);
+  --color-info: #90d0e3;
+  --color-info-subtle: rgba(144, 208, 227, 0.12);
 
   /* ── Text Colors ── */
-  --text-primary: #FFFFFF;
-  --text-secondary: rgba(255, 255, 255, 0.7);
-  --text-tertiary: rgba(255, 255, 255, 0.45);
-  --text-disabled: rgba(255, 255, 255, 0.25);
-  --text-link: #8B5CF6;
-  --text-link-hover: #A78BFA;
+  --text-primary: #e5e2e0;
+  --text-secondary: #d6c3b6;
+  --text-tertiary: rgba(229, 226, 224, 0.45);
+  --text-disabled: rgba(229, 226, 224, 0.25);
+  --text-link: #fab983;
+  --text-link-hover: #ffdcc2;
 }

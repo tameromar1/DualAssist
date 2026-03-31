@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>DualAssist - Notes Canvas</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&amp;family=Public+Sans:wght@100..900&amp;family=Fraunces:opsz,wght@9..144,100..900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-secondary-fixed": "#2e1504",
+              "on-secondary-container": "#d9ac90",
+              "on-secondary": "#462915",
+              "tertiary": "#abccd8",
+              "surface-container-lowest": "#0e0e0e",
+              "tertiary-fixed": "#c7e8f4",
+              "error-container": "#93000a",
+              "tertiary-container": "#7696a1",
+              "outline": "#9d8e86",
+              "primary": "#dac3a6",
+              "primary-fixed": "#f7dfc0",
+              "tertiary-fixed-dim": "#abccd8",
+              "secondary-fixed-dim": "#ecbda0",
+              "surface-variant": "#353534",
+              "surface-tint": "#dac3a6",
+              "secondary-fixed": "#ffdcc7",
+              "on-error-container": "#ffdad6",
+              "secondary-container": "#603f29",
+              "background": "#131313",
+              "on-primary-fixed-variant": "#54442e",
+              "on-surface-variant": "#d4c3ba",
+              "surface-container-low": "#1c1b1b",
+              "on-error": "#690005",
+              "surface-dim": "#131313",
+              "on-secondary-fixed-variant": "#603f29",
+              "inverse-surface": "#e5e2e1",
+              "inverse-primary": "#6d5c44",
+              "surface-container": "#201f1f",
+              "on-tertiary": "#14343e",
+              "surface-bright": "#3a3939",
+              "secondary": "#ecbda0",
+              "inverse-on-surface": "#313030",
+              "on-primary-container": "#352713",
+              "outline-variant": "#50443e",
+              "on-tertiary-container": "#0b2e37",
+              "error": "#ffb4ab",
+              "surface": "#131313",
+              "primary-container": "#a28e73",
+              "on-primary-fixed": "#251907",
+              "on-background": "#e5e2e1",
+              "surface-container-high": "#2a2a2a",
+              "on-surface": "#e5e2e1",
+              "on-primary": "#3c2e19",
+              "surface-container-highest": "#353534",
+              "on-tertiary-fixed-variant": "#2c4b55",
+              "primary-fixed-dim": "#dac3a6",
+              "on-tertiary-fixed": "#001f27"
+            },
+            fontFamily: {
+              "headline": ["Fraunces", "serif"],
+              "newsreader": ["Newsreader", "serif"],
+              "body": ["Public Sans", "sans-serif"],
+              "label": ["Public Sans", "sans-serif"]
+            },
+            borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+          },
+        },
+      }
+    </script>
+<style>
+        .hearth-glow {
+            background: radial-gradient(400px circle at center, rgba(162, 142, 115, 0.05) 0%, transparent 100%);
+        }
+        .canvas-grid {
+            background-image: radial-gradient(rgba(157, 142, 134, 0.1) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+        .node-connector {
+            stroke: #a28e73;
+            stroke-width: 1.5;
+            stroke-dasharray: 4;
+            opacity: 0.3;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-panel {
+            background: rgba(53, 53, 52, 0.7);
+            backdrop-filter: blur(20px);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body h-screen flex flex-col overflow-hidden">
+<!-- TopNavBar -->
+<header class="bg-[#131313] dark:bg-[#131313] docked full-width top-0 h-14 flex justify-between items-center w-full px-6 max-w-full z-50">
+<div class="flex items-center gap-8">
+<span class="text-xl font-bold font-newsreader text-[#dac3a6]">DualAssist</span>
+<nav class="hidden md:flex items-center gap-6">
+<a class="text-[#dac3a6] border-b-2 border-[#dac3a6] pb-1 font-semibold text-sm tracking-wide transition-colors duration-300" href="#">Study</a>
+<a class="text-[#a28e73] font-medium text-sm tracking-wide hover:text-[#dac3a6] transition-colors duration-300" href="#">Project</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<div class="bg-surface-container-lowest flex items-center px-3 py-1.5 rounded-lg border-0">
+<span class="material-symbols-outlined text-outline text-sm">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-xs text-on-surface-variant w-48 placeholder-outline-variant" placeholder="Search notes..." type="text"/>
+</div>
+<button class="text-outline hover:text-primary transition-colors">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<img class="w-8 h-8 rounded-full border border-outline-variant" data-alt="User profile circular avatar thumbnail" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDDAgCli4OxYjsGtNfZCl_m2UZhL-BBlccO9AIFvSS8nBPErZvTjOsGspwTyH0QU1-jFSlCC3sv96BJE1lyYQlmCth1tElivaaxzqkXKNSsey9rD1exVuerReBBon1x1NKRAc1bA0jCnHV7qsrMimLRVa9XHlRpaoRNLBDiaAcEiLPZVXkogFt1mIgfD7wDvbK5IKfJxNvcrUZdXA4yhzX7QVSmE6QVD73bA4GTfiDopdy_eQAXR35BEFtQep6UVkTZHLxYcRJA5E0"/>
+</div>
+</header>
+<div class="flex flex-1 overflow-hidden">
+<!-- SideNavBar -->
+<aside class="bg-[#0e0e0e] dark:bg-[#0e0e0e] docked left-0 h-screen w-64 flex flex-col h-full py-4 space-y-2 z-40">
+<div class="px-6 mb-8">
+<h2 class="text-lg font-newsreader text-[#dac3a6]">Study Mode</h2>
+<p class="text-[11px] font-label uppercase tracking-[0.05em] text-[#a28e73]">DualAssist Learning</p>
+</div>
+<div class="flex flex-col gap-1">
+<a class="text-[#a28e73] px-4 py-3 flex items-center gap-3 hover:bg-[#1c1c1c] transition-all duration-200 font-label uppercase tracking-[0.05em] text-[11px]" href="#">
+<span class="material-symbols-outlined text-lg">dashboard</span>
+<span>Dashboard</span>
+</a>
+<a class="text-[#a28e73] px-4 py-3 flex items-center gap-3 hover:bg-[#1c1c1c] transition-all duration-200 font-label uppercase tracking-[0.05em] text-[11px]" href="#">
+<span class="material-symbols-outlined text-lg">library_books</span>
+<span>Library</span>
+</a>
+<a class="text-[#a28e73] px-4 py-3 flex items-center gap-3 hover:bg-[#1c1c1c] transition-all duration-200 font-label uppercase tracking-[0.05em] text-[11px]" href="#">
+<span class="material-symbols-outlined text-lg">style</span>
+<span>Flashcards</span>
+</a>
+<a class="text-[#a28e73] px-4 py-3 flex items-center gap-3 hover:bg-[#1c1c1c] transition-all duration-200 font-label uppercase tracking-[0.05em] text-[11px]" href="#">
+<span class="material-symbols-outlined text-lg">quiz</span>
+<span>Quizzes</span>
+</a>
+<a class="text-[#dac3a6] font-bold bg-[#2a2a2a] rounded-md mx-2 px-4 py-3 flex items-center gap-3 font-label uppercase tracking-[0.05em] text-[11px]" href="#">
+<span class="material-symbols-outlined text-lg">description</span>
+<span>Notes</span>
+</a>
+<a class="text-[#a28e73] px-4 py-3 flex items-center gap-3 hover:bg-[#1c1c1c] transition-all duration-200 font-label uppercase tracking-[0.05em] text-[11px]" href="#">
+<span class="material-symbols-outlined text-lg">settings</span>
+<span>Settings</span>
+</a>
+</div>
+<div class="mt-auto px-6 py-4">
+<div class="p-4 bg-surface-container-low rounded-xl border border-outline-variant/10">
+<p class="text-[10px] text-outline uppercase tracking-widest mb-2">Storage</p>
+<div class="w-full bg-surface-container-highest h-1 rounded-full overflow-hidden">
+<div class="bg-primary w-2/3 h-full"></div>
+</div>
+<p class="text-[11px] text-on-surface-variant mt-2">6.2GB of 10GB used</p>
+</div>
+</div>
+</aside>
+<!-- Main Canvas Area -->
+<main class="flex-1 relative overflow-hidden bg-surface-container-lowest canvas-grid">
+<div class="absolute inset-0 hearth-glow pointer-events-none"></div>
+<!-- Canvas Background SVG for Connections -->
+<svg class="absolute inset-0 w-full h-full pointer-events-none">
+<line class="node-connector" x1="50%" x2="30%" y1="50%" y2="35%"></line>
+<line class="node-connector" x1="50%" x2="70%" y1="50%" y2="35%"></line>
+<line class="node-connector" x1="50%" x2="50%" y1="50%" y2="75%"></line>
+</svg>
+<!-- Floating Workspace Toolbar -->
+<div class="absolute left-8 top-1/2 -translate-y-1/2 flex flex-col gap-4 p-2 glass-panel rounded-full z-30 shadow-2xl border border-outline-variant/20">
+<button class="w-10 h-10 flex items-center justify-center rounded-full bg-primary text-on-primary shadow-sm hover:scale-105 transition-transform">
+<span class="material-symbols-outlined text-[20px]">near_me</span>
+</button>
+<button class="w-10 h-10 flex items-center justify-center rounded-full text-outline hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-[20px]">edit</span>
+</button>
+<button class="w-10 h-10 flex items-center justify-center rounded-full text-outline hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-[20px]">ink_eraser</span>
+</button>
+<button class="w-10 h-10 flex items-center justify-center rounded-full text-outline hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-[20px]">shapes</span>
+</button>
+<div class="h-px w-6 bg-outline-variant/30 mx-auto"></div>
+<button class="w-10 h-10 flex items-center justify-center rounded-full text-outline hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-[20px]">add</span>
+</button>
+</div>
+<!-- Nodes -->
+<!-- Primary Node: Quantum Physics -->
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 group">
+<div class="w-64 p-6 rounded-xl bg-surface-container-high border border-primary/20 shadow-[0_0_30px_rgba(218,195,166,0.1)] hover:border-primary/50 transition-all duration-300 cursor-move">
+<div class="flex items-center justify-between mb-4">
+<span class="text-[10px] font-label uppercase tracking-widest text-primary">Master Topic</span>
+<span class="material-symbols-outlined text-primary text-sm">auto_awesome</span>
+</div>
+<h1 class="font-headline text-2xl text-primary leading-tight mb-2">Quantum Physics</h1>
+<p class="text-xs text-on-surface-variant leading-relaxed">Fundamental theory in physics that provides a description of the physical properties of nature at the scale of atoms and subatomic particles.</p>
+<div class="mt-4 flex gap-2">
+<span class="px-2 py-0.5 rounded-full bg-secondary-container text-[9px] text-on-secondary-container uppercase tracking-wider">Physics</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-highest text-[9px] text-outline uppercase tracking-wider">Theory</span>
+</div>
+</div>
+</div>
+<!-- Branch Node: Schrödinger's Equation -->
+<div class="absolute top-[25%] left-[20%] group">
+<div class="w-56 p-5 rounded-lg bg-surface-container border border-outline-variant/30 hover:bg-surface-container-high transition-all cursor-pointer">
+<h3 class="font-headline text-lg text-on-surface mb-2">Schrödinger's Equation</h3>
+<p class="text-[11px] text-on-surface-variant">A linear partial differential equation that governs the wave function of a quantum-mechanical system.</p>
+<div class="mt-3 flex items-center gap-2 text-[10px] text-outline">
+<span class="material-symbols-outlined text-xs">calendar_today</span>
+<span>Updated 2h ago</span>
+</div>
+</div>
+</div>
+<!-- Branch Node: Wave-Particle Duality -->
+<div class="absolute top-[25%] right-[20%] group">
+<div class="w-56 p-5 rounded-lg bg-surface-container border border-outline-variant/30 hover:bg-surface-container-high transition-all cursor-pointer">
+<h3 class="font-headline text-lg text-on-surface mb-2">Wave-Particle Duality</h3>
+<p class="text-[11px] text-on-surface-variant">The concept in quantum mechanics that every particle or quantum entity may be described as either a particle or a wave.</p>
+<div class="mt-3 flex items-center gap-2 text-[10px] text-outline">
+<span class="material-symbols-outlined text-xs">link</span>
+<span>4 Connections</span>
+</div>
+</div>
+</div>
+<!-- Branch Node: Quantum Entanglement -->
+<div class="absolute bottom-[15%] left-[45%] group">
+<div class="w-52 p-4 rounded-lg bg-surface-container-low border border-outline-variant/20 hover:border-primary/30 transition-all cursor-pointer opacity-80 hover:opacity-100">
+<h3 class="font-headline text-md text-on-surface mb-1">Quantum Entanglement</h3>
+<p class="text-[10px] text-on-surface-variant">Subatomic particles become linked, such that any change to one instantly affects the others.</p>
+</div>
+</div>
+<!-- Zoom/Navigation Controls -->
+<div class="absolute bottom-8 right-8 flex items-center gap-2 p-1.5 glass-panel rounded-lg border border-outline-variant/20">
+<button class="w-8 h-8 flex items-center justify-center text-outline hover:text-on-surface">
+<span class="material-symbols-outlined text-lg">remove</span>
+</button>
+<span class="text-[11px] font-medium w-12 text-center text-outline">100%</span>
+<button class="w-8 h-8 flex items-center justify-center text-outline hover:text-on-surface">
+<span class="material-symbols-outlined text-lg">add</span>
+</button>
+<div class="w-px h-4 bg-outline-variant/30"></div>
+<button class="w-8 h-8 flex items-center justify-center text-outline hover:text-on-surface">
+<span class="material-symbols-outlined text-lg">fit_screen</span>
+</button>
+</div>
+<!-- Active User Presence -->
+<div class="absolute top-8 right-8 flex -space-x-2">
+<div class="w-8 h-8 rounded-full border-2 border-background bg-secondary flex items-center justify-center text-[10px] font-bold text-on-secondary">JD</div>
+<div class="w-8 h-8 rounded-full border-2 border-background bg-tertiary flex items-center justify-center text-[10px] font-bold text-on-tertiary">AM</div>
+<div class="w-8 h-8 rounded-full border-2 border-background bg-surface-container-highest flex items-center justify-center text-[10px] font-bold text-outline">+2</div>
+</div>
+<!-- Subtle Status Indicator -->
+<div class="absolute bottom-8 left-[300px] flex items-center gap-4 text-[10px] font-label uppercase tracking-widest text-outline">
+<div class="flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-primary/40 animate-pulse"></span>
+<span>Saving to cloud...</span>
+</div>
+<span>4 nodes visible</span>
+<span>Infinite Canvas Mode</span>
+</div>
+</main>
+</div>
+<!-- Background Decoration -->
+<div class="fixed top-0 left-0 w-full h-full pointer-events-none opacity-20 overflow-hidden -z-10">
+<div class="absolute top-[-10%] right-[-10%] w-[500px] h-[500px] bg-primary rounded-full blur-[150px]"></div>
+<div class="absolute bottom-[-10%] left-[20%] w-[400px] h-[400px] bg-secondary-container rounded-full blur-[120px]"></div>
+</div>
+</body></html>

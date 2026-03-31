@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&amp;family=Manrope:wght@200..800&amp;family=Space+Grotesk:wght@300..700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-secondary-fixed": "#1c1c17",
+              "secondary-fixed-dim": "#cac6bf",
+              "surface-dim": "#131313",
+              "error": "#ffb4ab",
+              "on-error-container": "#ffdad6",
+              "surface": "#131313",
+              "on-secondary-fixed-variant": "#484742",
+              "on-secondary-container": "#b8b5ae",
+              "surface-container-high": "#2a2a2a",
+              "surface-container": "#201f1f",
+              "surface-container-lowest": "#0e0e0e",
+              "on-tertiary-fixed-variant": "#2f3aa3",
+              "on-primary-fixed-variant": "#683c11",
+              "primary": "#fab983",
+              "on-tertiary-container": "#121d8c",
+              "outline-variant": "#51443b",
+              "surface-tint": "#fab983",
+              "primary-container": "#c68b59",
+              "tertiary-fixed-dim": "#bdc2ff",
+              "on-error": "#690005",
+              "background": "#131313",
+              "primary-fixed": "#ffdcc2",
+              "on-primary-container": "#4c2600",
+              "inverse-on-surface": "#313030",
+              "surface-container-low": "#1c1b1b",
+              "inverse-primary": "#845326",
+              "secondary": "#cac6bf",
+              "on-surface-variant": "#d6c3b6",
+              "primary-fixed-dim": "#fab983",
+              "on-tertiary-fixed": "#000767",
+              "on-background": "#e5e2e1",
+              "error-container": "#93000a",
+              "on-tertiary": "#131e8c",
+              "on-surface": "#e5e2e1",
+              "outline": "#9e8e82",
+              "surface-bright": "#393939",
+              "tertiary-container": "#838efa",
+              "surface-variant": "#353534",
+              "secondary-container": "#484742",
+              "on-primary": "#4d2700",
+              "secondary-fixed": "#e6e2db",
+              "on-secondary": "#31302c",
+              "tertiary-fixed": "#e0e0ff",
+              "on-primary-fixed": "#2e1500",
+              "inverse-surface": "#e5e2e1",
+              "tertiary": "#bdc2ff",
+              "surface-container-highest": "#353534"
+            },
+            fontFamily: {
+              "headline": ["Newsreader"],
+              "body": ["Manrope"],
+              "label": ["Space Grotesk"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            background-color: #131313;
+            color: #e5e2e1;
+            font-family: 'Manrope', sans-serif;
+        }
+    </style>
+</head>
+<body class="min-h-screen selection:bg-primary/30">
+<!-- TopNavBar -->
+<nav class="fixed top-0 left-0 right-0 z-50 bg-[#131313]/70 backdrop-blur-3xl flex justify-between items-center w-full px-6 py-4">
+<div class="flex items-center gap-8">
+<span class="font-['Newsreader'] text-2xl font-semibold text-[#e5e2e1]">DualAssist</span>
+<div class="hidden md:flex gap-6 items-center">
+<a class="font-['Newsreader'] text-lg font-medium tracking-tight text-[#fab983] border-b-2 border-[#fab983] pb-1" href="#">Hearth</a>
+<a class="font-['Newsreader'] text-lg font-medium tracking-tight text-[#e5e2e1]/60 hover:text-[#e5e2e1] transition-colors" href="#">Forge</a>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="material-symbols-outlined text-[#e5e2e1]/60 hover:bg-[#e5e2e1]/5 p-2 rounded-lg transition-all scale-95 active:scale-90" data-icon="settings">settings</button>
+<button class="material-symbols-outlined text-[#e5e2e1]/60 hover:bg-[#e5e2e1]/5 p-2 rounded-lg transition-all scale-95 active:scale-90" data-icon="account_circle">account_circle</button>
+</div>
+</nav>
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-0 h-full w-64 bg-[#131313] border-r border-[#51443b]/20 hidden lg:flex flex-col p-4 pt-24">
+<div class="mb-8">
+<h2 class="font-['Newsreader'] text-xl italic text-[#fab983]">DualAssist</h2>
+<p class="font-['Manrope'] text-xs font-medium text-[#e5e2e1]/40 uppercase tracking-widest mt-1">Intellectual Sanctuary</p>
+</div>
+<nav class="flex-1 space-y-2">
+<a class="flex items-center gap-3 bg-[#51443b]/30 text-[#fab983] rounded-lg px-4 py-2 border-l-4 border-[#fab983] font-['Manrope'] text-sm font-medium transition-all translate-x-1" href="#">
+<span class="material-symbols-outlined" data-icon="local_library">local_library</span>
+                Library
+            </a>
+<a class="flex items-center gap-3 text-[#e5e2e1]/50 px-4 py-2 hover:bg-[#51443b]/10 hover:text-[#e5e2e1] transition-all font-['Manrope'] text-sm font-medium" href="#">
+<span class="material-symbols-outlined" data-icon="architecture">architecture</span>
+                Projects
+            </a>
+<a class="flex items-center gap-3 text-[#e5e2e1]/50 px-4 py-2 hover:bg-[#51443b]/10 hover:text-[#e5e2e1] transition-all font-['Manrope'] text-sm font-medium" href="#">
+<span class="material-symbols-outlined" data-icon="inventory_2">inventory_2</span>
+                Archives
+            </a>
+</nav>
+<button class="mt-6 bg-gradient-to-br from-primary to-primary-container text-on-primary py-3 px-4 rounded-lg font-['Space+Grotesk'] font-bold text-sm tracking-wide uppercase hover:opacity-90 transition-opacity">
+            New Entry
+        </button>
+<div class="mt-auto pt-4 border-t border-[#51443b]/10 space-y-1">
+<a class="flex items-center gap-3 text-[#e5e2e1]/50 px-4 py-2 hover:bg-[#51443b]/10 hover:text-[#e5e2e1] transition-all font-['Manrope'] text-sm font-medium" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+                Settings
+            </a>
+<a class="flex items-center gap-3 text-[#e5e2e1]/50 px-4 py-2 hover:bg-[#51443b]/10 hover:text-[#e5e2e1] transition-all font-['Manrope'] text-sm font-medium" href="#">
+<span class="material-symbols-outlined" data-icon="help_outline">help_outline</span>
+                Help
+            </a>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="lg:ml-64 pt-24 pb-12 px-6 md:px-12 max-w-5xl mx-auto">
+<!-- Progress Header -->
+<header class="mb-12 space-y-6">
+<div class="flex justify-between items-end">
+<div class="space-y-1">
+<span class="font-['Space+Grotesk'] text-xs font-semibold text-primary uppercase tracking-[0.2em]">Current Session</span>
+<h1 class="font-['Newsreader'] text-4xl font-medium text-on-surface">Philosophy &amp; Existence</h1>
+</div>
+<div class="text-right">
+<span class="font-['Space+Grotesk'] text-sm font-medium text-on-surface/60">Question 7 <span class="text-on-surface/30">/ 10</span></span>
+</div>
+</div>
+<!-- Progress Bar -->
+<div class="h-1.5 w-full bg-surface-container-low rounded-full overflow-hidden">
+<div class="h-full bg-primary rounded-full w-[70%] transition-all duration-1000 ease-out shadow-[0_0_15px_rgba(250,185,131,0.3)]"></div>
+</div>
+</header>
+<!-- Question Section -->
+<section class="grid grid-cols-1 md:grid-cols-12 gap-12 items-start">
+<!-- Question Text -->
+<div class="md:col-span-5 space-y-8">
+<div class="bg-surface-container-low p-8 rounded-xl border border-outline-variant/10 relative overflow-hidden group">
+<div class="absolute top-0 right-0 -mt-4 -mr-4 w-24 h-24 bg-primary/5 rounded-full blur-2xl"></div>
+<span class="font-['Space+Grotesk'] text-[10px] font-bold text-primary/40 uppercase tracking-widest mb-4 block">Inquiry</span>
+<p class="font-['Newsreader'] text-2xl leading-relaxed text-on-surface italic">
+                        "Which movement emphasized individual existence, freedom, and choice?"
+                    </p>
+<div class="mt-12 flex items-center gap-4">
+<div class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-sm" data-icon="lightbulb">lightbulb</span>
+</div>
+<span class="font-['Manrope'] text-sm text-on-surface/50 italic">Hearth Perspective: Focus on the subjective experience.</span>
+</div>
+</div>
+<!-- Decorative Asset -->
+<div class="hidden md:block rounded-xl overflow-hidden aspect-[4/3] bg-surface-container-low">
+<img alt="Philosophy Study" class="w-full h-full object-cover opacity-60 mix-blend-luminosity hover:opacity-80 transition-opacity duration-500" data-alt="Close-up of an old leather-bound book and a pair of vintage glasses on a dark wooden table in warm atmospheric lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA8cYyvtqUG-8yIntfs7xugvLUFKpkFnZE7_PvddETBVLBEZgW_lXJ8S3W15tj9O3cg-2U6cKOWXSIRrU1Qi8FWiVY-0HNWYzpeKMSnWhnFvU8AbdiECvbcb1yDNNOXF4xScEUs9B72d6glx72xKg_eouxdEVx0oBA2H5mTEOBwTiAapP-wEbU-qtOj-S6I6LcrpTlX4JNg5PunvRPQKYIacIfhhlVlXNvW_qEGA3cm7EAaPa7ebUdTVV1soW1z-heQAQCQMMtK6dQ"/>
+</div>
+</div>
+<!-- Options List -->
+<div class="md:col-span-7 space-y-4">
+<!-- Option A -->
+<button class="w-full text-left group flex items-center gap-6 p-6 rounded-lg bg-surface-container-low hover:bg-surface-container border border-transparent transition-all duration-300">
+<span class="w-10 h-10 flex items-center justify-center rounded-md bg-surface-container-highest font-['Space+Grotesk'] text-sm font-bold text-on-surface/40 group-hover:text-primary transition-colors">A</span>
+<span class="font-['Manrope'] text-lg font-medium text-on-surface/70 group-hover:text-on-surface">Structuralism</span>
+</button>
+<!-- Option B (Correct State) -->
+<button class="w-full text-left group flex items-center gap-6 p-6 rounded-lg bg-surface-container-highest border border-[#4ade80]/20 shadow-[0_0_30px_rgba(74,222,128,0.05)] transition-all duration-300 relative overflow-hidden">
+<!-- Success Glow -->
+<div class="absolute inset-0 bg-gradient-to-r from-[#4ade80]/5 to-transparent"></div>
+<span class="w-10 h-10 flex items-center justify-center rounded-md bg-[#4ade80]/20 font-['Space+Grotesk'] text-sm font-bold text-[#4ade80] z-10">B</span>
+<span class="font-['Manrope'] text-lg font-semibold text-on-surface z-10">Existentialism</span>
+<div class="ml-auto flex items-center gap-3 z-10">
+<span class="font-['Space+Grotesk'] text-[10px] font-bold text-[#4ade80] uppercase tracking-widest">Correct Answer</span>
+<div class="w-6 h-6 rounded-full bg-[#4ade80] flex items-center justify-center">
+<span class="material-symbols-outlined text-black text-xs font-bold" data-icon="check" style="font-variation-settings: 'FILL' 1;">check</span>
+</div>
+</div>
+</button>
+<!-- Option C -->
+<button class="w-full text-left group flex items-center gap-6 p-6 rounded-lg bg-surface-container-low hover:bg-surface-container border border-transparent transition-all duration-300">
+<span class="w-10 h-10 flex items-center justify-center rounded-md bg-surface-container-highest font-['Space+Grotesk'] text-sm font-bold text-on-surface/40 group-hover:text-primary transition-colors">C</span>
+<span class="font-['Manrope'] text-lg font-medium text-on-surface/70 group-hover:text-on-surface">Rationalism</span>
+</button>
+<!-- Option D -->
+<button class="w-full text-left group flex items-center gap-6 p-6 rounded-lg bg-surface-container-low hover:bg-surface-container border border-transparent transition-all duration-300">
+<span class="w-10 h-10 flex items-center justify-center rounded-md bg-surface-container-highest font-['Space+Grotesk'] text-sm font-bold text-on-surface/40 group-hover:text-primary transition-colors">D</span>
+<span class="font-['Manrope'] text-lg font-medium text-on-surface/70 group-hover:text-on-surface">Empiricism</span>
+</button>
+<!-- Feedback Panel (Appears after selection) -->
+<div class="mt-10 bg-surface-container-lowest p-6 rounded-xl border-l-4 border-primary">
+<div class="flex items-start gap-4">
+<span class="material-symbols-outlined text-primary mt-1" data-icon="auto_awesome">auto_awesome</span>
+<div>
+<h4 class="font-['Space+Grotesk'] text-xs font-bold text-primary uppercase tracking-wider mb-2">Curator's Insight</h4>
+<p class="font-['Manrope'] text-sm text-on-surface/70 leading-relaxed">
+                                Correct. Existentialism, championed by figures like Jean-Paul Sartre and Albert Camus, posits that individuals are free agents who must determine their own development through acts of the will.
+                            </p>
+</div>
+</div>
+</div>
+<!-- Action Footer -->
+<div class="pt-8 flex justify-between items-center">
+<button class="font-['Space+Grotesk'] text-xs font-bold text-on-surface/40 hover:text-on-surface transition-colors flex items-center gap-2 uppercase tracking-widest">
+<span class="material-symbols-outlined text-sm" data-icon="flag">flag</span>
+                        Report Issue
+                    </button>
+<div class="flex gap-4">
+<button class="px-6 py-3 rounded-lg border border-outline-variant/30 font-['Space+Grotesk'] text-sm font-bold text-on-surface hover:bg-surface-container-high transition-all">
+                            Review
+                        </button>
+<button class="px-8 py-3 rounded-lg bg-primary text-on-primary font-['Space+Grotesk'] text-sm font-bold hover:scale-[1.02] transition-transform flex items-center gap-2">
+                            Next Question
+                            <span class="material-symbols-outlined text-sm" data-icon="arrow_forward">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Floating Mode Switcher (Signature Component) -->
+<div class="fixed bottom-8 left-1/2 -translate-x-1/2 bg-[#131313]/70 backdrop-blur-2xl border border-outline-variant/20 rounded-full px-2 py-2 flex items-center gap-1 z-50 shadow-2xl">
+<button class="flex items-center gap-2 px-5 py-2 bg-primary/20 text-primary rounded-full transition-all">
+<span class="material-symbols-outlined text-sm" data-icon="favorite" style="font-variation-settings: 'FILL' 1;">favorite</span>
+<span class="font-['Space+Grotesk'] text-[10px] font-bold uppercase tracking-widest">Hearth</span>
+</button>
+<div class="w-px h-4 bg-outline-variant/30 mx-1"></div>
+<button class="flex items-center gap-2 px-5 py-2 text-on-surface/40 hover:text-on-surface transition-all">
+<span class="material-symbols-outlined text-sm" data-icon="terminal">terminal</span>
+<span class="font-['Space+Grotesk'] text-[10px] font-bold uppercase tracking-widest">Forge</span>
+</button>
+</div>
+</body></html>

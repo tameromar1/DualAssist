@@ -48,7 +48,7 @@ const AnimatedGlowingSearchBar: React.FC<AnimatedGlowingSearchBarProps> = ({
           height: '100%',
           borderRadius: '10px',
           background: 'rgba(255, 255, 255, 0.06)',
-          border: '1px solid rgba(255, 255, 255, 0.1)',
+          border: '1px solid rgba(81, 68, 59, 0.2)',
           display: 'flex',
           alignItems: 'center',
           gap: '8px',

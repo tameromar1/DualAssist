@@ -1,17 +1,19 @@
 import { memo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Copy, Check, Zap } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
+import 'katex/dist/katex.min.css';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
-import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism';
+import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import type { Message, QuizData, FlashcardData } from '../types';
 import QuizRenderer from './QuizRenderer';
 import FlashcardRenderer from './FlashcardRenderer';
+import { useAppStore } from '../store/appStore';
 
 function tryParseQuiz(content: string): QuizData | null {
   let json = content.trim();
-  // Strip markdown code fences: ```json ... ``` or ``` ... ```
   const fenceMatch = /^```(?:json)?\s*\n?([\s\S]*?)\n?```\s*$/.exec(json);
   if (fenceMatch) {
     json = fenceMatch[1].trim();
@@ -77,55 +79,69 @@ function CodeBlock({ language, code }: { language: string; code: string }) {
     <div
       style={{
         margin: '16px 0',
-        borderRadius: '12px',
+        borderRadius: 'var(--radius-lg)',
         overflow: 'hidden',
-        fontSize: '14px',
-        border: '1px solid rgba(255,255,255,0.1)',
-        backdropFilter: 'blur(12px)',
-        WebkitBackdropFilter: 'blur(12px)',
+        border: '1px solid var(--outline-variant)',
+        background: 'var(--surface-container-lowest)',
       }}
     >
-      {/* Header bar */}
       <div
         style={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          padding: '8px 16px',
-          background: 'rgba(0,0,0,0.4)',
-          borderBottom: '1px solid rgba(255,255,255,0.06)',
+          padding: '6px 12px',
+          background: 'var(--surface-container)',
+          borderBottom: '1px solid rgba(81, 68, 59, 0.15)',
         }}
       >
-        <span style={{ fontSize: '12px', fontFamily: "'JetBrains Mono', monospace", color: 'rgba(255,255,255,0.4)' }}>{language}</span>
+        <span
+          style={{
+            fontSize: '11px',
+            fontFamily: 'var(--font-mono)',
+            color: 'var(--on-surface-variant)',
+            background: 'rgba(81, 68, 59, 0.15)',
+            padding: '2px 8px',
+            borderRadius: 'var(--radius-sm)',
+          }}
+        >
+          {language}
+        </span>
         <button
           onClick={handleCopy}
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap: '6px',
-            fontSize: '12px',
-            color: 'rgba(255,255,255,0.4)',
+            gap: '5px',
+            fontSize: '11px',
+            color: 'var(--on-surface-variant)',
             background: 'none',
             border: 'none',
             cursor: 'pointer',
-            transition: 'color 0.15s',
+            transition: 'var(--transition)',
+            padding: '2px 6px',
+            borderRadius: 'var(--radius-sm)',
+            opacity: 0.6,
           }}
-          onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.7)'; }}
-          onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.4)'; }}
+          onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.opacity = '1'; }}
+          onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.opacity = '0.6'; }}
         >
-          {copied ? <Check size={12} /> : <Copy size={12} />}
+          <span className="material-symbols-outlined" style={{ fontSize: '13px' }}>
+            {copied ? 'check' : 'content_copy'}
+          </span>
           {copied ? 'Copied!' : 'Copy'}
         </button>
       </div>
       <SyntaxHighlighter
         language={language}
-        style={oneDark}
+        style={vscDarkPlus}
         customStyle={{
           margin: 0,
           padding: '16px',
-          background: 'rgba(0,0,0,0.25)',
+          background: '#0e0e0d',
           fontSize: '13px',
           lineHeight: '1.6',
+          fontFamily: 'var(--font-mono)',
         }}
       >
         {code}
@@ -136,20 +152,19 @@ function CodeBlock({ language, code }: { language: string; code: string }) {
 
 // ─── Markdown renderer for AI messages ───────────────────────────────────────
 
-function MarkdownContent({ content, isStreaming }: { content: string; isStreaming?: boolean }) {
+function MarkdownContent({ content }: { content: string }) {
   return (
     <ReactMarkdown
-      remarkPlugins={[remarkGfm]}
+      remarkPlugins={[remarkGfm, remarkMath]}
+      rehypePlugins={[[rehypeKatex, { throwOnError: false, errorColor: 'var(--on-surface-variant)' }]]}
       components={{
-        // Paragraphs
         p({ children }) {
           return (
-            <p style={{ marginBottom: '12px', lineHeight: '1.75', color: 'rgba(255,255,255,0.88)' }}>
+            <p style={{ marginBottom: '16px', lineHeight: '1.75', color: 'var(--on-surface)' }}>
               {children}
             </p>
           );
         },
-        // Code — inline vs block
         code({ className, children }) {
           const match = /language-(\w+)/.exec(className ?? '');
           const codeStr = String(children).replace(/\n$/, '');
@@ -159,100 +174,86 @@ function MarkdownContent({ content, isStreaming }: { content: string; isStreamin
           return (
             <code
               style={{
-                background: 'rgba(124,58,237,0.2)',
-                border: '1px solid rgba(124,58,237,0.25)',
-                borderRadius: '5px',
+                background: 'rgba(81, 68, 59, 0.2)',
+                borderRadius: 'var(--radius-sm)',
                 padding: '2px 6px',
                 fontSize: '13px',
-                fontFamily: "'JetBrains Mono', 'Fira Code', monospace",
-                color: '#C4B5FD',
+                fontFamily: 'var(--font-mono)',
+                color: 'var(--primary)',
               }}
             >
               {children}
             </code>
           );
         },
-        // Pre — wraps code blocks, let CodeBlock handle styling
         pre({ children }) {
           return <>{children}</>;
         },
-        // Bold
         strong({ children }) {
           return (
-            <strong style={{ fontWeight: 600, color: '#fff' }}>{children}</strong>
+            <strong style={{ color: 'var(--primary-fixed, #ffdcc2)' }}>{children}</strong>
           );
         },
-        // Italic
         em({ children }) {
-          return <em style={{ color: 'rgba(255,255,255,0.75)', fontStyle: 'italic' }}>{children}</em>;
+          return <em style={{ color: 'var(--on-surface-variant)', fontStyle: 'italic' }}>{children}</em>;
         },
-        // Unordered list
+        mark({ children }) {
+          return (
+            <mark style={{ background: 'rgba(250, 185, 131, 0.15)', color: 'inherit', borderRadius: '3px', padding: '1px 3px' }}>
+              {children}
+            </mark>
+          );
+        },
         ul({ children }) {
           return (
-            <ul
-              style={{
-                paddingLeft: '20px',
-                marginBottom: '12px',
-                lineHeight: '1.75',
-                color: 'rgba(255,255,255,0.85)',
-              }}
-            >
+            <ul style={{ paddingLeft: '0', marginBottom: '16px', lineHeight: '1.75', color: 'var(--on-surface)', listStyle: 'none' }}>
               {children}
             </ul>
           );
         },
-        // Ordered list
         ol({ children }) {
           return (
-            <ol
-              style={{
-                paddingLeft: '20px',
-                marginBottom: '12px',
-                lineHeight: '1.75',
-                color: 'rgba(255,255,255,0.85)',
-              }}
-            >
+            <ol style={{ paddingLeft: '0', marginBottom: '16px', lineHeight: '1.75', color: 'var(--on-surface)', listStyle: 'none', counterReset: 'item' }}>
               {children}
             </ol>
           );
         },
-        // List item
         li({ children }) {
           return (
-            <li style={{ marginBottom: '4px', lineHeight: '1.75' }}>{children}</li>
+            <li style={{ marginBottom: '16px', lineHeight: '1.75', display: 'flex', gap: '16px' }}>
+              {children}
+            </li>
           );
         },
-        // Headers
         h1({ children }) {
           return (
-            <h1 style={{ fontSize: '20px', fontWeight: 700, color: '#fff', marginBottom: '10px', marginTop: '20px' }}>
+            <h1 style={{ fontSize: '24px', fontFamily: 'var(--font-headline)', color: 'var(--on-surface-variant)', marginBottom: '16px', marginTop: '20px' }}>
               {children}
             </h1>
           );
         },
         h2({ children }) {
           return (
-            <h2 style={{ fontSize: '17px', fontWeight: 600, color: '#fff', marginBottom: '8px', marginTop: '18px' }}>
+            <h2 style={{ fontSize: '20px', fontFamily: 'var(--font-headline)', color: 'var(--on-surface-variant)', marginBottom: '12px', marginTop: '18px' }}>
               {children}
             </h2>
           );
         },
         h3({ children }) {
           return (
-            <h3 style={{ fontSize: '15px', fontWeight: 600, color: 'rgba(255,255,255,0.9)', marginBottom: '6px', marginTop: '14px' }}>
+            <h3 style={{ fontSize: '17px', fontFamily: 'var(--font-headline)', color: 'var(--on-surface-variant)', marginBottom: '8px', marginTop: '14px' }}>
               {children}
             </h3>
           );
         },
-        // Blockquote
         blockquote({ children }) {
           return (
             <blockquote
               style={{
-                borderLeft: '3px solid rgba(124,58,237,0.5)',
+                borderLeft: '3px solid var(--primary-container)',
                 paddingLeft: '14px',
                 margin: '12px 0',
-                color: 'rgba(255,255,255,0.6)',
+                color: 'var(--on-surface-variant)',
                 fontStyle: 'italic',
               }}
             >
@@ -260,26 +261,23 @@ function MarkdownContent({ content, isStreaming }: { content: string; isStreamin
             </blockquote>
           );
         },
-        // Horizontal rule
         hr() {
           return (
-            <hr style={{ border: 'none', borderTop: '1px solid rgba(255,255,255,0.1)', margin: '16px 0' }} />
+            <hr style={{ border: 'none', borderTop: '1px solid rgba(81, 68, 59, 0.2)', margin: '16px 0' }} />
           );
         },
-        // Links
         a({ href, children }) {
           return (
             <a
               href={href}
               target="_blank"
               rel="noopener noreferrer"
-              style={{ color: '#A78BFA', textDecoration: 'underline', textUnderlineOffset: '3px' }}
+              style={{ color: 'var(--primary)', textDecoration: 'underline', textUnderlineOffset: '3px' }}
             >
               {children}
             </a>
           );
         },
-        // Table
         table({ children }) {
           return (
             <div style={{ overflowX: 'auto', marginBottom: '12px' }}>
@@ -291,14 +289,14 @@ function MarkdownContent({ content, isStreaming }: { content: string; isStreamin
         },
         th({ children }) {
           return (
-            <th style={{ padding: '8px 12px', textAlign: 'left', borderBottom: '1px solid rgba(255,255,255,0.15)', color: 'rgba(255,255,255,0.7)', fontWeight: 600, fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+            <th style={{ padding: '8px 12px', textAlign: 'left', borderBottom: '1px solid rgba(81, 68, 59, 0.25)', color: 'var(--on-surface-variant)', fontWeight: 600, fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
               {children}
             </th>
           );
         },
         td({ children }) {
           return (
-            <td style={{ padding: '8px 12px', borderBottom: '1px solid rgba(255,255,255,0.06)', color: 'rgba(255,255,255,0.8)' }}>
+            <td style={{ padding: '8px 12px', borderBottom: '1px solid rgba(81, 68, 59, 0.1)', color: 'var(--on-surface)' }}>
               {children}
             </td>
           );
@@ -314,39 +312,131 @@ function MarkdownContent({ content, isStreaming }: { content: string; isStreamin
 
 function ChatMessageInner({ message, isStreaming, sessionId, onReroll, onFlashcardReroll }: ChatMessageProps) {
   const isUser = message.role === 'user';
+  const user = useAppStore((s) => s.user);
+  const [copiedNote, setCopiedNote] = useState(false);
+
+  const handleCopyToNotes = async (text: string) => {
+    if (user?.id) {
+      const { useNotesStore } = await import('../store/notesStore');
+      const { toast } = await import('../store/toastStore');
+      const firstLine = text.split('\n')[0].replace(/^#+\s*/, '').slice(0, 50);
+      const title = firstLine || `Note from Chat — ${new Date().toLocaleDateString()}`;
+      const note = await useNotesStore.getState().createNote(title, text);
+      if (note) {
+        toast.success('Saved to Notes');
+      } else {
+        toast.error('Failed to save note');
+      }
+    } else {
+      await navigator.clipboard.writeText(text);
+    }
+    setCopiedNote(true);
+    setTimeout(() => setCopiedNote(false), 2000);
+  };
 
   if (isUser) {
+    const displayText = message.content.replace(/^\[Attached: [^\]]+\]\n\n/, '');
+    const hasImage = !!(message.file_type?.startsWith('image/') && message.file_url);
+    const hasNonImageFile = !!(message.file_type && !message.file_type.startsWith('image/') && message.file_url);
+    const fileTypeBadge = hasNonImageFile
+      ? (message.file_type?.split('/')[1]?.toUpperCase() ?? 'FILE')
+      : null;
+    const userName = user?.display_name?.split(' ')[0] ?? 'You';
+
     return (
       <motion.div
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.22 }}
-        style={{ display: 'flex', justifyContent: 'flex-end', width: '100%' }}
+        style={{ display: 'flex', justifyContent: 'flex-end', marginLeft: '96px' }}
       >
         <div
           style={{
-            maxWidth: '70%',
-            padding: '12px 18px',
-            borderRadius: '18px 18px 4px 18px',
-            background: 'rgba(124, 58, 237, 0.25)',
-            backdropFilter: 'blur(8px)',
-            WebkitBackdropFilter: 'blur(8px)',
-            border: '1px solid rgba(124,58,237,0.3)',
-            boxShadow: '0 4px 20px rgba(124,58,237,0.1)',
-            color: 'rgba(255,255,255,0.95)',
-            fontSize: '15px',
-            lineHeight: '1.65',
-            whiteSpace: 'pre-wrap',
-            wordBreak: 'break-word',
+            background: 'var(--surface-container-high)',
+            padding: '24px',
+            borderRadius: 'var(--radius-xl)',
+            border: '1px solid rgba(81, 68, 59, 0.1)',
+            boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
+            position: 'relative',
+            maxWidth: '100%',
           }}
         >
-          {message.content}
+          {/* Floating name label */}
+          <div
+            style={{
+              position: 'absolute',
+              top: '-10px',
+              right: '24px',
+              background: 'var(--surface)',
+              padding: '0 8px',
+              fontSize: '10px',
+              fontFamily: 'var(--font-label)',
+              color: 'var(--outline)',
+              letterSpacing: '0.15em',
+              textTransform: 'uppercase',
+            }}
+          >
+            {userName}
+          </div>
+          {hasImage && (
+            <img
+              src={message.file_url!}
+              alt=""
+              style={{
+                display: 'block',
+                width: '100%',
+                maxWidth: '260px',
+                maxHeight: '180px',
+                height: 'auto',
+                objectFit: 'cover',
+                borderRadius: '10px',
+                border: '1px solid rgba(81,68,59,0.2)',
+                marginBottom: displayText ? '8px' : 0,
+              }}
+            />
+          )}
+          {fileTypeBadge && (
+            <div
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
+                background: 'rgba(81, 68, 59, 0.2)',
+                border: '1px solid rgba(81, 68, 59, 0.25)',
+                borderRadius: '6px',
+                padding: '4px 8px',
+                fontSize: '11px',
+                fontWeight: 600,
+                color: 'var(--on-surface-variant)',
+                marginBottom: displayText ? '12px' : 0,
+              }}
+            >
+              <span className="material-symbols-outlined" style={{ fontSize: '12px' }}>description</span>
+              {fileTypeBadge}
+            </div>
+          )}
+          {displayText && (
+            <p
+              style={{
+                fontFamily: 'var(--font-body)',
+                fontStyle: 'italic',
+                opacity: 0.9,
+                color: 'var(--on-surface)',
+                lineHeight: '1.65',
+                margin: 0,
+                whiteSpace: 'pre-wrap',
+                wordBreak: 'break-word',
+              }}
+            >
+              {displayText}
+            </p>
+          )}
         </div>
       </motion.div>
     );
   }
 
-  // AI message — check for quiz/flashcard JSON, otherwise render markdown
+  // AI message — check for quiz/flashcard JSON
   const quizData = !isStreaming && message.content ? tryParseQuiz(message.content) : null;
   const flashcardData = !isStreaming && !quizData && message.content ? tryParseFlashcards(message.content) : null;
   const c = message.content;
@@ -363,80 +453,241 @@ function ChatMessageInner({ message, isStreaming, sessionId, onReroll, onFlashca
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.22 }}
-      style={{ display: 'flex', gap: '12px', alignItems: 'flex-start', width: '100%' }}
+      style={{ display: 'flex', flexDirection: 'column', gap: '24px', marginRight: '48px' }}
     >
-      {/* DualAssist icon — hide for quiz/flashcard cards (they have their own header) */}
+      {/* Header row: icon + label */}
       {!quizData && !flashcardData && !isStructuredStreaming && (
-        <div
-          style={{
-            width: 30,
-            height: 30,
-            borderRadius: '9px',
-            background: 'linear-gradient(135deg, #7C3AED 0%, #6D28D9 50%, #5B21B6 100%)',
-            border: '1px solid rgba(167,139,250,0.25)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexShrink: 0,
-            marginTop: '2px',
-            boxShadow: '0 4px 12px rgba(124,58,237,0.3), inset 0 1px 0 rgba(255,255,255,0.15)',
-          }}
-        >
-          <Zap size={13} color="#fff" />
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div
+            style={{
+              width: '32px',
+              height: '32px',
+              borderRadius: 'var(--radius-md)',
+              background: 'rgba(250, 185, 131, 0.2)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+            }}
+          >
+            <span
+              className="material-symbols-outlined"
+              style={{
+                fontSize: '16px',
+                color: 'var(--primary)',
+                fontVariationSettings: "'FILL' 1",
+              }}
+            >
+              auto_fix_high
+            </span>
+          </div>
+          <span
+            style={{
+              fontFamily: 'var(--font-label)',
+              fontSize: '12px',
+              letterSpacing: '0.15em',
+              color: 'var(--primary)',
+              textTransform: 'uppercase',
+            }}
+          >
+            DualAssist AI
+          </span>
         </div>
       )}
 
       {/* Message content */}
-      <div style={{ flex: 1, minWidth: 0 }}>
+      <div>
         {quizData ? (
           <QuizRenderer data={quizData} sessionId={sessionId} onReroll={onReroll} />
         ) : flashcardData ? (
           <FlashcardRenderer data={flashcardData} onReroll={onFlashcardReroll} />
         ) : isFlashcardStreaming || isQuizStreaming ? (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: 'rgba(255,255,255,0.6)', fontSize: '14px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: 'var(--on-surface-variant)', fontSize: '14px' }}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" style={{ animation: 'spin 1s linear infinite', flexShrink: 0 }}>
-              <circle cx="12" cy="12" r="10" stroke="rgba(124,58,237,0.3)" strokeWidth="3" />
-              <path d="M12 2a10 10 0 0 1 10 10" stroke="#7C3AED" strokeWidth="3" strokeLinecap="round" />
+              <circle cx="12" cy="12" r="10" stroke="rgba(250, 185, 131, 0.2)" strokeWidth="3" />
+              <path d="M12 2a10 10 0 0 1 10 10" stroke="var(--primary)" strokeWidth="3" strokeLinecap="round" />
             </svg>
             {isFlashcardStreaming ? 'Creating your flashcards...' : 'Creating your quiz...'}
           </div>
         ) : (
-          <div style={{ fontSize: '15px', lineHeight: '1.75', color: 'rgba(255,255,255,0.88)' }}>
-            {isStreaming && message.content.length === 0 ? (
-              /* Typing dots while waiting for first token */
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', paddingTop: '4px' }}>
-                {[0, 1, 2].map((i) => (
-                  <span
-                    key={i}
+          <div
+            style={{
+              background: 'var(--surface-container-lowest)',
+              padding: '32px',
+              borderRadius: 'var(--radius-lg)',
+              borderLeft: '2px solid var(--primary-container)',
+              boxShadow: '0 25px 50px -12px rgba(0,0,0,0.25)',
+            }}
+          >
+            {/* AI prose content */}
+            <div
+              className="ai-prose"
+              style={{
+                fontFamily: 'var(--font-body)',
+                fontSize: '15px',
+                lineHeight: '1.75',
+                color: 'var(--on-surface)',
+              }}
+            >
+              {isStreaming && message.content.length === 0 ? (
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', paddingTop: '4px' }}>
+                  {[0, 1, 2].map((i) => (
+                    <span
+                      key={i}
+                      style={{
+                        width: '6px',
+                        height: '6px',
+                        borderRadius: '50%',
+                        background: 'var(--primary)',
+                        display: 'inline-block',
+                        animation: `typing-bounce 1.2s ease-in-out ${i * 0.2}s infinite`,
+                      }}
+                    />
+                  ))}
+                </span>
+              ) : (
+                <>
+                  {isStreaming ? (
+                    <pre
+                      className="ai-stream"
+                      style={{
+                        whiteSpace: 'pre-wrap',
+                        color: 'var(--on-surface)',
+                        fontSize: '15px',
+                        lineHeight: '1.75',
+                        margin: 0,
+                        wordBreak: 'break-word',
+                        fontFamily: 'var(--font-body)',
+                      }}
+                    >
+                      {message.content}
+                    </pre>
+                  ) : (
+                    <MarkdownContent content={message.content} />
+                  )}
+                  {isStreaming && (
+                    <span
+                      style={{
+                        display: 'inline-block',
+                        width: '8px',
+                        height: '16px',
+                        background: 'var(--primary)',
+                        borderRadius: '2px',
+                        marginLeft: '2px',
+                        verticalAlign: 'middle',
+                        animation: 'pulse 1s ease-in-out infinite',
+                        opacity: 0.7,
+                      }}
+                    />
+                  )}
+                </>
+              )}
+            </div>
+
+            {/* Bottom action bar (only after streaming is done) */}
+            {!isStreaming && message.content.length > 0 && !quizData && !flashcardData && (
+              <div
+                style={{
+                  marginTop: '32px',
+                  paddingTop: '24px',
+                  borderTop: '1px solid rgba(81, 68, 59, 0.1)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                }}
+              >
+                <div style={{ display: 'flex', gap: '16px' }}>
+                  <button
+                    onClick={() => void handleCopyToNotes(message.content)}
                     style={{
-                      width: '6px',
-                      height: '6px',
-                      borderRadius: '50%',
-                      background: '#A78BFA',
-                      display: 'inline-block',
-                      animation: `typing-bounce 1.2s ease-in-out ${i * 0.2}s infinite`,
+                      fontSize: '12px',
+                      fontFamily: 'var(--font-label)',
+                      color: 'var(--outline)',
+                      background: 'none',
+                      border: 'none',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '4px',
+                      transition: 'color 200ms',
+                      padding: 0,
                     }}
-                  />
-                ))}
-              </span>
-            ) : (
-              <>
-                <MarkdownContent content={message.content} isStreaming={isStreaming} />
-                {isStreaming && (
-                  <span
+                    onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.color = 'var(--primary)'; }}
+                    onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.color = 'var(--outline)'; }}
+                  >
+                    <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>
+                      {copiedNote ? 'check' : 'content_copy'}
+                    </span>
+                    {copiedNote ? 'Copied!' : 'Copy to Notes'}
+                  </button>
+                  <button
                     style={{
-                      display: 'inline-block',
-                      width: '8px',
-                      height: '16px',
-                      background: 'rgba(124,58,237,0.8)',
-                      borderRadius: '2px',
-                      marginLeft: '2px',
-                      verticalAlign: 'middle',
-                      animation: 'pulse 1s ease-in-out infinite',
+                      fontSize: '12px',
+                      fontFamily: 'var(--font-label)',
+                      color: 'var(--outline)',
+                      background: 'none',
+                      border: 'none',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '4px',
+                      transition: 'color 200ms',
+                      padding: 0,
                     }}
-                  />
-                )}
-              </>
+                    onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.color = 'var(--primary)'; }}
+                    onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.color = 'var(--outline)'; }}
+                  >
+                    <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>bookmark</span>
+                    Reference
+                  </button>
+                </div>
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <button
+                    style={{
+                      padding: '8px',
+                      borderRadius: 'var(--radius-full)',
+                      background: 'transparent',
+                      border: 'none',
+                      cursor: 'pointer',
+                      color: 'var(--outline)',
+                      transition: 'all 200ms',
+                      display: 'flex',
+                    }}
+                    onMouseEnter={(e) => {
+                      (e.currentTarget as HTMLButtonElement).style.background = 'var(--surface-container)';
+                      (e.currentTarget as HTMLButtonElement).style.color = 'var(--primary)';
+                    }}
+                    onMouseLeave={(e) => {
+                      (e.currentTarget as HTMLButtonElement).style.background = 'transparent';
+                      (e.currentTarget as HTMLButtonElement).style.color = 'var(--outline)';
+                    }}
+                  >
+                    <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>thumb_up</span>
+                  </button>
+                  <button
+                    style={{
+                      padding: '8px',
+                      borderRadius: 'var(--radius-full)',
+                      background: 'transparent',
+                      border: 'none',
+                      cursor: 'pointer',
+                      color: 'var(--outline)',
+                      transition: 'all 200ms',
+                      display: 'flex',
+                    }}
+                    onMouseEnter={(e) => {
+                      (e.currentTarget as HTMLButtonElement).style.background = 'var(--surface-container)';
+                      (e.currentTarget as HTMLButtonElement).style.color = 'var(--error)';
+                    }}
+                    onMouseLeave={(e) => {
+                      (e.currentTarget as HTMLButtonElement).style.background = 'transparent';
+                      (e.currentTarget as HTMLButtonElement).style.color = 'var(--outline)';
+                    }}
+                  >
+                    <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>thumb_down</span>
+                  </button>
+                </div>
+              </div>
             )}
           </div>
         )}

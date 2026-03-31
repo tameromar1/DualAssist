@@ -17,7 +17,24 @@
       "Bash(python3 .claude/skills/ui-ux-pro-max/scripts/search.py \"glassmorphism dark\" --domain style)",
       "Bash(python3 .claude/skills/ui-ux-pro-max/scripts/search.py \"IDE code editor dark\" --domain style)",
       "Bash(supabase functions:*)",
-      "Bash(npx supabase:*)"
+      "Bash(npx supabase:*)",
+      "Bash(python skills/ui-ux-pro-max/scripts/search.py \"AI tutor study app dark glassmorphism premium\" --design-system -f markdown)",
+      "Bash(python .claude/skills/ui-ux-pro-max/scripts/search.py \"AI tutor study app dark glassmorphism premium\" --design-system -f markdown)",
+      "Bash(python .claude/skills/ui-ux-pro-max/scripts/search.py \"dark mode glassmorphism welcome screen hero animation\" --domain style -n 3)",
+      "Bash(dir:*)",
+      "Bash(claude mcp:*)",
+      "Bash(find 'C:/Users/kastf/Documents/Projects/Graduation Project' -maxdepth 1 -type f \\\\\\(-name *.md -o -name *.css -o -name *.json \\\\\\))",
+      "Bash(npx tsx:*)",
+      "Bash(node --import:*)",
+      "Bash(node --experimental-strip-types --version)",
+      "Bash(node --max-old-space-size=4096 --expose-gc --import tsx/esm scripts/process-syllabus.ts)",
+      "Bash(ls \"C:\\\\Users\\\\kastf\\\\Documents\\\\Projects\\\\Graduation Project\\\\node_modules\\\\pdfjs-dist\\\\legacy\\\\build\"\" 2>/dev/null || ls \"C:UserskastfDocumentsProjectsGraduation Projectnode_modulespdfjs-dist\"\")",
+      "Bash(find 'C:/Users/kastf/Documents/Projects/Graduation Project/node_modules/pdfjs-dist' -name *.mjs -o -name *.js)",
+      "Bash(node:*)",
+      "Bash(npm uninstall:*)",
+      "Bash(node -e \"require\\(''''@xyflow/react''''\\)\")",
+      "Bash(grep -E \"\\\\.\\(tsx?|js\\)$\")",
+      "Bash(\"C:\\\\Users\\\\kastf\\\\Documents\\\\Projects\\\\Graduation Project\\\\src\\\\index.css\")"
     ]
   }
 }

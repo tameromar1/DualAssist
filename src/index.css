@@ -1,54 +1,60 @@
 @import "tailwindcss";
+@import "./styles/tokens.css";
 @import "./styles/design-system.css";
 
 /* ============================================
-   DualAssist — Global Theme & Glassmorphism
+   DualAssist — The Curated Hearth
+   Global Theme & Utility Styles
    ============================================ */
 
 @theme {
-  --color-dark-bg: #0A0A0F;
-  --color-dark-surface: #0D0D18;
-  --color-dark-border: rgba(255, 255, 255, 0.08);
-  --color-purple-accent: #7C3AED;
-  --color-purple-glow: rgba(124, 58, 237, 0.4);
-  --color-teal-accent: #14B8A6;
-  --color-teal-glow: rgba(20, 184, 166, 0.4);
-  --color-ide-bg: #0D0F14;
-  --color-glass-bg: rgba(255, 255, 255, 0.04);
-  --color-glass-border: rgba(255, 255, 255, 0.08);
-  --color-glass-bg-hover: rgba(255, 255, 255, 0.08);
+  --color-dark-bg: #131312;
+  --color-dark-surface: #1c1c1a;
+  --color-dark-border: rgba(81, 68, 59, 0.15);
+  --color-primary-accent: #fab983;
+  --color-primary-glow: rgba(250, 185, 131, 0.4);
+  --color-tertiary-accent: #90d0e3;
+  --color-tertiary-glow: rgba(144, 208, 227, 0.4);
+  --color-ide-bg: #131312;
+  --color-glass-bg: rgba(53, 53, 51, 0.8);
+  --color-glass-border: rgba(81, 68, 59, 0.15);
+  --color-glass-bg-hover: rgba(53, 53, 51, 0.9);
 }
 
-/* Base styles */
+/* ── Base reset ── */
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+  font-family: var(--font-body), 'Public Sans', sans-serif;
+  transition: background-color var(--transition),
+              color var(--transition),
+              border-color var(--transition);
 }
 
-/* Global placeholder color */
+/* ── Global placeholder ── */
 ::placeholder {
-  color: rgba(255, 255, 255, 0.3) !important;
-  opacity: 1;
+  color: var(--on-surface-variant);
+  opacity: 0.5;
 }
 
-/* Global input/textarea text color */
+/* ── Global input/textarea ── */
 input, textarea {
-  color: #fff;
+  color: var(--on-surface);
   background: transparent;
 }
 
-/* Remove textarea blue outline on focus */
 textarea:focus {
   outline: none;
 }
 
+/* ── Root & body ── */
 html, body {
   height: 100%;
   width: 100%;
   overflow-x: hidden;
   overflow-y: auto;
-  background: #0A0A0F !important;
+  background: var(--background) !important;
 }
 
 #root {
@@ -57,133 +63,214 @@ html, body {
   overflow: clip;
 }
 
-* {
-  font-family: 'Inter', sans-serif !important;
-}
-
-input:-webkit-autofill,
-input:-webkit-autofill:hover,
-input:-webkit-autofill:focus {
-  -webkit-box-shadow: 0 0 0px 1000px #1a1a2e inset !important;
-  -webkit-text-fill-color: white !important;
-  caret-color: white !important;
-}
-
 body {
-  font-family: 'Inter', sans-serif;
-  background-color: var(--color-dark-bg);
-  color: #ffffff;
+  font-family: var(--font-body), 'Public Sans', sans-serif;
+  background-color: var(--background);
+  color: var(--on-surface);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* ── Autofill fix ── */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0px 1000px #1c1c1a inset !important;
+  -webkit-text-fill-color: var(--on-surface) !important;
+  caret-color: var(--on-surface) !important;
+}
+
+/* ── Font utility classes ── */
+.font-headline {
+  font-family: var(--font-headline), 'Newsreader', serif;
+}
+
+.font-body {
+  font-family: var(--font-body), 'Public Sans', sans-serif;
+}
+
+.font-label {
+  font-family: var(--font-label), 'Public Sans', sans-serif;
+}
+
+.font-mono {
+  font-family: var(--font-mono), 'JetBrains Mono', monospace;
+}
+
+/* ── Material Symbols ── */
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined' !important;
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+  font-size: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  line-height: 1;
+}
+
+/* ── AI prose — Newsreader for AI response text ── */
+.ai-prose p,
+.ai-prose li,
+.ai-prose blockquote,
+.ai-prose em {
+  font-family: var(--font-headline), 'Newsreader', serif !important;
+  font-weight: 500 !important;
+}
+.ai-prose h1,
+.ai-prose h2,
+.ai-prose h3,
+.ai-prose strong {
+  font-family: var(--font-headline), 'Newsreader', serif !important;
+  font-weight: 700 !important;
+}
+
+/* ── Preserve monospace for code — highest priority ── */
+code, kbd, samp,
+.katex, .katex *,
+.ai-prose code {
+  font-family: var(--font-mono), 'JetBrains Mono', monospace !important;
+  font-weight: 400 !important;
+}
+
 /* ============================================
-   Glassmorphism Utility Classes
+   The Curated Hearth — Utility Classes
+   ============================================ */
+
+/* Glass Panel — ONLY for floating elements (modals, dropdowns, input bar) */
+.glass-panel {
+  background: rgba(53, 53, 51, 0.8);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+/* Hearth Glow — warm radial glow decoration */
+.hearth-glow {
+  background: radial-gradient(400px circle at center,
+    rgba(250, 185, 131, 0.05) 0%, transparent 100%);
+}
+
+/* Ghost Border — subtle outline for accessibility only */
+.ghost-border {
+  outline: 1px solid rgba(81, 68, 59, 0.15);
+}
+
+/* Smooth Shadow — for floating elements */
+.smooth-shadow {
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+}
+
+/* ============================================
+   Legacy Glass Classes (compatibility)
    ============================================ */
 
 .glass {
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(32, 32, 30, 0.7);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .glass-hover:hover {
-  background: rgba(255, 255, 255, 0.07);
-  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(42, 42, 41, 0.8);
 }
 
 .glass-strong {
-  background: rgba(255, 255, 255, 0.07);
+  background: rgba(42, 42, 41, 0.85);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.11);
 }
 
-/* Elevated glass — for modals, dropdowns */
 .glass-elevated {
-  background: rgba(16, 16, 28, 0.92);
+  background: rgba(28, 28, 26, 0.92);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255,255,255,0.05) inset;
+  box-shadow: var(--shadow-elevated);
 }
 
-/* Card glass — for content cards (quiz, flashcard, suggestions) */
 .glass-card {
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(32, 32, 30, 0.7);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.2), 0 1px 0 rgba(255,255,255,0.04) inset;
+  box-shadow: var(--shadow-glass);
 }
 
 .glass-input {
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(28, 28, 26, 0.8);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition: border-color var(--transition), box-shadow var(--transition);
 }
 
 .glass-input:focus {
-  border-color: rgba(124, 58, 237, 0.6);
-  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.12), 0 0 20px rgba(124, 58, 237, 0.1);
+  border-color: rgba(250, 185, 131, 0.5);
+  box-shadow: 0 0 0 3px rgba(250, 185, 131, 0.12), 0 0 20px rgba(250, 185, 131, 0.1);
 }
 
 /* ============================================
    Glow Border Variants
    ============================================ */
 
-.glow-border-purple {
-  border-color: rgba(124, 58, 237, 0.45);
-  box-shadow: 0 0 16px rgba(124, 58, 237, 0.15), 0 0 40px rgba(124, 58, 237, 0.06);
+.glow-border-primary {
+  border-color: rgba(250, 185, 131, 0.45);
+  box-shadow: 0 0 16px rgba(250, 185, 131, 0.15), 0 0 40px rgba(250, 185, 131, 0.06);
 }
 
-.glow-border-teal {
-  border-color: rgba(20, 184, 166, 0.45);
-  box-shadow: 0 0 16px rgba(20, 184, 166, 0.15), 0 0 40px rgba(20, 184, 166, 0.06);
+.glow-border-tertiary {
+  border-color: rgba(144, 208, 227, 0.45);
+  box-shadow: 0 0 16px rgba(144, 208, 227, 0.15), 0 0 40px rgba(144, 208, 227, 0.06);
 }
+
+/* Legacy aliases */
+.glow-border-purple { border-color: rgba(250, 185, 131, 0.45); box-shadow: 0 0 16px rgba(250, 185, 131, 0.15); }
+.glow-border-teal { border-color: rgba(144, 208, 227, 0.45); box-shadow: 0 0 16px rgba(144, 208, 227, 0.15); }
 
 /* ============================================
    Gradient Text
    ============================================ */
 
-.text-gradient-purple {
-  background: linear-gradient(135deg, #A78BFA 0%, #7C3AED 50%, #EC4899 100%);
+.text-gradient-primary {
+  background: linear-gradient(135deg, #ffdcc2 0%, #fab983 50%, #c68b59 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
-.text-gradient-teal {
-  background: linear-gradient(135deg, #2DD4BF 0%, #14B8A6 50%, #38BDF8 100%);
+.text-gradient-tertiary {
+  background: linear-gradient(135deg, #b8e4f0 0%, #90d0e3 50%, #61a1b3 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
+
+/* Legacy aliases */
+.text-gradient-purple { background: linear-gradient(135deg, #ffdcc2 0%, #fab983 50%, #c68b59 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.text-gradient-teal { background: linear-gradient(135deg, #b8e4f0 0%, #90d0e3 50%, #61a1b3 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
 
 /* ============================================
    Radial Glow Backgrounds
    ============================================ */
 
-.bg-radial-purple {
+.bg-radial-primary {
   background: radial-gradient(
     ellipse 70% 55% at 50% 45%,
-    rgba(124, 58, 237, 0.1) 0%,
-    rgba(139, 92, 246, 0.04) 50%,
+    rgba(250, 185, 131, 0.1) 0%,
+    rgba(250, 185, 131, 0.04) 50%,
     transparent 75%
   );
 }
 
-.bg-radial-teal {
+.bg-radial-tertiary {
   background: radial-gradient(
     ellipse 70% 55% at 50% 45%,
-    rgba(20, 184, 166, 0.1) 0%,
-    rgba(45, 212, 191, 0.04) 50%,
+    rgba(144, 208, 227, 0.1) 0%,
+    rgba(144, 208, 227, 0.04) 50%,
     transparent 75%
   );
 }
+
+/* Legacy aliases */
+.bg-radial-purple { background: radial-gradient(ellipse 70% 55% at 50% 45%, rgba(250, 185, 131, 0.1) 0%, rgba(250, 185, 131, 0.04) 50%, transparent 75%); }
+.bg-radial-teal { background: radial-gradient(ellipse 70% 55% at 50% 45%, rgba(144, 208, 227, 0.1) 0%, rgba(144, 208, 227, 0.04) 50%, transparent 75%); }
 
 /* ============================================
    Custom Scrollbar
@@ -199,12 +286,12 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(158, 142, 130, 0.15);
   border-radius: 2px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.18);
+  background: rgba(158, 142, 130, 0.3);
 }
 
 /* ============================================
@@ -212,8 +299,8 @@ body {
    ============================================ */
 
 ::selection {
-  background: rgba(124, 58, 237, 0.35);
-  color: #fff;
+  background: rgba(250, 185, 131, 0.3);
+  color: var(--on-surface);
 }
 
 /* ============================================
@@ -234,8 +321,8 @@ body {
 }
 
 .skeleton {
-  background: rgba(255, 255, 255, 0.06);
-  border-radius: 6px;
+  background: rgba(42, 42, 41, 0.6);
+  border-radius: var(--radius-md);
   animation: skeleton-pulse 1.8s ease-in-out infinite;
 }
 
@@ -249,27 +336,46 @@ body {
 }
 
 /* ============================================
-   Purple Gradient Button
+   Primary Gradient Button
    ============================================ */
 
-.btn-purple {
-  background: linear-gradient(135deg, #7C3AED 0%, #6D28D9 60%, #5B21B6 100%);
-  color: white;
+.btn-primary {
+  background: linear-gradient(135deg, #fab983 0%, #c68b59 100%);
+  color: var(--on-primary);
   border: none;
   cursor: pointer;
-  transition: all 0.2s ease;
-  box-shadow: 0 4px 16px rgba(124, 58, 237, 0.3);
+  transition: all var(--transition);
+  box-shadow: 0 4px 16px rgba(250, 185, 131, 0.3);
 }
 
-.btn-purple:hover {
-  background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 60%, #6D28D9 100%);
-  box-shadow: 0 6px 24px rgba(124, 58, 237, 0.45), 0 0 0 1px rgba(167,139,250,0.2);
+.btn-primary:hover {
+  background: linear-gradient(135deg, #ffdcc2 0%, #fab983 100%);
+  box-shadow: 0 6px 24px rgba(250, 185, 131, 0.45), 0 0 0 1px rgba(255, 220, 194, 0.2);
   transform: translateY(-1px);
 }
 
+.btn-primary:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 8px rgba(250, 185, 131, 0.3);
+}
+
+/* Legacy alias */
+.btn-purple {
+  background: linear-gradient(135deg, #fab983 0%, #c68b59 100%);
+  color: var(--on-primary);
+  border: none;
+  cursor: pointer;
+  transition: all var(--transition);
+  box-shadow: 0 4px 16px rgba(250, 185, 131, 0.3);
+}
+.btn-purple:hover {
+  background: linear-gradient(135deg, #ffdcc2 0%, #fab983 100%);
+  box-shadow: 0 6px 24px rgba(250, 185, 131, 0.45);
+  transform: translateY(-1px);
+}
 .btn-purple:active {
   transform: translateY(0);
-  box-shadow: 0 2px 8px rgba(124, 58, 237, 0.3);
+  box-shadow: 0 2px 8px rgba(250, 185, 131, 0.3);
 }
 
 /* ============================================
@@ -288,16 +394,16 @@ body {
 
 @keyframes glow-pulse {
   0%, 100% {
-    box-shadow: 0 0 12px rgba(124, 58, 237, 0.3), 0 0 24px rgba(124, 58, 237, 0.1);
+    box-shadow: 0 0 12px rgba(250, 185, 131, 0.3), 0 0 24px rgba(250, 185, 131, 0.1);
   }
   50% {
-    box-shadow: 0 0 24px rgba(124, 58, 237, 0.5), 0 0 48px rgba(124, 58, 237, 0.2);
+    box-shadow: 0 0 24px rgba(250, 185, 131, 0.5), 0 0 48px rgba(250, 185, 131, 0.2);
   }
 }
 
 .glow-border {
   animation: glow-pulse 2.5s ease-in-out infinite;
-  border-color: var(--color-purple-accent);
+  border-color: var(--primary);
 }
 
 /* ============================================
@@ -337,16 +443,16 @@ body {
 .shimmer {
   background: linear-gradient(
     90deg,
-    rgba(255,255,255,0.03) 0%,
-    rgba(255,255,255,0.08) 50%,
-    rgba(255,255,255,0.03) 100%
+    rgba(229, 226, 224, 0.03) 0%,
+    rgba(229, 226, 224, 0.08) 50%,
+    rgba(229, 226, 224, 0.03) 100%
   );
   background-size: 200% 100%;
   animation: shimmer 2s ease-in-out infinite;
 }
 
 /* ============================================
-   Iridescent Orb
+   Iridescent Orb (Warm Hearth tones)
    ============================================ */
 
 .orb {
@@ -363,11 +469,11 @@ body {
   border-radius: 50%;
   background:
     radial-gradient(circle at 28% 28%, rgba(255, 255, 255, 0.3) 0%, transparent 45%),
-    radial-gradient(circle at 72% 65%, rgba(124, 58, 237, 0.7) 0%, transparent 45%),
-    radial-gradient(circle at 35% 72%, rgba(236, 72, 153, 0.6) 0%, transparent 45%),
-    radial-gradient(circle at 65% 28%, rgba(56, 189, 248, 0.6) 0%, transparent 45%),
-    radial-gradient(circle at 50% 50%, rgba(20, 184, 166, 0.5) 0%, transparent 55%),
-    radial-gradient(circle at 80% 80%, rgba(139, 92, 246, 0.4) 0%, transparent 40%);
+    radial-gradient(circle at 72% 65%, rgba(250, 185, 131, 0.7) 0%, transparent 45%),
+    radial-gradient(circle at 35% 72%, rgba(198, 139, 89, 0.6) 0%, transparent 45%),
+    radial-gradient(circle at 65% 28%, rgba(144, 208, 227, 0.6) 0%, transparent 45%),
+    radial-gradient(circle at 50% 50%, rgba(202, 198, 191, 0.5) 0%, transparent 55%),
+    radial-gradient(circle at 80% 80%, rgba(250, 185, 131, 0.4) 0%, transparent 40%);
   animation: orb-shimmer 7s ease-in-out infinite, orb-breathe 4.5s ease-in-out infinite;
 }
 
@@ -381,8 +487,8 @@ body {
     rgba(255, 255, 255, 0.08) 35%,
     transparent 65%
   );
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.25);
+  border: 1px solid rgba(250, 185, 131, 0.15);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
 .orb-glow {
@@ -391,21 +497,20 @@ body {
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(124, 58, 237, 0.2) 0%,
-    rgba(139, 92, 246, 0.1) 35%,
-    rgba(236, 72, 153, 0.06) 55%,
+    rgba(250, 185, 131, 0.2) 0%,
+    rgba(198, 139, 89, 0.1) 35%,
+    rgba(144, 208, 227, 0.06) 55%,
     transparent 70%
   );
   animation: orb-glow-pulse 4.5s ease-in-out infinite;
   filter: blur(24px);
 }
 
-/* Particle ring around orb */
 .orb-ring {
   position: absolute;
   inset: -8px;
   border-radius: 50%;
-  border: 1px solid rgba(124, 58, 237, 0.15);
+  border: 1px solid rgba(250, 185, 131, 0.15);
   animation: orb-ring-spin 12s linear infinite;
 }
 
@@ -415,11 +520,11 @@ body {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: rgba(167, 139, 250, 0.8);
+  background: rgba(250, 185, 131, 0.8);
   top: 50%;
   right: -3px;
   transform: translateY(-50%);
-  box-shadow: 0 0 8px rgba(167, 139, 250, 0.6);
+  box-shadow: 0 0 8px rgba(250, 185, 131, 0.6);
 }
 
 @keyframes orb-ring-spin {
@@ -429,8 +534,8 @@ body {
 
 @keyframes orb-shimmer {
   0%   { filter: hue-rotate(0deg) brightness(1); }
-  33%  { filter: hue-rotate(25deg) brightness(1.08); }
-  66%  { filter: hue-rotate(-15deg) brightness(0.95); }
+  33%  { filter: hue-rotate(15deg) brightness(1.08); }
+  66%  { filter: hue-rotate(-10deg) brightness(0.95); }
   100% { filter: hue-rotate(0deg) brightness(1); }
 }
 
@@ -445,15 +550,15 @@ body {
 }
 
 /* ============================================
-   Ensure body background stays dark
+   Body background enforcement
    ============================================ */
 
 body {
-  background-color: #0A0A0F !important;
+  background-color: #131312 !important;
 }
 
 /* ============================================
-   GlowButton — Reusable Conic Gradient Glow Wrapper
+   GlowButton — Conic Gradient Glow Wrapper
    ============================================ */
 
 @keyframes glow-btn-spin {
@@ -469,8 +574,6 @@ body {
 .glow-btn-root {
   position: relative;
   display: inline-flex;
-  /* isolation: isolate creates a local stacking context so glow-btn-clip's
-     z-index is scoped here and NEVER overlaps adjacent sibling elements */
   isolation: isolate;
 }
 
@@ -478,13 +581,12 @@ body {
   position: absolute;
   inset: -2px;
   overflow: hidden;
-  z-index: -1; /* behind content within the isolated stacking context */
+  z-index: -1;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.3s ease;
+  transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* Trigger on hover or force-show */
 .glow-btn-root:hover .glow-btn-clip,
 .glow-btn-force .glow-btn-clip {
   opacity: 1;
@@ -504,14 +606,40 @@ body {
   width: 100%;
 }
 
-/* ── Purple variant ────────────────────────── */
+/* ── Primary variant (warm sand) ── */
+.glow-btn-primary .glow-btn-layer-1 {
+  width: 500px; height: 500px;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    rgba(250, 185, 131, 0.85) 60deg,
+    rgba(255, 220, 194, 0.65) 120deg,
+    transparent 180deg
+  );
+  animation: glow-btn-spin 2.5s linear infinite;
+  filter: blur(8px);
+}
+.glow-btn-primary .glow-btn-layer-2 {
+  width: 450px; height: 450px;
+  background: conic-gradient(
+    from 180deg,
+    transparent 0deg,
+    rgba(198, 139, 89, 0.65) 60deg,
+    rgba(250, 185, 131, 0.5) 120deg,
+    transparent 180deg
+  );
+  animation: glow-btn-spin-rev 3.5s linear infinite;
+  filter: blur(12px);
+}
+
+/* ── Purple variant (now maps to primary warm) ── */
 .glow-btn-purple .glow-btn-layer-1 {
   width: 500px; height: 500px;
   background: conic-gradient(
     from 0deg,
     transparent 0deg,
-    rgba(124, 58, 237, 0.85) 60deg,
-    rgba(167, 139, 250, 0.65) 120deg,
+    rgba(250, 185, 131, 0.85) 60deg,
+    rgba(255, 220, 194, 0.65) 120deg,
     transparent 180deg
   );
   animation: glow-btn-spin 2.5s linear infinite;
@@ -522,22 +650,22 @@ body {
   background: conic-gradient(
     from 180deg,
     transparent 0deg,
-    rgba(236, 72, 153, 0.65) 60deg,
-    rgba(124, 58, 237, 0.5) 120deg,
+    rgba(198, 139, 89, 0.65) 60deg,
+    rgba(250, 185, 131, 0.5) 120deg,
     transparent 180deg
   );
   animation: glow-btn-spin-rev 3.5s linear infinite;
   filter: blur(12px);
 }
 
-/* ── Green variant ─────────────────────────── */
+/* ── Green variant (now tertiary teal) ── */
 .glow-btn-green .glow-btn-layer-1 {
   width: 500px; height: 500px;
   background: conic-gradient(
     from 0deg,
     transparent 0deg,
-    rgba(16, 185, 129, 0.85) 60deg,
-    rgba(52, 211, 153, 0.65) 120deg,
+    rgba(144, 208, 227, 0.85) 60deg,
+    rgba(184, 228, 240, 0.65) 120deg,
     transparent 180deg
   );
   animation: glow-btn-spin 2.5s linear infinite;
@@ -548,22 +676,22 @@ body {
   background: conic-gradient(
     from 180deg,
     transparent 0deg,
-    rgba(5, 150, 105, 0.6) 60deg,
-    rgba(16, 185, 129, 0.4) 120deg,
+    rgba(97, 161, 179, 0.6) 60deg,
+    rgba(144, 208, 227, 0.4) 120deg,
     transparent 180deg
   );
   animation: glow-btn-spin-rev 3.5s linear infinite;
   filter: blur(12px);
 }
 
-/* ── Teal variant ──────────────────────────── */
+/* ── Teal variant ── */
 .glow-btn-teal .glow-btn-layer-1 {
   width: 500px; height: 500px;
   background: conic-gradient(
     from 0deg,
     transparent 0deg,
-    rgba(20, 184, 166, 0.85) 60deg,
-    rgba(45, 212, 191, 0.65) 120deg,
+    rgba(144, 208, 227, 0.85) 60deg,
+    rgba(184, 228, 240, 0.65) 120deg,
     transparent 180deg
   );
   animation: glow-btn-spin 2.5s linear infinite;
@@ -574,22 +702,22 @@ body {
   background: conic-gradient(
     from 180deg,
     transparent 0deg,
-    rgba(56, 189, 248, 0.55) 60deg,
-    rgba(20, 184, 166, 0.4) 120deg,
+    rgba(97, 161, 179, 0.55) 60deg,
+    rgba(144, 208, 227, 0.4) 120deg,
     transparent 180deg
   );
   animation: glow-btn-spin-rev 3.5s linear infinite;
   filter: blur(12px);
 }
 
-/* ── Subtle variant ────────────────────────── */
+/* ── Subtle variant ── */
 .glow-btn-subtle .glow-btn-layer-1 {
   width: 500px; height: 500px;
   background: conic-gradient(
     from 0deg,
     transparent 0deg,
-    rgba(124, 58, 237, 0.45) 60deg,
-    rgba(167, 139, 250, 0.3) 120deg,
+    rgba(250, 185, 131, 0.45) 60deg,
+    rgba(255, 220, 194, 0.3) 120deg,
     transparent 180deg
   );
   animation: glow-btn-spin 3s linear infinite;
@@ -600,25 +728,24 @@ body {
   background: conic-gradient(
     from 90deg,
     transparent 0deg,
-    rgba(255, 255, 255, 0.18) 55deg,
+    rgba(229, 226, 224, 0.18) 55deg,
     transparent 110deg
   );
   animation: glow-btn-spin-rev 4s linear infinite;
   filter: blur(14px);
 }
-/* Subtle variant shows at lower opacity on hover */
 .glow-btn-subtle:hover .glow-btn-clip {
   opacity: 0.65;
 }
 
-/* ── Red variant (wrong quiz answer) ──────── */
+/* ── Red/Error variant ── */
 .glow-btn-red .glow-btn-layer-1 {
   width: 500px; height: 500px;
   background: conic-gradient(
     from 0deg,
     transparent 0deg,
-    rgba(239, 68, 68, 0.75) 60deg,
-    rgba(252, 165, 165, 0.55) 120deg,
+    rgba(255, 180, 171, 0.75) 60deg,
+    rgba(255, 218, 214, 0.55) 120deg,
     transparent 180deg
   );
   animation: glow-btn-spin 2.5s linear infinite;
@@ -629,7 +756,7 @@ body {
   background: conic-gradient(
     from 180deg,
     transparent 0deg,
-    rgba(220, 38, 38, 0.5) 55deg,
+    rgba(147, 0, 10, 0.5) 55deg,
     transparent 120deg
   );
   animation: glow-btn-spin-rev 3.5s linear infinite;
@@ -670,7 +797,7 @@ body {
   top: 50%;
   border-radius: 50%;
   opacity: 0;
-  transition: opacity 0.4s ease;
+  transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   pointer-events: none;
 }
 
@@ -678,8 +805,8 @@ body {
   background: conic-gradient(
     from 0deg,
     transparent 0deg,
-    rgba(124, 58, 237, 0.7) 60deg,
-    rgba(167, 139, 250, 0.5) 120deg,
+    rgba(250, 185, 131, 0.7) 60deg,
+    rgba(255, 220, 194, 0.5) 120deg,
     transparent 180deg
   );
   animation: agsb-rotate 3s linear infinite;
@@ -691,8 +818,8 @@ body {
   background: conic-gradient(
     from 180deg,
     transparent 0deg,
-    rgba(20, 184, 166, 0.5) 60deg,
-    rgba(45, 212, 191, 0.3) 120deg,
+    rgba(144, 208, 227, 0.5) 60deg,
+    rgba(184, 228, 240, 0.3) 120deg,
     transparent 180deg
   );
   animation: agsb-rotate-rev 4s linear infinite;
@@ -704,8 +831,8 @@ body {
   background: conic-gradient(
     from 90deg,
     transparent 0deg,
-    rgba(236, 72, 153, 0.4) 45deg,
-    rgba(124, 58, 237, 0.3) 90deg,
+    rgba(198, 139, 89, 0.4) 45deg,
+    rgba(250, 185, 131, 0.3) 90deg,
     transparent 150deg
   );
   animation: agsb-rotate 5s linear infinite;
@@ -729,14 +856,14 @@ body {
 
 /* Container border on focus */
 .agsb-root:focus-within .agsb-container {
-  border-color: rgba(124, 58, 237, 0.5) !important;
-  background: rgba(255, 255, 255, 0.08) !important;
-  box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.12);
+  border-color: rgba(250, 185, 131, 0.5) !important;
+  background: rgba(42, 42, 41, 0.8) !important;
+  box-shadow: 0 0 0 2px rgba(250, 185, 131, 0.12);
 }
 
 /* Icon color on focus */
 .agsb-root:focus-within .agsb-icon {
-  color: rgba(167, 139, 250, 0.8) !important;
+  color: rgba(250, 185, 131, 0.8) !important;
 }
 
 /* ============================================
@@ -753,8 +880,6 @@ body {
   border-radius: 16px;
 }
 
-/* Clipping shell — overflow hidden here only clips the spinning gradient,
-   not the glass card itself (which is a sibling, not a child) */
 .chat-input-glow-clip {
   position: absolute;
   inset: -2px;
@@ -763,7 +888,7 @@ body {
   pointer-events: none;
   z-index: 0;
   opacity: 0;
-  transition: opacity 0.4s ease;
+  transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .chat-input-glow-clip::before {
@@ -777,11 +902,11 @@ body {
   background: conic-gradient(
     from 0deg,
     transparent 0deg,
-    rgba(124, 58, 237, 0.55) 60deg,
-    rgba(167, 139, 250, 0.35) 120deg,
+    rgba(250, 185, 131, 0.55) 60deg,
+    rgba(255, 220, 194, 0.35) 120deg,
     transparent 180deg,
     transparent 220deg,
-    rgba(20, 184, 166, 0.35) 280deg,
+    rgba(144, 208, 227, 0.35) 280deg,
     transparent 340deg
   );
   animation: chat-glow-rotate 4s linear infinite;
@@ -801,3 +926,249 @@ body {
   position: relative;
   z-index: 1;
 }
+
+/* ============================================
+   Chat History Item — Animated Conic Border
+   ============================================ */
+
+@keyframes chat-item-spin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to   { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+.chat-item-glow-wrap {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.chat-item-glow-wrap::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 200%;
+  height: 200%;
+  background: conic-gradient(
+    transparent 0deg,
+    rgba(250, 185, 131, 0.7) 60deg,
+    rgba(255, 220, 194, 0.5) 120deg,
+    transparent 180deg
+  );
+  animation: chat-item-spin 3s linear infinite;
+  z-index: 0;
+}
+
+/* ============================================
+   Suggestion Cards — Conic Glow on Hover
+   ============================================ */
+
+@keyframes suggestion-glow-spin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to   { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+.suggestion-card-glow::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 200%;
+  height: 200%;
+  background: conic-gradient(
+    transparent 0deg,
+    rgba(250, 185, 131, 0.5) 60deg,
+    rgba(198, 139, 89, 0.3) 120deg,
+    transparent 180deg
+  );
+  animation: suggestion-glow-spin 3s linear infinite;
+  opacity: 0;
+  transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: -1;
+  pointer-events: none;
+}
+
+.suggestion-card-glow:hover::before {
+  opacity: 1;
+}
+
+.suggestion-card-glow::after {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  border-radius: 11px;
+  background: rgba(19, 19, 18, 0.95);
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* ============================================
+   Skeleton Pulse Animation (duplicate safe)
+   ============================================ */
+
+@keyframes skeleton-pulse-alt {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.8; }
+}
+
+/* ============================================
+   Dark Mode Root Enforcement
+   ============================================ */
+
+:root {
+  color-scheme: dark;
+}
+
+/* ============================================
+   Suggestion Cards — Responsive Grid
+   ============================================ */
+
+.suggestion-grid {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+@media (max-width: 860px) {
+  .suggestion-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ============================================
+   KaTeX error override — no red
+   ============================================ */
+
+.katex-error {
+  color: var(--on-surface-variant) !important;
+}
+
+/* ============================================
+   Reduced Motion Support
+   ============================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  .orb,
+  .orb-core,
+  .orb-glass,
+  .orb-ring,
+  .orb-glow {
+    animation: none !important;
+  }
+
+  .orb-ring::before {
+    animation: none !important;
+  }
+
+  .suggestion-card-glow {
+    transition: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ============================================
+   React Flow — DualAssist Canvas Overrides
+   ============================================ */
+
+/* Hide attribution */
+.react-flow__attribution { display: none !important; }
+
+/* Override default node styling */
+.react-flow__node {
+  border: none !important;
+  background: none !important;
+  padding: 0 !important;
+}
+
+/* Node selection ring via inner div */
+.react-flow__node.selected > div {
+  box-shadow: 0 0 0 2px rgba(250,185,131,0.5), 0 4px 20px rgba(0,0,0,0.5) !important;
+}
+
+/* Handle styling */
+.react-flow__handle {
+  width: 10px !important;
+  height: 10px !important;
+  background: rgba(250,185,131,0.5) !important;
+  border: 2px solid rgba(250,185,131,0.8) !important;
+  border-radius: 50% !important;
+  opacity: 0;
+  transition: opacity 200ms, transform 200ms, background 200ms !important;
+}
+.react-flow__node:hover .react-flow__handle,
+.react-flow__node.selected .react-flow__handle {
+  opacity: 1;
+}
+.react-flow__handle:hover {
+  background: #fab983 !important;
+  transform: scale(1.4);
+  opacity: 1;
+}
+
+/* Connection line */
+.react-flow__connectionline path {
+  stroke: rgba(250,185,131,0.5) !important;
+  stroke-width: 1.5 !important;
+}
+
+/* Selection box */
+.react-flow__selection {
+  background: rgba(250,185,131,0.05) !important;
+  border: 1px solid rgba(250,185,131,0.3) !important;
+}
+
+/* Minimap override */
+.react-flow__minimap {
+  background: #1c1b19 !important;
+  border: 1px solid rgba(250,185,131,0.1) !important;
+  border-radius: 8px !important;
+}
+
+/* AI edge dash animation */
+@keyframes dashFlow {
+  to { stroke-dashoffset: -10; }
+}
+
+/* React Flow — disable pane pointer-events so sibling toolbar stays clickable */
+.react-flow__pane { pointer-events: none !important; }
+
+/* React Flow — markdown rendering inside nodes */
+.react-flow__node h1, .react-flow__node h2, .react-flow__node h3 { font-family: 'Newsreader', serif; color: #dac3a6; font-size: 13px; font-weight: 600; margin: 6px 0 4px; }
+.react-flow__node p { font-family: 'Manrope', sans-serif; color: #d4c3ba; font-size: 12px; line-height: 1.5; margin: 0 0 4px; }
+.react-flow__node strong { color: #dac3a6; font-weight: 600; }
+.react-flow__node em { color: rgba(212,195,186,0.85); font-style: italic; }
+.react-flow__node code { font-family: 'JetBrains Mono', monospace; font-size: 11px; background: rgba(250,185,131,0.08); padding: 1px 4px; border-radius: 3px; color: #fab983; }
+.react-flow__node pre { background: #1a1917; border: 1px solid rgba(250,185,131,0.12); border-radius: 6px; padding: 8px 12px; margin: 4px 0; overflow-x: auto; }
+.react-flow__node pre code { background: none; color: #d6c3b6; padding: 0; font-size: 11px; }
+.react-flow__node ul, .react-flow__node ol { padding-left: 16px; margin: 4px 0; }
+.react-flow__node li { font-family: 'Manrope', sans-serif; color: #d4c3ba; font-size: 12px; line-height: 1.5; margin: 1px 0; }
+.react-flow__node ul li { list-style: disc; }
+.react-flow__node ul li::marker { color: rgba(250,185,131,0.4); }
+.react-flow__node table { font-size: 11px; border-collapse: collapse; width: 100%; margin: 4px 0; }
+.react-flow__node td, .react-flow__node th { border: 1px solid rgba(250,185,131,0.15); padding: 3px 6px; color: #d4c3ba; font-family: 'Manrope', sans-serif; }
+.react-flow__node th { color: #dac3a6; font-weight: 600; }
+.react-flow__node blockquote { border-left: 2px solid rgba(250,185,131,0.3); padding-left: 12px; margin: 4px 0; color: rgba(212,195,186,0.7); font-style: italic; }
+
+/* Notes editor — markdown preview */
+.notes-preview h1, .notes-preview h2, .notes-preview h3 { font-family: 'Newsreader', serif; color: #dac3a6; margin: 12px 0 6px; }
+.notes-preview h1 { font-size: 18px; }
+.notes-preview h2 { font-size: 15px; }
+.notes-preview h3 { font-size: 13px; }
+.notes-preview p { color: #d4c3ba; font-size: 13px; line-height: 1.6; margin: 0 0 8px; }
+.notes-preview strong { color: #dac3a6; font-weight: 600; }
+.notes-preview em { color: rgba(212,195,186,0.85); font-style: italic; }
+.notes-preview code { font-family: 'JetBrains Mono', monospace; font-size: 12px; background: rgba(250,185,131,0.08); padding: 2px 5px; border-radius: 3px; color: #fab983; }
+.notes-preview pre { background: #0e0e0d; border: 1px solid rgba(250,185,131,0.1); border-radius: 8px; padding: 12px; overflow-x: auto; margin: 8px 0; }
+.notes-preview pre code { background: none; padding: 0; color: #d4c3ba; }
+.notes-preview table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 12px; }
+.notes-preview th { background: rgba(250,185,131,0.08); color: #dac3a6; font-family: 'Space Grotesk', sans-serif; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; padding: 6px 10px; border: 1px solid rgba(250,185,131,0.12); text-align: left; }
+.notes-preview td { color: #d4c3ba; padding: 6px 10px; border: 1px solid rgba(250,185,131,0.08); vertical-align: top; }
+.notes-preview ul, .notes-preview ol { color: #d4c3ba; font-size: 13px; line-height: 1.6; padding-left: 20px; margin: 4px 0 8px; }
+.notes-preview ul li { list-style: disc; }
+.notes-preview ul li::marker { color: rgba(250,185,131,0.4); }
+.notes-preview blockquote { border-left: 2px solid rgba(250,185,131,0.3); margin: 8px 0; padding: 4px 12px; color: #a28e73; font-style: italic; }

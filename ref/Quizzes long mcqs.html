@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>DualAssist - Intellectual Sanctuary</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,500;0,600;1,400&amp;family=Manrope:wght@400;500;600&amp;family=Space+Grotesk:wght@500&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-secondary-fixed": "#1c1c17",
+              "secondary-fixed-dim": "#cac6bf",
+              "surface-dim": "#131313",
+              "error": "#ffb4ab",
+              "on-error-container": "#ffdad6",
+              "surface": "#131313",
+              "on-secondary-fixed-variant": "#484742",
+              "on-secondary-container": "#b8b5ae",
+              "surface-container-high": "#2a2a2a",
+              "surface-container": "#201f1f",
+              "surface-container-lowest": "#0e0e0e",
+              "on-tertiary-fixed-variant": "#2f3aa3",
+              "on-primary-fixed-variant": "#683c11",
+              "primary": "#fab983",
+              "on-tertiary-container": "#121d8c",
+              "outline-variant": "#51443b",
+              "surface-tint": "#fab983",
+              "primary-container": "#c68b59",
+              "tertiary-fixed-dim": "#bdc2ff",
+              "on-error": "#690005",
+              "background": "#131313",
+              "primary-fixed": "#ffdcc2",
+              "on-primary-container": "#4c2600",
+              "inverse-on-surface": "#313030",
+              "surface-container-low": "#1c1b1b",
+              "inverse-primary": "#845326",
+              "secondary": "#cac6bf",
+              "on-surface-variant": "#d6c3b6",
+              "primary-fixed-dim": "#fab983",
+              "on-tertiary-fixed": "#000767",
+              "on-background": "#e5e2e1",
+              "error-container": "#93000a",
+              "on-tertiary": "#131e8c",
+              "on-surface": "#e5e2e1",
+              "outline": "#9e8e82",
+              "surface-bright": "#393939",
+              "tertiary-container": "#838efa",
+              "surface-variant": "#353534",
+              "secondary-container": "#484742",
+              "on-primary": "#4d2700",
+              "secondary-fixed": "#e6e2db",
+              "on-secondary": "#31302c",
+              "tertiary-fixed": "#e0e0ff",
+              "on-primary-fixed": "#2e1500",
+              "inverse-surface": "#e5e2e1",
+              "tertiary": "#bdc2ff",
+              "surface-container-highest": "#353534"
+            },
+            fontFamily: {
+              "headline": ["Newsreader"],
+              "body": ["Manrope"],
+              "label": ["Space Grotesk"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            background-color: #131313;
+            color: #e5e2e1;
+            font-family: 'Manrope', sans-serif;
+        }
+        .serif-text { font-family: 'Newsreader', serif; }
+        .mono-label { font-family: 'Space Grotesk', sans-serif; }
+    </style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+<!-- TopNavBar Integration -->
+<header class="fixed top-0 left-0 right-0 z-50 bg-[#131313]/70 backdrop-blur-3xl flex justify-between items-center w-full px-6 py-4">
+<div class="flex items-center gap-8">
+<span class="font-['Newsreader'] text-2xl font-semibold text-[#e5e2e1]">DualAssist</span>
+<nav class="hidden md:flex items-center gap-6">
+<a class="font-['Newsreader'] text-lg font-medium tracking-tight text-[#fab983] border-b-2 border-[#fab983] pb-1" href="#">Hearth</a>
+<a class="font-['Newsreader'] text-lg font-medium tracking-tight text-[#e5e2e1]/60 hover:text-[#e5e2e1] transition-colors" href="#">Forge</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<button class="p-2 hover:bg-[#e5e2e1]/5 rounded-lg transition-all scale-95 active:scale-90 duration-200">
+<span class="material-symbols-outlined text-[#e5e2e1]/60">settings</span>
+</button>
+<button class="p-2 hover:bg-[#e5e2e1]/5 rounded-lg transition-all scale-95 active:scale-90 duration-200">
+<span class="material-symbols-outlined text-[#e5e2e1]/60">account_circle</span>
+</button>
+</div>
+</header>
+<!-- SideNavBar Integration (Desktop) -->
+<aside class="fixed left-0 top-0 h-full w-64 bg-[#131313] border-r border-[#51443b]/20 hidden lg:flex flex-col p-4 pt-24 z-40">
+<div class="mb-8 px-4">
+<h2 class="font-['Newsreader'] text-xl italic text-[#fab983]">Intellectual Sanctuary</h2>
+<p class="text-xs font-['Manrope'] text-[#e5e2e1]/50 uppercase tracking-widest mt-1">Study Session Active</p>
+</div>
+<nav class="flex-grow space-y-2">
+<div class="flex items-center gap-3 bg-[#51443b]/30 text-[#fab983] rounded-lg px-4 py-2 border-l-4 border-[#fab983] transition-all translate-x-1 cursor-pointer">
+<span class="material-symbols-outlined">local_library</span>
+<span class="font-['Manrope'] text-sm font-medium">Library</span>
+</div>
+<div class="flex items-center gap-3 text-[#e5e2e1]/50 px-4 py-2 hover:bg-[#51443b]/10 hover:text-[#e5e2e1] transition-all cursor-pointer">
+<span class="material-symbols-outlined">architecture</span>
+<span class="font-['Manrope'] text-sm font-medium">Projects</span>
+</div>
+<div class="flex items-center gap-3 text-[#e5e2e1]/50 px-4 py-2 hover:bg-[#51443b]/10 hover:text-[#e5e2e1] transition-all cursor-pointer">
+<span class="material-symbols-outlined">inventory_2</span>
+<span class="font-['Manrope'] text-sm font-medium">Archives</span>
+</div>
+</nav>
+<div class="mt-auto space-y-2 pt-4 border-t border-[#51443b]/10">
+<button class="w-full bg-gradient-to-br from-[#fab983] to-[#c68b59] text-on-primary font-['Manrope'] font-semibold py-3 rounded-lg mb-4 hover:opacity-90 transition-opacity">
+                New Entry
+            </button>
+<div class="flex items-center gap-3 text-[#e5e2e1]/50 px-4 py-2 hover:bg-[#51443b]/10 transition-all cursor-pointer">
+<span class="material-symbols-outlined">help_outline</span>
+<span class="font-['Manrope'] text-sm font-medium">Help</span>
+</div>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="lg:ml-64 pt-28 pb-12 px-6 md:px-12 max-w-5xl mx-auto">
+<!-- Breadcrumbs & Status -->
+<div class="flex items-center gap-4 mb-8">
+<span class="font-['Space+Grotesk'] text-[10px] tracking-[0.2em] text-[#fab983] uppercase">Philosophy 101</span>
+<div class="h-px flex-grow bg-outline-variant/20"></div>
+<span class="font-['Space+Grotesk'] text-[10px] tracking-[0.2em] text-on-surface-variant uppercase">Question 14 of 20</span>
+</div>
+<!-- Question Header -->
+<div class="mb-12">
+<h1 class="font-headline text-4xl md:text-5xl lg:text-6xl text-on-surface leading-tight">
+                Which philosophical movement emphasizes <span class="italic text-primary">individual existence</span>, freedom, and choice as the core of human meaning?
+            </h1>
+</div>
+<!-- Asymmetric Bento-style MCQ Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
+<!-- Option A (User Selected - Error) -->
+<div class="relative p-6 bg-surface-container-low rounded-xl border-l-4 border-error/40 ring-1 ring-error/20 group cursor-default transition-all duration-300">
+<div class="flex justify-between items-start mb-4">
+<span class="font-label text-xs text-error">OPTION A</span>
+<span class="material-symbols-outlined text-error" style="font-variation-settings: 'FILL' 1;">cancel</span>
+</div>
+<h3 class="font-headline text-2xl text-on-surface mb-2">Structuralism</h3>
+<p class="text-sm text-on-surface-variant leading-relaxed">The methodology that implies elements of human culture must be understood by way of their relationship to a broader system.</p>
+<div class="mt-4 flex items-center gap-2 text-[10px] font-label text-error tracking-wider uppercase">
+<span class="w-1.5 h-1.5 rounded-full bg-error"></span>
+                    Your Selection
+                </div>
+</div>
+<!-- Option B (Correct Answer - Success) -->
+<div class="relative p-6 bg-surface-container-highest rounded-xl border-l-4 border-green-400/60 ring-1 ring-green-400/30 group cursor-default transition-all duration-300">
+<div class="flex justify-between items-start mb-4">
+<span class="font-label text-xs text-green-400">OPTION B</span>
+<span class="material-symbols-outlined text-green-400" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<h3 class="font-headline text-2xl text-on-surface mb-2">Existentialism</h3>
+<p class="text-sm text-on-surface-variant leading-relaxed">A tradition of inquiry that takes as its starting point the experience of the human subject—not merely the thinking subject, but the acting, feeling, living human individual.</p>
+<div class="mt-4 flex items-center gap-2 text-[10px] font-label text-green-400 tracking-wider uppercase">
+<span class="w-1.5 h-1.5 rounded-full bg-green-400"></span>
+                    Correct Answer
+                </div>
+</div>
+<!-- Option C -->
+<div class="p-6 bg-surface-container-low rounded-xl ring-1 ring-outline-variant/10 hover:bg-surface-container opacity-60 transition-all cursor-not-allowed">
+<div class="flex justify-between items-start mb-4">
+<span class="font-label text-xs text-on-surface-variant">OPTION C</span>
+</div>
+<h3 class="font-headline text-2xl text-on-surface mb-2">Positivism</h3>
+<p class="text-sm text-on-surface-variant leading-relaxed">A philosophical system that holds every rationally justifiable assertion can be scientifically verified.</p>
+</div>
+<!-- Option D -->
+<div class="p-6 bg-surface-container-low rounded-xl ring-1 ring-outline-variant/10 hover:bg-surface-container opacity-60 transition-all cursor-not-allowed">
+<div class="flex justify-between items-start mb-4">
+<span class="font-label text-xs text-on-surface-variant">OPTION D</span>
+</div>
+<h3 class="font-headline text-2xl text-on-surface mb-2">Rationalism</h3>
+<p class="text-sm text-on-surface-variant leading-relaxed">The theory that reason rather than experience is the foundation of certainty in knowledge.</p>
+</div>
+</div>
+<!-- Feedback / Explanation Section -->
+<section class="mt-16 bg-surface-container-low/50 rounded-2xl p-8 md:p-12 relative overflow-hidden ring-1 ring-outline-variant/20">
+<!-- Background Decorative Texture -->
+<div class="absolute top-0 right-0 w-64 h-64 bg-primary/5 blur-[100px] -mr-32 -mt-32 rounded-full"></div>
+<div class="flex flex-col md:flex-row gap-8 items-start relative z-10">
+<div class="flex-shrink-0">
+<div class="w-16 h-16 rounded-xl bg-primary/10 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary text-3xl">lightbulb</span>
+</div>
+</div>
+<div class="flex-grow">
+<h4 class="font-headline text-2xl mb-4 text-on-surface">The Distinction of the Subject</h4>
+<div class="space-y-4 text-on-surface-variant font-body leading-relaxed max-w-2xl">
+<p>
+                            While <span class="text-on-surface font-semibold">Structuralism</span> (Option A) focuses on the invisible structures that define human behavior and culture, <span class="text-primary font-semibold italic">Existentialism</span> argues that existence precedes essence.
+                        </p>
+<p>
+                            Jean-Paul Sartre famously posited that humans are "condemned to be free," meaning that we have no pre-determined purpose (structure) and must create our own meaning through choice. This radical focus on individual agency and the "absurdity" of a world without inherent meaning is what separates it from the rigid frameworks of structuralism.
+                        </p>
+</div>
+<div class="mt-8 flex gap-4">
+<button class="bg-primary text-on-primary font-label text-xs px-6 py-3 rounded-md hover:scale-[1.02] transition-transform active:scale-95">
+                            NEXT QUESTION
+                        </button>
+<button class="border border-outline-variant/30 text-on-surface-variant font-label text-xs px-6 py-3 rounded-md hover:bg-surface-container-highest transition-colors">
+                            REVIEW CONCEPT
+                        </button>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Contextual FAB (Suppressed based on rules, but included if user were to continue) -->
+<!-- Hidden per prompt logic: focused quiz screen -->
+<!-- Mobile Navigation (Bottom Bar) -->
+<footer class="md:hidden fixed bottom-0 left-0 right-0 bg-[#131313]/90 backdrop-blur-xl border-t border-outline-variant/10 flex justify-around items-center py-4 px-6 z-50">
+<div class="flex flex-col items-center gap-1 text-primary">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">local_library</span>
+<span class="text-[10px] font-label">HEARTH</span>
+</div>
+<div class="flex flex-col items-center gap-1 text-on-surface/50">
+<span class="material-symbols-outlined">architecture</span>
+<span class="text-[10px] font-label">FORGE</span>
+</div>
+<div class="flex flex-col items-center gap-1 text-on-surface/50">
+<span class="material-symbols-outlined">inventory_2</span>
+<span class="text-[10px] font-label">ARCHIVE</span>
+</div>
+<div class="flex flex-col items-center gap-1 text-on-surface/50">
+<span class="material-symbols-outlined">settings</span>
+<span class="text-[10px] font-label">SETTINGS</span>
+</div>
+</footer>
+</body></html>

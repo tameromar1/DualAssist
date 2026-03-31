@@ -1,40 +1,30 @@
 import React, { useState, useCallback, useRef, useEffect, lazy, Suspense } from 'react';
-import GlowButton from './ui/glow-button';
 import { motion, AnimatePresence } from 'framer-motion';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
-import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism';
+import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import type { Monaco, OnMount } from '@monaco-editor/react';
 type IStandaloneCodeEditor = Parameters<OnMount>[0];
 const Editor = lazy(() => import('@monaco-editor/react'));
-import {
-  Code2,
-  Play,
-  ChevronRight,
-  ChevronDown,
-  File,
-  FileCode,
-  FolderOpen,
-  Folder,
-  Terminal,
-  X,
-  Square,
-  Bot,
-  Send,
-  Plus,
-  Copy,
-  Check,
-  Settings,
-  Trash2,
-  Edit3,
-  FilePlus,
-  FolderPlus,
-  Clock,
-  Loader2,
-  CheckCheck,
-  AlertCircle,
-} from 'lucide-react';
+// Material Symbols icon helper
+function MIcon({ name, size = 20, color, fill, style, className }: { name: string; size?: number; color?: string; fill?: boolean; style?: React.CSSProperties; className?: string }) {
+  return (
+    <span
+      className={`material-symbols-outlined ${className ?? ''}`}
+      style={{
+        fontSize: `${size}px`,
+        color,
+        fontVariationSettings: fill ? "'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24" : undefined,
+        lineHeight: 1,
+        flexShrink: 0,
+        ...style,
+      }}
+    >
+      {name}
+    </span>
+  );
+}
 import { streamCodeResponse } from '../agents/codeAgent';
 import type { CodeMessage } from '../agents/codeAgent';
 import { useProjects } from '../hooks/useProjects';
@@ -263,7 +253,7 @@ const EXT_COLORS: Record<string, string> = {
   jsx: '#61DAFB',
   css: '#E44D26',
   html: '#E8651A',
-  json: '#14B8A6',
+  json: '#dac3a6',
   java: '#ED8B00',
   cpp: '#659AD2',
   c: '#A8B9CC',
@@ -279,14 +269,19 @@ function fileIcon(name: string) {
   const ext = name.split('.').pop() ?? '';
   const color = fileColor(name);
   if (['tsx', 'jsx', 'ts', 'js', 'py', 'java', 'cpp', 'c'].includes(ext)) {
-    return <FileCode size={14} style={{ color, flexShrink: 0 }} />;
+    return <MIcon name="code" size={14} color={color} />;
   }
-  return <File size={14} style={{ color, flexShrink: 0 }} />;
+  return <MIcon name="description" size={14} color={color} />;
 }
 
-// ─── AI Code Block with copy ─────────────────────────────────────────────────
+// ─── AI Code Block with copy + apply + new project ───────────────────────────
 
-function AiCodeBlock({ language, code }: { language: string; code: string }) {
+function AiCodeBlock({ language, code, onApply, onNewProject }: {
+  language: string;
+  code: string;
+  onApply?: (code: string, lang: string) => void;
+  onNewProject?: (code: string, lang: string) => void;
+}) {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
@@ -298,57 +293,80 @@ function AiCodeBlock({ language, code }: { language: string; code: string }) {
   return (
     <div
       style={{
-        borderRadius: '8px',
+        borderRadius: '6px',
         overflow: 'hidden',
         margin: '8px 0',
-        border: '1px solid rgba(255,255,255,0.08)',
+        border: '1px solid rgba(81,68,59,0.2)',
+        background: '#0e0e0e',
       }}
     >
+      {/* Header: language + buttons */}
       <div
         style={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          padding: '4px 10px',
-          background: 'rgba(0,0,0,0.35)',
-          borderBottom: '1px solid rgba(255,255,255,0.06)',
+          padding: '5px 10px',
+          background: 'rgba(0,0,0,0.4)',
+          borderBottom: '1px solid rgba(81,68,59,0.15)',
+          gap: '6px',
         }}
       >
-        <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.35)', fontFamily: 'monospace' }}>
+        <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.35)', fontFamily: "var(--font-mono)" }}>
           {language}
         </span>
-        <button
-          onClick={handleCopy}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '4px',
-            fontSize: '11px',
-            color: copied ? '#14B8A6' : 'rgba(255,255,255,0.35)',
-            background: 'none',
-            border: 'none',
-            cursor: 'pointer',
-            transition: 'color 0.15s',
-          }}
-        >
-          {copied ? <Check size={11} /> : <Copy size={11} />}
-          {copied ? 'Copied!' : 'Copy'}
-        </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+          {onApply && (
+            <button
+              onClick={() => onApply(code, language)}
+              style={{ display: 'flex', alignItems: 'center', gap: '3px', fontSize: '10px', color: '#dac3a6', background: 'rgba(218,195,166,0.1)', border: '1px solid rgba(218,195,166,0.25)', borderRadius: '4px', padding: '2px 7px', cursor: 'pointer' }}
+              onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'rgba(218,195,166,0.2)'; }}
+              onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'rgba(218,195,166,0.1)'; }}
+            >
+              Apply to Editor
+            </button>
+          )}
+          {onNewProject && (
+            <button
+              onClick={() => onNewProject(code, language)}
+              style={{ display: 'flex', alignItems: 'center', gap: '3px', fontSize: '10px', color: '#ecbda0', background: 'rgba(218,195,166,0.1)', border: '1px solid rgba(218,195,166,0.25)', borderRadius: '4px', padding: '2px 7px', cursor: 'pointer' }}
+              onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'rgba(218,195,166,0.2)'; }}
+              onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'rgba(218,195,166,0.1)'; }}
+            >
+              New Project
+            </button>
+          )}
+          <button
+            onClick={handleCopy}
+            style={{ display: 'flex', alignItems: 'center', gap: '3px', fontSize: '10px', color: copied ? '#dac3a6' : 'rgba(255,255,255,0.35)', background: 'none', border: 'none', cursor: 'pointer' }}
+          >
+            <MIcon name={copied ? 'check' : 'content_copy'} size={10} />
+            {copied ? 'Copied!' : 'Copy'}
+          </button>
+        </div>
       </div>
-      <SyntaxHighlighter
-        language={language}
-        style={oneDark}
-        customStyle={{ margin: 0, padding: '12px', background: 'rgba(0,0,0,0.2)', fontSize: '12px', lineHeight: '1.55' }}
-      >
-        {code}
-      </SyntaxHighlighter>
+      <div style={{ overflowX: 'auto', padding: '10px 12px' }}>
+        <SyntaxHighlighter
+          language={language}
+          style={vscDarkPlus}
+          customStyle={{ margin: 0, padding: 0, background: 'transparent', fontSize: '12px', lineHeight: '1.6', fontFamily: "var(--font-mono)" }}
+          codeTagProps={{ style: { fontFamily: "var(--font-mono)" } }}
+        >
+          {code}
+        </SyntaxHighlighter>
+      </div>
     </div>
   );
 }
 
 // ─── AI panel message ─────────────────────────────────────────────────────────
 
-function AiPanelMessage({ message, isStreaming }: { message: CodeMessage; isStreaming: boolean }) {
+function AiPanelMessage({ message, isStreaming, onApply, onNewProject }: {
+  message: CodeMessage;
+  isStreaming: boolean;
+  onApply?: (code: string, lang: string) => void;
+  onNewProject?: (code: string, lang: string) => void;
+}) {
   if (message.role === 'user') {
     return (
       <div
@@ -358,8 +376,8 @@ function AiPanelMessage({ message, isStreaming }: { message: CodeMessage; isStre
           marginLeft: '16px',
           padding: '9px 13px',
           borderRadius: '12px 12px 3px 12px',
-          background: 'linear-gradient(135deg, rgba(20,184,166,0.35) 0%, rgba(13,148,136,0.35) 100%)',
-          border: '1px solid rgba(20,184,166,0.3)',
+          background: 'rgba(96,63,41,0.4)',
+          border: '1px solid rgba(218,195,166,0.3)',
           backdropFilter: 'blur(8px)',
           fontSize: '13px',
           color: '#fff',
@@ -373,41 +391,43 @@ function AiPanelMessage({ message, isStreaming }: { message: CodeMessage; isStre
   }
 
   return (
-    <div style={{ fontSize: '13px', lineHeight: '1.65', color: 'rgba(255,255,255,0.85)', wordBreak: 'break-word' }}>
+    <div className="ai-prose" style={{ fontSize: '13px', lineHeight: '1.65', color: 'rgba(255,255,255,0.85)', wordBreak: 'break-word' }}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{
-          p({ children }) { return <p style={{ marginBottom: '8px', lineHeight: '1.65' }}>{children}</p>; },
+          p({ children }) { return <p style={{ marginBottom: '10px', lineHeight: '1.6' }}>{children}</p>; },
           code({ className, children }) {
             const match = /language-(\w+)/.exec(className ?? '');
             const str = String(children).replace(/\n$/, '');
-            if (match) return <AiCodeBlock language={match[1]} code={str} />;
+            if (match) return <AiCodeBlock language={match[1]} code={str} onApply={onApply} onNewProject={onNewProject} />;
             return (
-              <code style={{ background: 'rgba(20,184,166,0.15)', border: '1px solid rgba(20,184,166,0.2)', borderRadius: '4px', padding: '1px 5px', fontSize: '12px', fontFamily: 'monospace', color: '#5EEAD4' }}>
+              <code style={{ background: 'rgba(81,68,59,0.18)', borderRadius: '3px', padding: '1px 5px', fontSize: '12px', fontFamily: "var(--font-mono)", color: '#ecbda0' }}>
                 {children}
               </code>
             );
           },
           pre({ children }) { return <>{children}</>; },
-          strong({ children }) { return <strong style={{ fontWeight: 600, color: '#fff' }}>{children}</strong>; },
-          ul({ children }) { return <ul style={{ paddingLeft: '16px', marginBottom: '8px', lineHeight: '1.65' }}>{children}</ul>; },
-          ol({ children }) { return <ol style={{ paddingLeft: '16px', marginBottom: '8px', lineHeight: '1.65' }}>{children}</ol>; },
+          strong({ children }) { return <strong style={{ color: '#fff' }}>{children}</strong>; },
+          em({ children }) { return <em style={{ color: 'rgba(255,255,255,0.8)', fontStyle: 'italic' }}>{children}</em>; },
+          mark({ children }) { return <mark style={{ background: 'rgba(218,195,166,0.15)', color: 'inherit', borderRadius: '3px', padding: '1px 3px' }}>{children}</mark>; },
+          ul({ children }) { return <ul style={{ paddingLeft: '16px', marginBottom: '10px', lineHeight: '1.6' }}>{children}</ul>; },
+          ol({ children }) { return <ol style={{ paddingLeft: '16px', marginBottom: '10px', lineHeight: '1.6' }}>{children}</ol>; },
           li({ children }) { return <li style={{ marginBottom: '3px' }}>{children}</li>; },
-          h1({ children }) { return <h1 style={{ fontSize: '15px', fontWeight: 700, color: '#fff', marginBottom: '8px', marginTop: '14px' }}>{children}</h1>; },
-          h2({ children }) { return <h2 style={{ fontSize: '14px', fontWeight: 600, color: '#fff', marginBottom: '6px', marginTop: '12px' }}>{children}</h2>; },
-          h3({ children }) { return <h3 style={{ fontSize: '13px', fontWeight: 600, color: 'rgba(255,255,255,0.9)', marginBottom: '4px', marginTop: '10px' }}>{children}</h3>; },
+          h1({ children }) { return <h1 style={{ fontSize: '14px', color: '#fff', marginBottom: '6px', marginTop: '14px' }}>{children}</h1>; },
+          h2({ children }) { return <h2 style={{ fontSize: '14px', color: '#fff', marginBottom: '6px', marginTop: '12px' }}>{children}</h2>; },
+          h3({ children }) { return <h3 style={{ fontSize: '13px', color: 'rgba(255,255,255,0.9)', marginBottom: '4px', marginTop: '10px' }}>{children}</h3>; },
           blockquote({ children }) {
-            return <blockquote style={{ borderLeft: '3px solid rgba(20,184,166,0.4)', paddingLeft: '10px', margin: '8px 0', color: 'rgba(255,255,255,0.55)', fontStyle: 'italic' }}>{children}</blockquote>;
+            return <blockquote style={{ borderLeft: '3px solid rgba(218,195,166,0.4)', paddingLeft: '10px', margin: '8px 0', color: 'rgba(255,255,255,0.55)', fontStyle: 'italic' }}>{children}</blockquote>;
           },
           a({ href, children }) {
-            return <a href={href} target="_blank" rel="noopener noreferrer" style={{ color: '#2DD4BF', textDecoration: 'underline', textUnderlineOffset: '2px' }}>{children}</a>;
+            return <a href={href} target="_blank" rel="noopener noreferrer" style={{ color: '#abccd8', textDecoration: 'underline', textUnderlineOffset: '2px' }}>{children}</a>;
           },
         }}
       >
         {message.content}
       </ReactMarkdown>
       {isStreaming && (
-        <span style={{ display: 'inline-block', width: '7px', height: '14px', background: '#14B8A6', borderRadius: '2px', marginLeft: '2px', verticalAlign: 'middle', opacity: 0.8, animation: 'pulse 1s ease-in-out infinite' }} />
+        <span style={{ display: 'inline-block', width: '7px', height: '14px', background: '#dac3a6', borderRadius: '2px', marginLeft: '2px', verticalAlign: 'middle', opacity: 0.8, animation: 'pulse 1s ease-in-out infinite' }} />
       )}
     </div>
   );
@@ -439,8 +459,8 @@ function ContextMenu({ x, y, items, onClose }: { x: number; y: number; items: Ct
         minWidth: '160px',
         padding: '4px',
         borderRadius: '8px',
-        background: 'rgba(13,13,24,0.97)',
-        border: '1px solid rgba(255,255,255,0.1)',
+        background: 'rgba(19,19,19,0.97)',
+        border: '1px solid rgba(81,68,59,0.2)',
         backdropFilter: 'blur(16px)',
         boxShadow: '0 8px 32px rgba(0,0,0,0.6)',
       }}
@@ -464,7 +484,7 @@ function ContextMenu({ x, y, items, onClose }: { x: number; y: number; items: Ct
             textAlign: 'left',
             transition: 'background 0.1s',
           }}
-          onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = item.danger ? 'rgba(239,68,68,0.12)' : 'rgba(255,255,255,0.06)'; }}
+          onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = item.danger ? 'rgba(239,68,68,0.12)' : 'rgba(81,68,59,0.15)'; }}
           onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'none'; }}
         >
           {item.icon}
@@ -495,7 +515,7 @@ function DeleteConfirmModal({ project, onConfirm, onClose }: { project: Project;
         initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }}
         style={{ position: 'fixed', inset: 0, zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}
       >
-        <div style={{ pointerEvents: 'auto', width: '360px', padding: '24px', borderRadius: '12px', background: 'rgba(13,13,24,0.97)', border: '1px solid rgba(255,255,255,0.1)', backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)', boxShadow: '0 12px 40px rgba(0,0,0,0.6)' }}>
+        <div style={{ pointerEvents: 'auto', width: '360px', padding: '24px', borderRadius: '12px', background: 'rgba(19,19,19,0.97)', border: '1px solid rgba(81,68,59,0.2)', backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)', boxShadow: '0 12px 40px rgba(0,0,0,0.6)' }}>
           <p style={{ fontSize: '15px', fontWeight: 600, color: '#fff', marginBottom: '8px' }}>Delete "{project.name}"?</p>
           <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.45)', marginBottom: '20px' }}>This cannot be undone. All files in this project will be permanently deleted.</p>
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
@@ -547,26 +567,26 @@ function NewProjectModal({ onClose, onCreate }: NewProjectModalProps) {
             width: '100%',
             minWidth: '420px',
             maxWidth: '480px',
-            background: 'rgba(13,13,24,0.95)',
+            background: 'rgba(19,19,19,0.95)',
             backdropFilter: 'blur(20px)',
             WebkitBackdropFilter: 'blur(20px)',
-            border: '1px solid rgba(255,255,255,0.1)',
+            border: '1px solid rgba(81,68,59,0.2)',
             borderRadius: '16px',
             boxShadow: '0 24px 80px rgba(0,0,0,0.7)',
             overflow: 'hidden',
           }}
         >
           {/* Header */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 24px', borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 24px', borderBottom: '1px solid rgba(81,68,59,0.15)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Plus size={16} color="#14B8A6" />
+              <MIcon name="add" size={16} color="#dac3a6" />
               <span style={{ fontSize: '14px', fontWeight: 600, color: '#fff' }}>New Project</span>
             </div>
             <button
               onClick={onClose}
               style={{ width: '28px', height: '28px', borderRadius: '6px', background: 'none', border: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: 'rgba(255,255,255,0.4)' }}
             >
-              <X size={15} />
+              <MIcon name="close" size={15} />
             </button>
           </div>
 
@@ -588,8 +608,8 @@ function NewProjectModal({ onClose, onCreate }: NewProjectModalProps) {
                   padding: '10px 14px',
                   fontSize: '14px',
                   color: '#fff',
-                  background: 'rgba(255,255,255,0.06)',
-                  border: '1px solid rgba(255,255,255,0.12)',
+                  background: 'rgba(81,68,59,0.15)',
+                  border: '1px solid rgba(81,68,59,0.25)',
                   borderRadius: '8px',
                   outline: 'none',
                   boxSizing: 'border-box',
@@ -620,8 +640,8 @@ function NewProjectModal({ onClose, onCreate }: NewProjectModalProps) {
                         fontWeight: 500,
                         cursor: 'pointer',
                         transition: 'all 0.15s',
-                        background: language === lang.value ? 'rgba(20,184,166,0.2)' : 'rgba(255,255,255,0.06)',
-                        border: `1px solid ${language === lang.value ? 'rgba(20,184,166,0.5)' : 'rgba(255,255,255,0.1)'}`,
+                        background: language === lang.value ? 'rgba(218,195,166,0.2)' : 'rgba(81,68,59,0.15)',
+                        border: `1px solid ${language === lang.value ? 'rgba(218,195,166,0.5)' : 'rgba(81,68,59,0.2)'}`,
                         color: language === lang.value ? '#fff' : 'rgba(255,255,255,0.75)',
                       }}
                     >
@@ -632,7 +652,7 @@ function NewProjectModal({ onClose, onCreate }: NewProjectModalProps) {
               </div>
 
               {/* Divider */}
-              <div style={{ height: '1px', background: 'rgba(255,255,255,0.07)', margin: '8px 0' }} />
+              <div style={{ height: '1px', background: 'rgba(81,68,59,0.15)', margin: '8px 0' }} />
 
               {/* Group 2: Editor Only */}
               <div>
@@ -659,8 +679,8 @@ function NewProjectModal({ onClose, onCreate }: NewProjectModalProps) {
                         cursor: 'pointer',
                         transition: 'all 0.15s',
                         opacity: language === lang.value ? 1 : 0.7,
-                        background: language === lang.value ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.04)',
-                        border: `1px solid ${language === lang.value ? 'rgba(255,255,255,0.3)' : 'rgba(255,255,255,0.08)'}`,
+                        background: language === lang.value ? 'rgba(81,68,59,0.25)' : 'rgba(81,68,59,0.12)',
+                        border: `1px solid ${language === lang.value ? 'rgba(255,255,255,0.3)' : 'rgba(81,68,59,0.18)'}`,
                         color: language === lang.value ? '#fff' : 'rgba(255,255,255,0.55)',
                       }}
                     >
@@ -673,7 +693,7 @@ function NewProjectModal({ onClose, onCreate }: NewProjectModalProps) {
           </div>
 
           {/* Footer */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '12px', padding: '16px 28px', borderTop: '1px solid rgba(255,255,255,0.07)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '12px', padding: '16px 28px', borderTop: '1px solid rgba(81,68,59,0.15)' }}>
             <button onClick={onClose} style={{ height: '44px', padding: '0 16px', fontSize: '14px', color: 'rgba(255,255,255,0.5)', background: 'none', border: 'none', cursor: 'pointer' }}>
               Cancel
             </button>
@@ -684,11 +704,11 @@ function NewProjectModal({ onClose, onCreate }: NewProjectModalProps) {
               style={{
                 display: 'flex', alignItems: 'center', gap: '8px', height: '44px', padding: '0 24px', fontSize: '14px', fontWeight: 600, color: '#fff', borderRadius: '8px', border: 'none',
                 cursor: name.trim() ? 'pointer' : 'default',
-                background: name.trim() ? 'linear-gradient(135deg, #14B8A6 0%, #0D9488 100%)' : 'rgba(255,255,255,0.07)',
+                background: name.trim() ? 'linear-gradient(135deg, #dac3a6 0%, #a28e73 100%)' : 'rgba(81,68,59,0.15)',
                 opacity: name.trim() ? 1 : 0.5,
               }}
             >
-              <Plus size={14} />
+              <MIcon name="add" size={14} />
               Create Project
             </motion.button>
           </div>
@@ -709,18 +729,18 @@ function RenameModal({ currentName, onRename, onClose }: { currentName: string; 
         initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }}
         style={{ position: 'fixed', inset: 0, zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}
       >
-        <div style={{ pointerEvents: 'auto', width: '320px', padding: '20px', borderRadius: '12px', background: 'rgba(13,13,24,0.97)', border: '1px solid rgba(255,255,255,0.1)', backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)', boxShadow: '0 12px 40px rgba(0,0,0,0.6)' }}>
+        <div style={{ pointerEvents: 'auto', width: '320px', padding: '20px', borderRadius: '12px', background: 'rgba(19,19,19,0.97)', border: '1px solid rgba(81,68,59,0.2)', backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)', boxShadow: '0 12px 40px rgba(0,0,0,0.6)' }}>
           <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.6)', marginBottom: '10px' }}>Rename file</p>
           <input
             autoFocus
             value={value}
             onChange={(e) => setValue(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && value.trim()) { onRename(value.trim()); onClose(); } }}
-            style={{ width: '100%', height: '40px', padding: '8px 12px', fontSize: '13px', color: '#fff', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '6px', outline: 'none', boxSizing: 'border-box' }}
+            style={{ width: '100%', height: '40px', padding: '8px 12px', fontSize: '13px', color: '#fff', background: 'rgba(81,68,59,0.15)', border: '1px solid rgba(81,68,59,0.25)', borderRadius: '6px', outline: 'none', boxSizing: 'border-box' }}
           />
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '14px' }}>
             <button onClick={onClose} style={{ padding: '6px 14px', fontSize: '12px', color: 'rgba(255,255,255,0.5)', background: 'none', border: 'none', cursor: 'pointer' }}>Cancel</button>
-            <button onClick={() => { if (value.trim()) { onRename(value.trim()); onClose(); } }} style={{ padding: '6px 14px', fontSize: '12px', color: '#fff', background: 'rgba(20,184,166,0.3)', border: '1px solid rgba(20,184,166,0.5)', borderRadius: '6px', cursor: 'pointer' }}>Rename</button>
+            <button onClick={() => { if (value.trim()) { onRename(value.trim()); onClose(); } }} style={{ padding: '6px 14px', fontSize: '12px', color: '#fff', background: 'rgba(218,195,166,0.3)', border: '1px solid rgba(218,195,166,0.5)', borderRadius: '6px', cursor: 'pointer' }}>Rename</button>
           </div>
         </div>
       </motion.div>
@@ -735,44 +755,44 @@ function defineCodeTheme(monaco: Monaco) {
     base: 'vs-dark',
     inherit: true,
     rules: [
-      { token: 'keyword', foreground: '22D3EE', fontStyle: 'bold' },
-      { token: 'keyword.control', foreground: '22D3EE' },
-      { token: 'storage.type', foreground: '22D3EE' },
-      { token: 'string', foreground: 'F59E0B' },
-      { token: 'string.quoted', foreground: 'F59E0B' },
-      { token: 'comment', foreground: '4B5563', fontStyle: 'italic' },
-      { token: 'comment.line', foreground: '4B5563', fontStyle: 'italic' },
-      { token: 'comment.block', foreground: '4B5563', fontStyle: 'italic' },
-      { token: 'entity.name.function', foreground: 'A78BFA' },
-      { token: 'support.function', foreground: 'A78BFA' },
-      { token: 'variable', foreground: 'E2E8F0' },
-      { token: 'variable.other', foreground: 'E2E8F0' },
-      { token: 'number', foreground: 'F472B6' },
-      { token: 'type', foreground: '22D3EE' },
-      { token: 'type.identifier', foreground: '2DD4BF' },
-      { token: 'constant', foreground: 'F472B6' },
-      { token: 'delimiter', foreground: '94A3B8' },
-      { token: 'operator', foreground: '94A3B8' },
-      { token: 'identifier', foreground: 'E2E8F0' },
+      { token: 'keyword', foreground: 'dac3a6', fontStyle: 'bold' },
+      { token: 'keyword.control', foreground: 'dac3a6' },
+      { token: 'storage.type', foreground: 'dac3a6' },
+      { token: 'string', foreground: 'ecbda0' },
+      { token: 'string.quoted', foreground: 'ecbda0' },
+      { token: 'comment', foreground: '50443e', fontStyle: 'italic' },
+      { token: 'comment.line', foreground: '50443e', fontStyle: 'italic' },
+      { token: 'comment.block', foreground: '50443e', fontStyle: 'italic' },
+      { token: 'entity.name.function', foreground: 'abccd8' },
+      { token: 'support.function', foreground: 'abccd8' },
+      { token: 'variable', foreground: 'e5e2e1' },
+      { token: 'variable.other', foreground: 'e5e2e1' },
+      { token: 'number', foreground: 'ecbda0' },
+      { token: 'type', foreground: 'dac3a6' },
+      { token: 'type.identifier', foreground: 'abccd8' },
+      { token: 'constant', foreground: 'ecbda0' },
+      { token: 'delimiter', foreground: '9d8e86' },
+      { token: 'operator', foreground: '9d8e86' },
+      { token: 'identifier', foreground: 'e5e2e1' },
       // Python-specific
-      { token: 'keyword.python', foreground: '22D3EE' },
-      { token: 'metatag', foreground: '22D3EE' },
+      { token: 'keyword.python', foreground: 'dac3a6' },
+      { token: 'metatag', foreground: 'dac3a6' },
     ],
     colors: {
-      'editor.background': '#0D0F14',
-      'editor.foreground': '#E2E8F0',
-      'editor.lineHighlightBackground': '#141821',
-      'editor.selectionBackground': '#264F78',
-      'editor.inactiveSelectionBackground': '#1D2D3E',
-      'editorCursor.foreground': '#22D3EE',
-      'editorLineNumber.foreground': '#374151',
-      'editorLineNumber.activeForeground': '#6B7280',
-      'editorIndentGuide.background': '#1E2533',
-      'editorIndentGuide.activeBackground': '#2D3748',
-      'editor.selectionHighlightBackground': '#264F7822',
-      'editorBracketMatch.background': '#22D3EE22',
-      'editorBracketMatch.border': '#22D3EE44',
-      'editorGutter.background': '#0D0F14',
+      'editor.background': '#131312',
+      'editor.foreground': '#e5e2e1',
+      'editor.lineHighlightBackground': '#1c1b1b',
+      'editor.selectionBackground': '#50443e',
+      'editor.inactiveSelectionBackground': '#353534',
+      'editorCursor.foreground': '#dac3a6',
+      'editorLineNumber.foreground': '#50443e',
+      'editorLineNumber.activeForeground': '#9d8e86',
+      'editorIndentGuide.background': '#201f1f',
+      'editorIndentGuide.activeBackground': '#2a2a2a',
+      'editor.selectionHighlightBackground': '#50443e22',
+      'editorBracketMatch.background': '#dac3a622',
+      'editorBracketMatch.border': '#dac3a644',
+      'editorGutter.background': '#131312',
       'scrollbar.shadow': '#00000000',
       'scrollbarSlider.background': '#ffffff10',
       'scrollbarSlider.hoverBackground': '#ffffff18',
@@ -919,8 +939,8 @@ function registerLanguageCompletions(monaco: Monaco) {
 // ─── Activity Bar icons ──────────────────────────────────────────────────────
 
 const ACTIVITY_ICONS: { id: string; icon: React.ReactNode; tooltip: string }[] = [
-  { id: 'explorer', icon: <File size={20} />, tooltip: 'Explorer' },
-  { id: 'projects', icon: <Folder size={20} />, tooltip: 'Projects' },
+  { id: 'explorer', icon: <MIcon name="folder_open" size={20} />, tooltip: 'Explorer' },
+  { id: 'projects', icon: <MIcon name="folder" size={20} />, tooltip: 'Projects' },
 ];
 
 function langBadgeColor(lang: string): string {
@@ -928,7 +948,7 @@ function langBadgeColor(lang: string): string {
     python: 'rgba(59,130,246,0.25)', javascript: 'rgba(234,179,8,0.25)', typescript: 'rgba(59,130,246,0.25)',
     java: 'rgba(239,68,68,0.25)', cpp: 'rgba(168,85,247,0.25)', c: 'rgba(168,85,247,0.25)', html: 'rgba(249,115,22,0.25)',
   };
-  return m[lang] ?? 'rgba(255,255,255,0.08)';
+  return m[lang] ?? 'rgba(81,68,59,0.18)';
 }
 
 // ─── Main Component ──────────────────────────────────────────────────────────
@@ -936,6 +956,10 @@ function langBadgeColor(lang: string): string {
 export default function ProjectMode() {
   const user = useAppStore((s) => s.user);
   const sidebarOpen = useAppStore((s) => s.sidebarOpen);
+  const setMode = useAppStore((s) => s.setMode);
+  const pendingProjectSetup = useAppStore((s) => s.pendingProjectSetup);
+  const setPendingProjectSetup = useAppStore((s) => s.setPendingProjectSetup);
+  const setPendingStudyMessage = useAppStore((s) => s.setPendingStudyMessage);
   const {
     projects,
     activeProject,
@@ -971,14 +995,17 @@ export default function ProjectMode() {
   const [renameFile, setRenameFile] = useState<ProjectFile | null>(null);
   const [terminalTab, setTerminalTab] = useState<'output' | 'preview'>('output');
   const [stdin, setStdin] = useState('');
+  const stdinRef = useRef<HTMLTextAreaElement>(null);
   const [showPreview, setShowPreview] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState<Project | null>(null);
   const [renamingProjectId, setRenamingProjectId] = useState<string | null>(null);
   const [renameProjectValue, setRenameProjectValue] = useState('');
   const [projectCtxMenu, setProjectCtxMenu] = useState<{ x: number; y: number; project: Project } | null>(null);
+  const [hoveredProjectId, setHoveredProjectId] = useState<string | null>(null);
+  const handleRunRef = useRef<() => Promise<void>>(() => Promise.resolve());
   const aiAbortRef = useRef<AbortController | null>(null);
   const aiPanelEndRef = useRef<HTMLDivElement>(null);
-  const aiInputRef = useRef<HTMLInputElement>(null);
+  const aiInputRef = useRef<HTMLTextAreaElement>(null);
   const filesRef = useRef<ProjectFile[]>(files);
   const fileContentsRef = useRef<Record<string, string>>(fileContents);
   const editorRef = useRef<IStandaloneCodeEditor | null>(null);
@@ -987,6 +1014,11 @@ export default function ProjectMode() {
   const analysisAbortRef = useRef<AbortController | null>(null);
   const [codeIssues, setCodeIssues] = useState<Array<{ line: number; severity: 'error' | 'warning' | 'info'; message: string }>>([]);
   const [showProblems, setShowProblems] = useState(false);
+  const [aiSuggestion, setAiSuggestion] = useState<{ suggestion: string; type: 'refactor' | 'bug' | 'improvement' } | null>(null);
+  const [showAiSuggestion, setShowAiSuggestion] = useState(false);
+  const suggestionDismissUntilRef = useRef<number>(0);
+  const suggestionAbortRef = useRef<AbortController | null>(null);
+  const suggestionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Keep refs in sync for use inside callbacks
   useEffect(() => { filesRef.current = files; }, [files]);
@@ -1068,6 +1100,47 @@ export default function ProjectMode() {
     );
   }, []);
 
+  // Debounced AI suggestion bubble — fires 2.5s after typing stops
+  const fetchSuggestion = useCallback(async (code: string, language: string) => {
+    if (code.length < 30) return;
+    if (Date.now() < suggestionDismissUntilRef.current) return;
+    if (suggestionAbortRef.current) suggestionAbortRef.current.abort();
+    const ac = new AbortController();
+    suggestionAbortRef.current = ac;
+
+    const prompt = `Analyze this ${language} code silently. If you see a specific improvement, refactor opportunity, or bug, return ONLY this JSON: {"found": true, "suggestion": "one sentence", "type": "refactor"}. Replace "refactor" with "bug" or "improvement" as appropriate. If code looks fine return: {"found": false}. Be very selective — only suggest when truly valuable. Max 1 suggestion.\n\nCode:\n\`\`\`${language}\n${code}\n\`\`\``;
+
+    const SUGGESTION_SYSTEM = 'You are a code review tool. Respond with ONLY valid JSON. No text, no markdown, just the JSON object.';
+
+    let fullText = '';
+    await streamCodeResponse(
+      [{ role: 'user', content: prompt }],
+      ac.signal,
+      {
+        onToken: (token) => { fullText += token; },
+        onDone: (text) => {
+          if (ac.signal.aborted) return;
+          try {
+            let json = text.trim();
+            const fence = /```(?:json)?\s*([\s\S]*?)```/.exec(json);
+            if (fence) json = fence[1].trim();
+            const objMatch = /\{[\s\S]*\}/.exec(json);
+            if (objMatch) json = objMatch[0];
+            const result = JSON.parse(json) as { found: boolean; suggestion?: string; type?: 'refactor' | 'bug' | 'improvement' };
+            if (result.found && result.suggestion) {
+              setAiSuggestion({ suggestion: result.suggestion, type: result.type ?? 'improvement' });
+              setShowAiSuggestion(true);
+            } else {
+              setShowAiSuggestion(false);
+            }
+          } catch { /* ignore */ }
+        },
+        onError: () => { /* silent */ },
+      },
+      SUGGESTION_SYSTEM,
+    );
+  }, []);
+
   // When projects load and no active project yet, load the first one
   useEffect(() => {
     if (projects.length > 0 && !activeProject) {
@@ -1104,6 +1177,43 @@ export default function ProjectMode() {
     setShowNewProject(false);
   };
 
+  // ── AI panel: apply code to current editor file ──
+  const handleApplyToEditor = useCallback((code: string) => {
+    if (!activeFile) return;
+    setFileContents((prev) => ({ ...prev, [activeFile.name]: code }));
+    toast.success('Code applied to editor');
+  }, [activeFile]);
+
+  // ── AI panel: create new project from AI code ──
+  const handleNewProjectFromAI = useCallback(async (code: string, lang: string) => {
+    const lastUserMsg = [...aiMessages].reverse().find((m) => m.role === 'user');
+    const words = lastUserMsg?.content.split(/\s+/).slice(0, 4).join(' ') ?? 'AI Code';
+    const name = `AI: ${words}`;
+    const starters = LANGUAGE_STARTERS[lang] ?? LANGUAGE_STARTERS.python;
+    const files = [{ ...starters[0], content: code }, ...starters.slice(1)];
+    const project = await createProject(name, lang, files);
+    if (project) {
+      loadProjectIntoEditor({ ...project, files });
+      toast.success('Project created with AI code!');
+    }
+  }, [aiMessages, createProject, loadProjectIntoEditor]);
+
+  // ── Handle pending project setup from Study Mode ──
+  useEffect(() => {
+    if (!pendingProjectSetup) return;
+    const { name, language, code } = pendingProjectSetup;
+    const starters = LANGUAGE_STARTERS[language] ?? LANGUAGE_STARTERS.python;
+    const files = [{ ...starters[0], content: code }, ...starters.slice(1)];
+    void createProject(name, language, files).then((project) => {
+      if (project) {
+        loadProjectIntoEditor({ ...project, files });
+        toast.success(`Project "${name}" created from Study Mode`);
+      }
+    });
+    setPendingProjectSetup(null);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingProjectSetup]);
+
   // ── Auto-save on file content change ──
   const handleEditorChangeWithSave = useCallback(
     (value: string | undefined) => {
@@ -1121,8 +1231,13 @@ export default function ProjectMode() {
       analysisTimerRef.current = setTimeout(() => {
         void analyzeCode(value, activeFile.language);
       }, 1500);
+      // Debounced AI suggestion (2.5s after typing stops)
+      if (suggestionTimerRef.current) clearTimeout(suggestionTimerRef.current);
+      suggestionTimerRef.current = setTimeout(() => {
+        void fetchSuggestion(value, activeFile.language);
+      }, 2500);
     },
-    [activeFile.name, activeFile.language, activeProject, scheduleAutoSave, analyzeCode],
+    [activeFile.name, activeFile.language, activeProject, scheduleAutoSave, analyzeCode, fetchSuggestion],
   );
 
   // ── Keyboard shortcuts ──
@@ -1140,6 +1255,12 @@ export default function ProjectMode() {
       if ((e.ctrlKey || e.metaKey) && e.key === '`') {
         e.preventDefault();
         setShowTerminal((v) => !v);
+        return;
+      }
+      // Ctrl+Enter — run code
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        void handleRunRef.current();
         return;
       }
       // Escape — close context menus / modals
@@ -1276,6 +1397,9 @@ export default function ProjectMode() {
       return;
     }
 
+    // Read stdin directly from the DOM ref to guarantee fresh value
+    const stdinValue = stdinRef.current?.value ?? '';
+
     setIsRunning(true);
     setShowTerminal(true);
     setTerminalTab('output');
@@ -1287,18 +1411,12 @@ export default function ProjectMode() {
     try {
       const lang = activeFile.language;
 
-      // Fix 1: Java — rename public class to "Main" for Judge0 (file is always Main.java)
-      let code = rawCode;
+      // Java — rename any public class to "Main" for Judge0
+      let codeToRun = rawCode;
       if (lang === 'java') {
-        const classMatch = /public\s+class\s+(\w+)/.exec(code);
-        if (classMatch && classMatch[1] !== 'Main') {
-          console.log(`[Java] Renaming class "${classMatch[1]}" → "Main" before Judge0 submission`);
-          code = code.replace(new RegExp(`\\b${classMatch[1]}\\b`, 'g'), 'Main');
-          console.log('[Java] Modified code:\n', code);
-        } else {
-          console.log('[Java] Class is already "Main" or no public class found — no rename needed');
-        }
+        codeToRun = rawCode.replace(/public\s+class\s+\w+/g, 'public class Main');
       }
+
       const langMap: Record<string, number> = { python: 71, javascript: 63, typescript: 74, java: 62, cpp: 54, c: 50 };
       const languageId = langMap[lang];
       if (!languageId) {
@@ -1307,50 +1425,32 @@ export default function ProjectMode() {
         return;
       }
 
-      const apiKey = import.meta.env.VITE_JUDGE0_API_KEY as string;
-      const host = (import.meta.env.VITE_JUDGE0_HOST as string) || 'judge0-ce.p.rapidapi.com';
+      const executeUrl = (import.meta.env.VITE_EXECUTE_API_URL as string | undefined) ?? null;
 
-      if (!apiKey || apiKey === 'your-judge0-api-key-here') {
+      if (!executeUrl) {
         simulateOutput();
         return;
       }
 
-      // Submit
-      const submitRes = await fetch(`https://${host}/submissions?base64_encoded=false&wait=false`, {
+      // Submit & poll via edge function proxy (Judge0 key is a Supabase secret)
+      const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+      const execHeaders: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (anonKey) { execHeaders['apikey'] = anonKey; execHeaders['Authorization'] = `Bearer ${anonKey}`; }
+
+      const executeRes = await fetch(executeUrl, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-RapidAPI-Key': apiKey, 'X-RapidAPI-Host': host },
-        body: JSON.stringify({ language_id: languageId, source_code: code, stdin }),
+        headers: execHeaders,
+        body: JSON.stringify({ language_id: languageId, source_code: codeToRun, stdin: stdinValue }),
       });
 
-      if (!submitRes.ok) {
-        setOutput((p) => p + `[error] Could not connect to execution server. Check your API key in .env\n`);
+      if (!executeRes.ok) {
+        const errText = await executeRes.text();
+        setOutput((p) => p + `[error] Execution server error: ${errText}\n`);
         setIsRunning(false);
         return;
       }
 
-      const { token } = (await submitRes.json()) as { token: string };
-
-      // Poll
-      let result: Record<string, unknown> | null = null;
-      for (let i = 0; i < 15; i++) {
-        await new Promise((r) => setTimeout(r, 1000));
-        try {
-          const pollRes = await fetch(`https://${host}/submissions/${token}?base64_encoded=false`, {
-            headers: { 'X-RapidAPI-Key': apiKey, 'X-RapidAPI-Host': host },
-          });
-          result = (await pollRes.json()) as Record<string, unknown>;
-          const status = result.status as Record<string, unknown> | undefined;
-          if (status && (status.id as number) > 2) break;
-        } catch {
-          // Network blip — keep polling
-        }
-      }
-
-      if (!result) {
-        setOutput((p) => p + `[error] Execution timed out (10s limit)\n`);
-        setIsRunning(false);
-        return;
-      }
+      const result = (await executeRes.json()) as Record<string, unknown>;
 
       const status = result.status as Record<string, unknown> | undefined;
       const statusId = status ? (status.id as number) : 0;
@@ -1367,7 +1467,14 @@ export default function ProjectMode() {
         finalOutput += `[compile error]\n${compileOut}`;
       } else {
         if (stdout) finalOutput += stdout;
-        if (stderr) finalOutput += `\n[stderr]\n${stderr}`;
+        if (stderr) {
+          // If stdout has content, stderr is a warning (amber); otherwise it's an error (red)
+          if (stdout && stdout.trim()) {
+            finalOutput += `\n[warning]\n${stderr}`;
+          } else {
+            finalOutput += `\n[error]\n${stderr}`;
+          }
+        }
         if (compileOut) finalOutput += `\n[compile warning]\n${compileOut}`;
         if (!stdout && !stderr && !compileOut) finalOutput = '(no output)';
       }
@@ -1382,7 +1489,7 @@ export default function ProjectMode() {
       setOutput((p) => p + finalOutput + '\n');
     } catch (err) {
       setOutput(
-        (p) => p + `[error] Could not connect to execution server. Check your API key in .env\n${err instanceof Error ? err.message : String(err)}\n`,
+        (p) => p + `[error] Could not connect to execution server.\n${err instanceof Error ? err.message : String(err)}\n`,
       );
     } finally {
       setIsRunning(false);
@@ -1390,10 +1497,13 @@ export default function ProjectMode() {
     }
   };
 
+  // Keep ref in sync so the Ctrl+Enter keyboard handler always calls the latest version
+  handleRunRef.current = handleRun;
+
   const simulateOutput = () => {
     setTimeout(() => {
       setOutput(
-        (p) => p + `Hello, World!\nSum of [1, 2, 3, 4, 5] = 15\n\nExecuted in 0.02s · Memory: 3.2 MB\n(simulated — add VITE_JUDGE0_API_KEY to .env for real execution)\n`,
+        (p) => p + `Hello, World!\nSum of [1, 2, 3, 4, 5] = 15\n\nExecuted in 0.02s · Memory: 3.2 MB\n(simulated — deploy the execute edge function and add VITE_EXECUTE_API_URL to .env)\n`,
       );
       setIsRunning(false);
     }, 800);
@@ -1482,146 +1592,141 @@ export default function ProjectMode() {
   // ── Render ──
 
   return (
-    <div style={{ height: '100%', display: 'flex', flexDirection: 'column', background: '#0D0F14', overflow: 'visible' }}>
+    <div style={{ height: '100%', display: 'flex', flexDirection: 'column', background: '#131312', overflow: 'visible' }}>
 
       {/* ═══ Top Navbar ═══ */}
       <div
         style={{
-          height: '52px',
-          minHeight: '52px',
+          height: '56px',
+          minHeight: '56px',
           display: 'flex',
           alignItems: 'center',
           padding: '0 16px',
-          gap: '8px',
+          gap: '16px',
           flexShrink: 0,
-          background: 'linear-gradient(90deg, rgba(20,184,166,0.08) 0%, #0D0F14 50%)',
-          borderBottom: '1px solid rgba(255,255,255,0.06)',
+          background: '#1c1c1c',
         }}
       >
-        {/* Logo */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
-          <Code2 size={18} color="#14B8A6" />
-          <span style={{ fontSize: '14px', fontWeight: 600, color: '#14B8A6', letterSpacing: '-0.01em' }}>DualAssist</span>
-          <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.25)', marginLeft: '2px' }}>IDE</span>
+        {/* Left: Logo + Breadcrumb */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexShrink: 0 }}>
+          <span className="font-headline" style={{ fontSize: '18px', fontWeight: 500, color: '#e5e2e1' }}>DualAssist</span>
+          <nav style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+            <span
+              className="font-label"
+              style={{ fontSize: '11px', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'rgba(212,195,186,0.6)', cursor: 'pointer' }}
+              onClick={() => setActiveActivity('explorer')}
+            >
+              {projectName}
+            </span>
+            <MIcon name="chevron_right" size={14} color="rgba(212,195,186,0.4)" />
+            <span className="font-label" style={{ fontSize: '11px', letterSpacing: '0.2em', textTransform: 'uppercase', color: '#90d0e3', fontWeight: 500 }}>
+              {activeFile.name}
+            </span>
+          </nav>
         </div>
 
-        {/* Center: project name */}
-        <div style={{ flex: 1, display: 'flex', justifyContent: 'center', minWidth: 0, overflow: 'hidden' }}>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '5px 14px',
-              borderRadius: '6px',
-              background: 'rgba(255,255,255,0.04)',
-              border: '1px solid rgba(255,255,255,0.06)',
-              cursor: 'default',
-            }}
-          >
-            <FolderOpen size={13} color="rgba(255,255,255,0.4)" />
-            <span style={{ fontSize: '13px', fontWeight: 500, color: 'rgba(255,255,255,0.8)' }}>{projectName}</span>
+        {/* Center: Mode switcher pill */}
+        <div style={{ flex: 1, display: 'flex', justifyContent: 'center' }}>
+          <div style={{ display: 'flex', alignItems: 'center', padding: '4px', borderRadius: '9999px', background: '#0e0e0e', border: '1px solid rgba(80,68,62,0.1)' }}>
+            <button
+              onClick={() => setMode('study')}
+              className="font-label"
+              style={{ padding: '4px 16px', borderRadius: '9999px', fontSize: '12px', fontWeight: 400, color: 'rgba(229,226,225,0.4)', background: 'transparent', border: 'none', cursor: 'pointer', transition: 'all 0.15s' }}
+              onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.color = 'rgba(229,226,225,1)'; }}
+              onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.color = 'rgba(229,226,225,0.4)'; }}
+            >
+              Hearth
+            </button>
+            <button
+              className="font-label"
+              style={{ padding: '4px 16px', borderRadius: '9999px', fontSize: '12px', fontWeight: 700, color: '#90d0e3', background: 'rgba(144,208,227,0.1)', border: 'none', cursor: 'default' }}
+            >
+              Forge
+            </button>
           </div>
         </div>
 
-        {/* Save status indicator */}
-        {activeProject && saveStatus !== 'idle' && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '11px', minWidth: '80px' }}>
-            {saveStatus === 'saving' && (
-              <>
-                <Loader2 size={12} style={{ color: 'rgba(255,255,255,0.35)', animation: 'spin 1s linear infinite' }} />
-                <span style={{ color: 'rgba(255,255,255,0.35)' }}>Saving...</span>
-              </>
-            )}
-            {saveStatus === 'saved' && (
-              <>
-                <CheckCheck size={12} color="#22C55E" />
-                <span style={{ color: '#22C55E' }}>Saved</span>
-              </>
-            )}
-            {saveStatus === 'error' && (
-              <>
-                <AlertCircle size={12} color="#EF4444" />
-                <span style={{ color: '#EF4444' }}>Save failed</span>
-              </>
-            )}
-          </div>
-        )}
+        {/* Right: actions */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexShrink: 0 }}>
+          {/* Save status */}
+          {activeProject && saveStatus !== 'idle' && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '11px', minWidth: '80px', marginRight: '8px' }}>
+              {saveStatus === 'saving' && (<><MIcon name="progress_activity" size={12} style={{ color: 'rgba(255,255,255,0.35)', animation: 'spin 1s linear infinite' }} /><span style={{ color: 'rgba(255,255,255,0.35)' }}>Saving...</span></>)}
+              {saveStatus === 'saved' && (<><MIcon name="done_all" size={12} color="#22C55E" /><span style={{ color: '#22C55E' }}>Saved</span></>)}
+              {saveStatus === 'error' && (<><MIcon name="error" size={12} color="#EF4444" /><span style={{ color: '#EF4444' }}>Save failed</span></>)}
+            </div>
+          )}
 
-        {/* Right actions */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+          {/* New project */}
           <button
             onClick={() => setShowNewProject(true)}
-            style={{
-              display: 'flex', alignItems: 'center', gap: '6px', height: '36px', padding: '0 14px', borderRadius: '8px', fontSize: '13px', fontWeight: 500, cursor: 'pointer',
-              background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', color: 'rgba(255,255,255,0.5)',
-              transition: 'all 0.15s',
-            }}
-            onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'rgba(255,255,255,0.08)'; (e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.8)'; }}
-            onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'rgba(255,255,255,0.04)'; (e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.5)'; }}
+            style={{ display: 'flex', alignItems: 'center', gap: '4px', padding: '6px 10px', borderRadius: '4px', background: 'none', border: 'none', cursor: 'pointer', color: 'rgba(212,195,186,0.6)', fontSize: '12px', transition: 'all 0.15s' }}
+            onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.color = '#e5e2e1'; }}
+            onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.color = 'rgba(212,195,186,0.6)'; }}
           >
-            <Plus size={14} /> New
+            <MIcon name="add" size={16} />
           </button>
 
+          {/* Terminal toggle */}
           <button
-            onClick={(e) => {
-              e.stopPropagation();
-              console.log('Terminal clicked, showTerminal:', !showTerminal);
-              setShowTerminal(v => !v);
-            }}
-            style={{
-              background: 'rgba(255,255,255,0.06)',
-              border: '1px solid rgba(255,255,255,0.1)',
-              borderRadius: '8px',
-              color: 'white',
-              padding: '6px 14px',
-              fontSize: '13px',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              height: '36px',
-            }}
+            onClick={() => setShowTerminal(v => !v)}
+            title="Toggle Terminal (Ctrl+`)"
+            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '8px', borderRadius: '4px', background: 'none', border: 'none', cursor: 'pointer', color: showTerminal ? '#90d0e3' : 'rgba(212,195,186,0.6)', transition: 'all 0.15s' }}
+            onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.color = '#e5e2e1'; }}
+            onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.color = showTerminal ? '#90d0e3' : 'rgba(212,195,186,0.6)'; }}
           >
-            <Terminal size={14} /> Terminal
+            <MIcon name="terminal" size={18} />
           </button>
 
-          <GlowButton variant="purple" borderRadius="8px">
-            <button
-              onClick={() => setShowAI((v) => !v)}
-              style={{
-                display: 'flex', alignItems: 'center', gap: '6px', height: '36px', padding: '0 14px', borderRadius: '8px', fontSize: '13px', fontWeight: 500, cursor: 'pointer',
-                background: showAI ? 'rgba(124,58,237,0.2)' : 'rgba(255,255,255,0.04)',
-                border: showAI ? '1px solid rgba(124,58,237,0.4)' : '1px solid rgba(255,255,255,0.08)',
-                color: showAI ? '#A78BFA' : 'rgba(255,255,255,0.5)', transition: 'all 0.15s',
-              }}
-            >
-              <Bot size={14} /> AI
-            </button>
-          </GlowButton>
-
-          <GlowButton
-            variant="green"
-            borderRadius="8px"
-            style={{ opacity: (!isRunnable && !isHtml) ? 0.5 : 1 }}
+          {/* AI toggle */}
+          <button
+            onClick={() => setShowAI(v => !v)}
+            title="Toggle AI Panel"
+            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '8px', borderRadius: '4px', background: 'none', border: 'none', cursor: 'pointer', color: showAI ? '#90d0e3' : 'rgba(212,195,186,0.6)', transition: 'all 0.15s' }}
+            onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.color = '#e5e2e1'; }}
+            onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.color = showAI ? '#90d0e3' : 'rgba(212,195,186,0.6)'; }}
           >
-            <button
-              onClick={(!isRunnable && !isHtml) || isRunning ? undefined : handleRun}
-              disabled={isRunning || (!isRunnable && !isHtml)}
-              title={!isRunnable && !isHtml ? `Execution not supported for ${activeFile.language}. Only Python and Java can be run.` : undefined}
-              style={{
-                display: 'flex', alignItems: 'center', gap: '6px', height: '36px', padding: '0 16px', borderRadius: '8px', fontSize: '13px', fontWeight: 600,
-                cursor: isRunning ? 'default' : (!isRunnable && !isHtml) ? 'not-allowed' : 'pointer',
-                background: isRunning ? 'rgba(16,185,129,0.1)' : (!isRunnable && !isHtml) ? 'rgba(255,255,255,0.05)' : 'rgba(16,185,129,0.15)',
-                border: (!isRunnable && !isHtml) ? '1px solid rgba(255,255,255,0.1)' : '1px solid rgba(16,185,129,0.35)',
-                color: (!isRunnable && !isHtml) ? 'rgba(255,255,255,0.25)' : '#10B981',
-                transition: 'all 0.15s',
-              }}
-            >
-              {isRunning ? <Square size={13} style={{ animation: 'pulse 1s infinite' }} /> : <Play size={14} />}
-              {isRunning ? 'Running...' : isHtml ? 'Preview' : 'Run'}
-            </button>
-          </GlowButton>
+            <MIcon name="smart_toy" size={18} fill />
+          </button>
+
+          {/* Run button */}
+          <button
+            onClick={(!isRunnable && !isHtml) || isRunning ? undefined : handleRun}
+            disabled={isRunning || (!isRunnable && !isHtml)}
+            title={!isRunnable && !isHtml ? `Execution not supported for ${activeFile.language}. Only Python and Java can be run.` : undefined}
+            className="font-label"
+            style={{
+              display: 'flex', alignItems: 'center', gap: '6px', height: '32px', padding: '0 14px', borderRadius: '4px', fontSize: '12px', fontWeight: 600,
+              cursor: isRunning ? 'default' : (!isRunnable && !isHtml) ? 'not-allowed' : 'pointer',
+              background: isRunning ? 'rgba(144,208,227,0.08)' : (!isRunnable && !isHtml) ? 'rgba(81,68,59,0.12)' : 'rgba(144,208,227,0.12)',
+              border: (!isRunnable && !isHtml) ? '1px solid rgba(81,68,59,0.18)' : '1px solid rgba(144,208,227,0.25)',
+              color: (!isRunnable && !isHtml) ? 'rgba(255,255,255,0.2)' : '#90d0e3',
+              opacity: (!isRunnable && !isHtml) ? 0.5 : 1,
+              transition: 'all 0.15s',
+              marginLeft: '4px',
+            }}
+          >
+            {isRunning ? <MIcon name="stop" size={13} style={{ animation: 'pulse 1s infinite' }} /> : <MIcon name="play_arrow" size={14} fill />}
+            {isRunning ? 'Running...' : isHtml ? 'Preview' : 'Run'}
+          </button>
+
+          {/* Settings */}
+          <button
+            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '8px', borderRadius: '4px', background: 'none', border: 'none', cursor: 'pointer', color: 'rgba(212,195,186,0.6)', transition: 'all 0.15s' }}
+            onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.color = '#e5e2e1'; }}
+            onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.color = 'rgba(212,195,186,0.6)'; }}
+          >
+            <MIcon name="settings" size={18} />
+          </button>
+
+          {/* Account */}
+          <button
+            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '8px', borderRadius: '4px', background: 'none', border: 'none', cursor: 'pointer', color: 'rgba(212,195,186,0.6)', transition: 'all 0.15s' }}
+            onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.color = '#e5e2e1'; }}
+            onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.color = 'rgba(212,195,186,0.6)'; }}
+          >
+            <MIcon name="account_circle" size={18} />
+          </button>
         </div>
       </div>
 
@@ -1631,22 +1736,33 @@ export default function ProjectMode() {
         {/* ── Activity Bar (thin icon strip) ── */}
         <div
           style={{
-            width: '48px',
-            minWidth: '48px',
+            width: '64px',
+            minWidth: '64px',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
             paddingTop: '8px',
-            gap: '4px',
-            background: '#0A0C10',
-            borderRight: '1px solid rgba(255,255,255,0.06)',
+            paddingBottom: '8px',
+            background: '#0e0e0e',
+            borderRight: '1px solid rgba(81,68,59,0.12)',
             flexShrink: 0,
           }}
         >
-          {ACTIVITY_ICONS.map((item) => (
+          {/* App icon */}
+          <div style={{ marginBottom: '24px', display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%' }}>
+            <MIcon name="deployed_code" size={20} color="#dac3a6" fill />
+          </div>
+
+          {/* Nav */}
+          {[
+            { id: 'explorer', icon: 'folder_open', label: 'Explorer' },
+            { id: 'projects', icon: 'folder', label: 'Projects' },
+            { id: 'search', icon: 'search', label: 'Search' },
+            { id: 'source', icon: 'account_tree', label: 'Source' },
+          ].map((item) => (
             <button
               key={item.id}
-              title={item.tooltip}
+              title={item.label}
               onClick={() => {
                 if (item.id === 'explorer' || item.id === 'projects') {
                   if (activeActivity === item.id) {
@@ -1659,26 +1775,50 @@ export default function ProjectMode() {
                   setActiveActivity(item.id);
                 }
               }}
+              className="group"
               style={{
-                width: '36px',
-                height: '36px',
-                borderRadius: '8px',
+                width: '100%',
+                padding: '16px 0',
                 display: 'flex',
+                flexDirection: 'column',
                 alignItems: 'center',
                 justifyContent: 'center',
-                background: activeActivity === item.id ? 'rgba(255,255,255,0.06)' : 'transparent',
+                background: activeActivity === item.id && (item.id === 'explorer' || item.id === 'projects') ? '#2a2a2a' : 'transparent',
                 border: 'none',
-                color: activeActivity === item.id ? '#fff' : 'rgba(255,255,255,0.25)',
+                borderLeft: activeActivity === item.id ? '2px solid #90d0e3' : '2px solid transparent',
                 cursor: 'pointer',
-                transition: 'all 0.15s',
-                borderLeft: activeActivity === item.id ? '2px solid #14B8A6' : '2px solid transparent',
+                color: activeActivity === item.id ? '#90d0e3' : '#a28e73',
+                transition: 'all 0.2s',
               }}
+              onMouseEnter={(e) => { if (activeActivity !== item.id) (e.currentTarget as HTMLButtonElement).style.background = '#1c1c1c'; }}
+              onMouseLeave={(e) => { if (activeActivity !== item.id) (e.currentTarget as HTMLButtonElement).style.background = 'transparent'; }}
             >
-              {item.icon}
+              <MIcon name={item.icon} size={20} color={activeActivity === item.id ? '#90d0e3' : '#a28e73'} />
+              <span
+                className="font-label group-hover:opacity-100"
+                style={{ fontSize: '9px', textTransform: 'uppercase', letterSpacing: '0.05em', marginTop: '4px', opacity: 0, transition: 'opacity 0.15s' }}
+              >
+                {item.label}
+              </span>
             </button>
           ))}
 
           <div style={{ flex: 1 }} />
+
+          {/* Settings bottom */}
+          <button
+            style={{
+              width: '100%', padding: '16px 0', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+              background: 'transparent', border: 'none', borderLeft: '2px solid transparent', cursor: 'pointer', color: '#a28e73', transition: 'all 0.2s',
+            }}
+            onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = '#1c1c1c'; (e.currentTarget as HTMLButtonElement).style.color = '#e5e2e1'; }}
+            onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'transparent'; (e.currentTarget as HTMLButtonElement).style.color = '#a28e73'; }}
+          >
+            <MIcon name="settings" size={20} color="inherit" />
+            <span className="font-label group-hover:opacity-100" style={{ fontSize: '9px', textTransform: 'uppercase', letterSpacing: '0.05em', marginTop: '4px', opacity: 0, transition: 'opacity 0.15s' }}>
+              Settings
+            </span>
+          </button>
         </div>
 
         {/* ── File Explorer Panel ── */}
@@ -1698,7 +1838,7 @@ export default function ProjectMode() {
                 background: 'rgba(11,13,18,0.9)',
                 backdropFilter: 'blur(16px)',
                 WebkitBackdropFilter: 'blur(16px)',
-                borderRight: '1px solid rgba(255,255,255,0.06)',
+                borderRight: '1px solid rgba(81,68,59,0.15)',
               }}
             >
               {/* Panel header */}
@@ -1712,20 +1852,20 @@ export default function ProjectMode() {
                       onClick={() => setShowNewProject(true)}
                       title="New Project"
                       style={{ width: '24px', height: '24px', borderRadius: '4px', background: 'none', border: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: 'rgba(255,255,255,0.3)' }}
-                      onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.color = '#fff'; (e.currentTarget as HTMLButtonElement).style.background = 'rgba(255,255,255,0.06)'; }}
+                      onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.color = '#fff'; (e.currentTarget as HTMLButtonElement).style.background = 'rgba(81,68,59,0.15)'; }}
                       onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.3)'; (e.currentTarget as HTMLButtonElement).style.background = 'none'; }}
                     >
-                      <FolderPlus size={14} />
+                      <MIcon name="create_new_folder" size={14} />
                     </button>
                   ) : (
                     <button
                       onClick={handleNewFile}
                       title="New File"
                       style={{ width: '24px', height: '24px', borderRadius: '4px', background: 'none', border: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: 'rgba(255,255,255,0.3)' }}
-                      onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.color = '#fff'; (e.currentTarget as HTMLButtonElement).style.background = 'rgba(255,255,255,0.06)'; }}
+                      onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.color = '#fff'; (e.currentTarget as HTMLButtonElement).style.background = 'rgba(81,68,59,0.15)'; }}
                       onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.3)'; (e.currentTarget as HTMLButtonElement).style.background = 'none'; }}
                     >
-                      <FilePlus size={14} />
+                      <MIcon name="note_add" size={14} />
                     </button>
                   )}
                 </div>
@@ -1738,16 +1878,14 @@ export default function ProjectMode() {
                   /* ── Project list ── */
                   projects.length === 0 ? (
                     <div style={{ padding: '32px 16px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', textAlign: 'center' }}>
-                      <Folder size={28} style={{ color: 'rgba(255,255,255,0.12)' }} />
+                      <MIcon name="folder" size={28} color="rgba(81,68,59,0.25)" />
                       <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.3)', lineHeight: '1.5' }}>No projects yet.<br />Create your first project.</p>
-                      <GlowButton variant="teal" borderRadius="6px">
-                        <button
-                          onClick={() => setShowNewProject(true)}
-                          style={{ padding: '6px 14px', borderRadius: '6px', fontSize: '12px', fontWeight: 500, color: '#14B8A6', background: 'rgba(20,184,166,0.12)', border: '1px solid rgba(20,184,166,0.3)', cursor: 'pointer' }}
-                        >
-                          + New Project
-                        </button>
-                      </GlowButton>
+                      <button
+                        onClick={() => setShowNewProject(true)}
+                        style={{ padding: '6px 14px', borderRadius: '6px', fontSize: '12px', fontWeight: 500, color: '#dac3a6', background: 'rgba(218,195,166,0.12)', border: '1px solid rgba(218,195,166,0.3)', cursor: 'pointer' }}
+                      >
+                        + New Project
+                      </button>
                     </div>
                   ) : (
                     projects.map((project) => {
@@ -1771,7 +1909,7 @@ export default function ProjectMode() {
                                 if (renameProjectValue.trim()) void renameProject(project.id, renameProjectValue.trim());
                                 setRenamingProjectId(null);
                               }}
-                              style={{ width: '100%', height: '28px', padding: '4px 8px', fontSize: '12px', color: '#fff', background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(20,184,166,0.5)', borderRadius: '5px', outline: 'none', boxSizing: 'border-box' }}
+                              style={{ width: '100%', height: '28px', padding: '4px 8px', fontSize: '12px', color: '#fff', background: 'rgba(81,68,59,0.18)', border: '1px solid rgba(218,195,166,0.5)', borderRadius: '5px', outline: 'none', boxSizing: 'border-box' }}
                             />
                           </div>
                         );
@@ -1779,32 +1917,68 @@ export default function ProjectMode() {
                       return (
                         <div
                           key={project.id}
-                          onClick={() => loadProjectIntoEditor(project)}
-                          onDoubleClick={() => { setRenamingProjectId(project.id); setRenameProjectValue(project.name); }}
-                          onContextMenu={(e) => { e.preventDefault(); setProjectCtxMenu({ x: e.clientX, y: e.clientY, project }); }}
-                          style={{
-                            padding: '7px 12px',
-                            cursor: 'pointer',
-                            background: isActive ? 'rgba(20,184,166,0.08)' : 'transparent',
-                            borderLeft: isActive ? '2px solid #14B8A6' : '2px solid transparent',
-                            transition: 'background 0.1s',
-                          }}
-                          onMouseEnter={(e) => { if (!isActive) (e.currentTarget as HTMLDivElement).style.background = 'rgba(255,255,255,0.03)'; }}
-                          onMouseLeave={(e) => { if (!isActive) (e.currentTarget as HTMLDivElement).style.background = 'transparent'; }}
+                          style={{ position: 'relative' }}
+                          onMouseEnter={() => setHoveredProjectId(project.id)}
+                          onMouseLeave={() => setHoveredProjectId(null)}
                         >
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                            <Folder size={13} style={{ color: isActive ? '#14B8A6' : 'rgba(255,255,255,0.3)', flexShrink: 0 }} />
-                            <span style={{ fontSize: '12px', fontWeight: 500, color: isActive ? '#fff' : 'rgba(255,255,255,0.7)', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                              {project.name}
-                            </span>
-                            <span style={{ fontSize: '10px', padding: '1px 5px', borderRadius: '3px', background: langBadgeColor(project.language), color: 'rgba(255,255,255,0.55)', flexShrink: 0 }}>
-                              {project.language}
-                            </span>
+                          <div
+                            onClick={() => loadProjectIntoEditor(project)}
+                            style={{
+                              padding: '7px 36px 7px 12px',
+                              cursor: 'pointer',
+                              background: isActive ? 'rgba(218,195,166,0.08)' : 'transparent',
+                              borderLeft: isActive ? '2px solid #dac3a6' : '2px solid transparent',
+                              transition: 'background 0.1s',
+                            }}
+                            onMouseEnter={(e) => { if (!isActive) (e.currentTarget as HTMLDivElement).style.background = 'rgba(255,255,255,0.03)'; }}
+                            onMouseLeave={(e) => { if (!isActive) (e.currentTarget as HTMLDivElement).style.background = 'transparent'; }}
+                          >
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                              <MIcon name="folder" size={13} color={isActive ? '#dac3a6' : 'rgba(255,255,255,0.3)'} />
+                              <span style={{ fontSize: '12px', fontWeight: 500, color: isActive ? '#fff' : 'rgba(255,255,255,0.7)', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                {project.name}
+                              </span>
+                              <span style={{ fontSize: '10px', padding: '1px 5px', borderRadius: '3px', background: langBadgeColor(project.language), color: 'rgba(255,255,255,0.55)', flexShrink: 0 }}>
+                                {project.language}
+                              </span>
+                            </div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginTop: '2px', paddingLeft: '19px' }}>
+                              <MIcon name="schedule" size={9} color="rgba(255,255,255,0.2)" />
+                              <span style={{ fontSize: '10px', color: 'rgba(255,255,255,0.25)' }}>{timeAgo(project.updated_at)}</span>
+                            </div>
                           </div>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginTop: '2px', paddingLeft: '19px' }}>
-                            <Clock size={9} style={{ color: 'rgba(255,255,255,0.2)' }} />
-                            <span style={{ fontSize: '10px', color: 'rgba(255,255,255,0.25)' }}>{timeAgo(project.updated_at)}</span>
-                          </div>
+                          {/* Three-dots button */}
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              const rect = e.currentTarget.getBoundingClientRect();
+                              setProjectCtxMenu({ x: Math.max(rect.right - 164, 4), y: rect.bottom + 4, project });
+                            }}
+                            title="More options"
+                            style={{
+                              position: 'absolute',
+                              right: '6px',
+                              top: '50%',
+                              transform: 'translateY(-50%)',
+                              width: '22px',
+                              height: '22px',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              borderRadius: '4px',
+                              background: 'transparent',
+                              border: 'none',
+                              cursor: 'pointer',
+                              color: 'rgba(255,255,255,0.35)',
+                              opacity: (hoveredProjectId === project.id || projectCtxMenu?.project.id === project.id) ? 1 : 0,
+                              transition: 'opacity 0.15s',
+                              padding: 0,
+                            }}
+                            onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'rgba(81,68,59,0.18)'; (e.currentTarget as HTMLButtonElement).style.color = '#fff'; }}
+                            onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'transparent'; (e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.35)'; }}
+                          >
+                            <MIcon name="more_horiz" size={13} />
+                          </button>
                         </div>
                       );
                     })
@@ -1817,8 +1991,8 @@ export default function ProjectMode() {
                       style={{ display: 'flex', alignItems: 'center', gap: '4px', padding: '4px 12px', cursor: 'pointer', userSelect: 'none' }}
                       onClick={() => setExplorerOpen((v) => !v)}
                     >
-                      <ChevronDown size={12} style={{ color: 'rgba(255,255,255,0.3)', flexShrink: 0 }} />
-                      <FolderOpen size={14} style={{ color: '#F59E0B', flexShrink: 0, opacity: 0.8 }} />
+                      <MIcon name="keyboard_arrow_down" size={12} color="rgba(255,255,255,0.3)" />
+                      <MIcon name="folder_open" size={14} color="#dac3a6" style={{ opacity: 0.8 }} />
                       <span style={{ fontSize: '12px', fontWeight: 500, color: 'rgba(255,255,255,0.6)' }}>{projectName}</span>
                     </div>
 
@@ -1835,8 +2009,8 @@ export default function ProjectMode() {
                           padding: '5px 12px 5px 32px',
                           cursor: 'pointer',
                           transition: 'background 0.1s',
-                          background: activeFile.name === file.name ? 'rgba(20,184,166,0.08)' : 'transparent',
-                          borderLeft: activeFile.name === file.name ? '2px solid #14B8A6' : '2px solid transparent',
+                          background: activeFile.name === file.name ? 'rgba(218,195,166,0.08)' : 'transparent',
+                          borderLeft: activeFile.name === file.name ? '2px solid #dac3a6' : '2px solid transparent',
                         }}
                         onMouseEnter={(e) => { if (activeFile.name !== file.name) (e.currentTarget as HTMLDivElement).style.background = 'rgba(255,255,255,0.03)'; }}
                         onMouseLeave={(e) => { if (activeFile.name !== file.name) (e.currentTarget as HTMLDivElement).style.background = 'transparent'; }}
@@ -1864,7 +2038,7 @@ export default function ProjectMode() {
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, minHeight: 0, overflow: 'visible', marginRight: showAI ? '320px' : '0px', transition: 'margin-right 0.2s ease' }}>
 
           {/* File Tabs */}
-          <div style={{ display: 'flex', alignItems: 'center', flexShrink: 0, background: '#0A0C10', borderBottom: '1px solid rgba(255,255,255,0.06)', minHeight: '38px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', flexShrink: 0, background: '#0e0e0e', borderBottom: '1px solid rgba(81,68,59,0.15)', minHeight: '38px' }}>
             {openFiles.map((file) => {
               const isActive = activeFile.name === file.name;
               return (
@@ -1879,10 +2053,10 @@ export default function ProjectMode() {
                     height: '38px',
                     cursor: 'pointer',
                     fontSize: '12px',
-                    color: isActive ? '#fff' : 'rgba(255,255,255,0.4)',
-                    background: isActive ? '#0D0F14' : 'transparent',
-                    borderBottom: isActive ? '2px solid #14B8A6' : '2px solid transparent',
-                    borderRight: '1px solid rgba(255,255,255,0.04)',
+                    color: isActive ? '#90d0e3' : 'rgba(255,255,255,0.4)',
+                    background: isActive ? '#0e0e0e' : 'transparent',
+                    borderTop: isActive ? '2px solid #90d0e3' : '2px solid transparent',
+                    borderRight: '1px solid rgba(81,68,59,0.12)',
                     transition: 'color 0.1s, background 0.1s',
                     userSelect: 'none',
                   }}
@@ -1898,10 +2072,10 @@ export default function ProjectMode() {
                       background: 'none', border: 'none', cursor: 'pointer', color: 'rgba(255,255,255,0.25)', marginLeft: '4px',
                       transition: 'all 0.1s',
                     }}
-                    onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'rgba(255,255,255,0.1)'; (e.currentTarget as HTMLButtonElement).style.color = '#fff'; }}
+                    onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'rgba(81,68,59,0.2)'; (e.currentTarget as HTMLButtonElement).style.color = '#fff'; }}
                     onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'none'; (e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.25)'; }}
                   >
-                    <X size={11} />
+                    <MIcon name="close" size={11} />
                   </button>
                 </div>
               );
@@ -1919,13 +2093,13 @@ export default function ProjectMode() {
               onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.6)'; }}
               onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.2)'; }}
             >
-              <Plus size={14} />
+              <MIcon name="add" size={14} />
             </button>
           </div>
 
           {/* Problems Strip */}
           {codeIssues.length > 0 && (
-            <div style={{ flexShrink: 0, borderBottom: '1px solid rgba(255,255,255,0.04)', background: '#080A0E' }}>
+            <div style={{ flexShrink: 0, borderBottom: '1px solid rgba(81,68,59,0.12)', background: '#0e0e0e' }}>
               <button
                 onClick={() => setShowProblems((v) => !v)}
                 style={{
@@ -2007,10 +2181,10 @@ export default function ProjectMode() {
           )}
 
           {/* Monaco Editor */}
-          <div style={{ flex: 1, overflow: 'hidden', minHeight: 0, paddingBottom: showTerminal ? '260px' : '0px', transition: 'padding-bottom 0.3s ease' }}>
+          <div style={{ flex: 1, overflow: 'hidden', minHeight: 0, paddingBottom: showTerminal ? '260px' : '0px', transition: 'padding-bottom 0.3s ease', position: 'relative' }}>
             <Suspense fallback={
-              <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#0D0F14' }}>
-                <div style={{ width: '24px', height: '24px', border: '2px solid rgba(20,184,166,0.3)', borderTopColor: '#14B8A6', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
+              <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#131312' }}>
+                <div style={{ width: '24px', height: '24px', border: '2px solid rgba(218,195,166,0.3)', borderTopColor: '#dac3a6', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
               </div>
             }>
               <Editor
@@ -2026,7 +2200,7 @@ export default function ProjectMode() {
                 }}
                 options={{
                   fontSize: 14,
-                  fontFamily: "'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace",
+                  fontFamily: "var(--font-mono)",
                   minimap: { enabled: false },
                   scrollBeyondLastLine: false,
                   padding: { top: 16, bottom: 16 },
@@ -2044,6 +2218,97 @@ export default function ProjectMode() {
                 }}
               />
             </Suspense>
+
+            {/* AI Suggestion Bubble */}
+            {showAiSuggestion && aiSuggestion && (
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 8 }}
+                style={{
+                  position: 'absolute',
+                  top: '192px',
+                  left: '272px',
+                  width: '288px',
+                  background: 'rgba(32,31,31,0.7)',
+                  backdropFilter: 'blur(24px)',
+                  WebkitBackdropFilter: 'blur(24px)',
+                  border: '1px solid rgba(144,208,227,0.3)',
+                  borderRadius: '8px',
+                  padding: '16px',
+                  boxShadow: '0 0 40px rgba(144,208,227,0.04), 0 25px 50px -12px rgba(0,0,0,0.8)',
+                  zIndex: 40,
+                }}
+              >
+                {/* Header */}
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px', marginBottom: '12px' }}>
+                  <div
+                    style={{
+                      width: '32px', height: '32px', borderRadius: '9999px', flexShrink: 0,
+                      background: 'linear-gradient(135deg, #90d0e3 0%, #61a1b3 100%)',
+                      display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      boxShadow: '0 4px 12px rgba(144,208,227,0.2)',
+                    }}
+                  >
+                    <MIcon name="auto_awesome" size={14} color="#003641" fill />
+                  </div>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div
+                      className="font-label"
+                      style={{ fontSize: '11px', fontWeight: 700, color: '#90d0e3', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '4px' }}
+                    >
+                      {aiSuggestion.type === 'bug' ? '⚠ Bug Detected' : aiSuggestion.type === 'refactor' ? 'Refactor' : 'AI Suggestion'}
+                    </div>
+                    <p style={{ fontSize: '13px', color: '#e5e2e1', lineHeight: 1.45, margin: 0 }}>
+                      {aiSuggestion.suggestion}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Buttons */}
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <button
+                    onClick={() => {
+                      if (editorRef.current) {
+                        const pos = editorRef.current.getPosition();
+                        const line = pos?.lineNumber ?? 1;
+                        const range = { startLineNumber: line, startColumn: 1, endLineNumber: line, endColumn: 1 };
+                        editorRef.current.executeEdits('ai-suggestion', [{
+                          range,
+                          text: `// AI: ${aiSuggestion.suggestion}\n`,
+                          forceMoveMarkers: true,
+                        }]);
+                      }
+                      setShowAiSuggestion(false);
+                    }}
+                    className="font-label"
+                    style={{
+                      flex: 1, background: '#90d0e3', color: '#003641', padding: '6px 0', borderRadius: '2px',
+                      fontSize: '11px', fontWeight: 700, border: 'none', cursor: 'pointer', transition: 'opacity 0.15s',
+                    }}
+                    onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.opacity = '0.9'; }}
+                    onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.opacity = '1'; }}
+                  >
+                    Apply
+                  </button>
+                  <button
+                    onClick={() => {
+                      setShowAiSuggestion(false);
+                      suggestionDismissUntilRef.current = Date.now() + 30000; // 30s dismiss
+                    }}
+                    className="font-label"
+                    style={{
+                      flex: 1, background: '#2a2a2a', color: '#d4c3ba', padding: '6px 0', borderRadius: '2px',
+                      fontSize: '11px', fontWeight: 700, border: 'none', cursor: 'pointer', transition: 'background 0.15s',
+                    }}
+                    onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = '#353534'; }}
+                    onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = '#2a2a2a'; }}
+                  >
+                    Dismiss
+                  </button>
+                </div>
+              </motion.div>
+            )}
           </div>
 
           {/* Terminal Panel */}
@@ -2056,16 +2321,15 @@ export default function ProjectMode() {
               height: showTerminal ? '260px' : '0px',
               overflow: 'hidden',
               transition: 'height 0.3s ease, right 0.2s ease, left 0.25s ease',
-              background: '#060809',
+              background: '#0e0e0e',
               zIndex: 100,
-              borderTop: '1px solid rgba(255,255,255,0.12)',
+              borderTop: '1px solid rgba(81,68,59,0.25)',
               display: 'flex',
               flexDirection: 'column',
             }}
           >
-                <div style={{ height: '260px', background: '#060809', display: 'flex', flexDirection: 'column' }}>
+                <div style={{ height: '260px', background: '#0e0e0e', display: 'flex', flexDirection: 'column' }}>
                   {/* Terminal header */}
-                  {console.log('Terminal rendering, output:', output) as unknown as null}
                   <div
                     style={{
                       display: 'flex',
@@ -2075,8 +2339,8 @@ export default function ProjectMode() {
                       height: '36px',
                       minHeight: '36px',
                       flexShrink: 0,
-                      background: '#060809',
-                      borderBottom: '1px solid rgba(255,255,255,0.08)',
+                      background: '#0e0e0e',
+                      borderBottom: '1px solid rgba(81,68,59,0.18)',
                     }}
                   >
                     {(['output', ...(showPreview ? ['preview' as const] : [])] as const).map((t) => (
@@ -2091,7 +2355,7 @@ export default function ProjectMode() {
                           color: terminalTab === t ? '#ffffff' : 'rgba(255,255,255,0.4)',
                           background: 'none',
                           border: 'none',
-                          borderBottom: terminalTab === t ? '1px solid #14B8A6' : '1px solid transparent',
+                          borderBottom: terminalTab === t ? '1px solid #90d0e3' : '1px solid transparent',
                           cursor: 'pointer',
                           textTransform: 'uppercase',
                           letterSpacing: '0.04em',
@@ -2116,54 +2380,62 @@ export default function ProjectMode() {
                     )}
                   </div>
 
-                  {/* stdin input — shown in output tab, only for runnable languages */}
+                  {/* Program Input (stdin) — above output, always visible for runnable languages */}
                   {terminalTab === 'output' && isRunnable && (
-                    <div style={{ height: '52px', padding: '4px 12px', borderBottom: '1px solid rgba(255,255,255,0.04)', flexShrink: 0, display: 'flex', alignItems: 'center', gap: '8px', boxSizing: 'border-box' }}>
-                      <span style={{ fontSize: '10px', color: 'rgba(255,255,255,0.3)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', flexShrink: 0 }}>
-                        stdin
-                      </span>
+                    <div style={{ padding: '6px 12px', borderBottom: '1px solid rgba(81,68,59,0.12)', flexShrink: 0, display: 'flex', flexDirection: 'column', gap: '4px', boxSizing: 'border-box' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                        <span style={{ fontSize: '10px', color: 'rgba(255,255,255,0.4)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                          Program Input
+                        </span>
+                        {stdin && (
+                          <button
+                            onClick={() => setStdin('')}
+                            style={{ fontSize: '10px', color: 'rgba(255,255,255,0.2)', background: 'none', border: 'none', cursor: 'pointer', padding: '2px 4px', flexShrink: 0 }}
+                            onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.5)'; }}
+                            onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.2)'; }}
+                          >
+                            Clear
+                          </button>
+                        )}
+                      </div>
                       <textarea
+                        ref={stdinRef}
                         value={stdin}
-                        onChange={(e) => setStdin(e.target.value)}
-                        placeholder="Program input (one value per line)..."
+                        onChange={(e) => setStdin(e.target.value.replace(/[\n\r]/g, ''))}
+                        placeholder="Enter input your program reads (e.g. 100)"
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            return false;
+                          }
+                        }}
+                        onKeyPress={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            return false;
+                          }
+                        }}
+                        onFocus={(e) => { e.currentTarget.style.borderColor = 'rgba(218,195,166,0.4)'; }}
+                        onBlur={(e) => { e.currentTarget.style.borderColor = 'rgba(81,68,59,0.15)'; }}
                         style={{
-                          flex: 1,
-                          height: '40px',
-                          maxHeight: '52px',
+                          width: '100%',
+                          height: '36px',
                           background: 'rgba(255,255,255,0.03)',
-                          border: '1px solid rgba(255,255,255,0.07)',
+                          border: '1px solid rgba(81,68,59,0.15)',
                           borderRadius: '4px',
                           color: 'rgba(255,255,255,0.7)',
                           fontSize: '11px',
-                          fontFamily: "'JetBrains Mono', 'Fira Code', monospace",
+                          fontFamily: "var(--font-mono)",
                           padding: '4px 8px',
                           resize: 'none',
                           outline: 'none',
                           boxSizing: 'border-box',
                           lineHeight: '1.5',
+                          transition: 'border-color 0.2s',
                         }}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' && e.ctrlKey) {
-                            e.preventDefault();
-                            void handleRun();
-                          }
-                        }}
-                        onFocus={(e) => { e.currentTarget.style.borderColor = 'rgba(20,184,166,0.4)'; }}
-                        onBlur={(e) => { e.currentTarget.style.borderColor = 'rgba(255,255,255,0.07)'; }}
                       />
-                      <span style={{ fontSize: '9px', color: 'rgba(255,255,255,0.2)', flexShrink: 0, whiteSpace: 'nowrap' }}>
-                        Ctrl+Enter to run
-                      </span>
-                      {stdin && (
-                        <button
-                          onClick={() => setStdin('')}
-                          style={{ fontSize: '10px', color: 'rgba(255,255,255,0.2)', background: 'none', border: 'none', cursor: 'pointer', padding: '2px 4px', flexShrink: 0 }}
-                          onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.5)'; }}
-                          onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.2)'; }}
-                        >
-                          ✕
-                        </button>
-                      )}
                     </div>
                   )}
 
@@ -2188,7 +2460,7 @@ export default function ProjectMode() {
                         fontFamily: 'monospace',
                         lineHeight: '1.65',
                         color: '#22C55E',
-                        background: '#060809',
+                        background: '#0e0e0e',
                         whiteSpace: 'pre-wrap',
                         wordBreak: 'break-word',
                       }}
@@ -2196,12 +2468,13 @@ export default function ProjectMode() {
                       {output ? (
                         output.split('\n').map((line, i) => {
                           const isCompile = line.includes('compile warning') || line.includes('compile error');
-                          const isErr = line.startsWith('[error]') || line.includes('[stderr]') || line.includes('Execution failed');
+                          const isWarn = line.startsWith('[warning]');
+                          const isErr = line.startsWith('[error]') || line.includes('Execution failed');
                           const isMeta = line.startsWith('Executed in') || line.startsWith('(simulated');
                           const isHeader = line.startsWith('▶') || line.startsWith('─');
                           let color = '#22C55E';
                           if (isErr) color = '#EF4444';
-                          else if (isCompile) color = '#F59E0B';
+                          else if (isWarn || isCompile) color = '#F59E0B';
                           else if (isMeta) color = 'rgba(255,255,255,0.3)';
                           else if (isHeader) color = 'rgba(255,255,255,0.45)';
                           return (
@@ -2227,26 +2500,23 @@ export default function ProjectMode() {
           style={{
             position: 'fixed',
             right: 0,
-            top: '52px',
+            top: '56px',
             bottom: 0,
             width: showAI ? '320px' : '0px',
             overflow: 'hidden',
             transition: 'width 0.2s ease',
             zIndex: 50,
-            background: '#0A0A14',
+            background: '#131312',
             display: 'flex',
             flexDirection: 'column',
           }}
         >
               {/* Header */}
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 14px', borderBottom: '1px solid rgba(255,255,255,0.06)', flexShrink: 0 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <div style={{ width: '24px', height: '24px', borderRadius: '6px', background: 'rgba(20,184,166,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <Bot size={13} color="#14B8A6" />
-                  </div>
-                  <span style={{ fontSize: '13px', fontWeight: 600, color: '#14B8A6' }}>Code Agent</span>
-                </div>
-                <div style={{ display: 'flex', gap: '4px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 14px', borderBottom: '1px solid rgba(80,68,62,0.1)', flexShrink: 0, background: '#1c1b1b' }}>
+                <span className="font-headline" style={{ fontSize: '18px', fontWeight: 400, color: '#e5e2e1', fontStyle: 'italic' }}>
+                  Atelier Intelligence
+                </span>
+                <div style={{ display: 'flex', gap: '4px', alignItems: 'center' }}>
                   {aiMessages.length > 0 && (
                     <button
                       onClick={() => setAiMessages([])}
@@ -2259,9 +2529,11 @@ export default function ProjectMode() {
                   )}
                   <button
                     onClick={() => setShowAI(false)}
-                    style={{ width: '24px', height: '24px', borderRadius: '4px', background: 'none', border: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: 'rgba(255,255,255,0.3)' }}
+                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '6px', borderRadius: '4px', background: 'none', border: 'none', cursor: 'pointer', color: 'rgba(255,255,255,0.3)' }}
+                    onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.color = '#e5e2e1'; }}
+                    onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.3)'; }}
                   >
-                    <X size={14} />
+                    <MIcon name="more_horiz" size={16} />
                   </button>
                 </div>
               </div>
@@ -2270,8 +2542,8 @@ export default function ProjectMode() {
               <div style={{ flex: 1, overflowY: 'auto', padding: '12px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
                 {aiMessages.length === 0 ? (
                   <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '14px', padding: '40px 16px', textAlign: 'center' }}>
-                    <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: 'rgba(20,184,166,0.1)', border: '1px solid rgba(20,184,166,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      <Code2 size={22} color="#14B8A6" />
+                    <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: 'rgba(218,195,166,0.1)', border: '1px solid rgba(218,195,166,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      <MIcon name="deployed_code" size={22} color="#dac3a6" fill />
                     </div>
                     <div>
                       <p style={{ fontSize: '13px', fontWeight: 500, color: 'rgba(255,255,255,0.7)', marginBottom: '6px' }}>Ask me anything about your code</p>
@@ -2282,9 +2554,9 @@ export default function ProjectMode() {
                         <button
                           key={q}
                           onClick={() => { setAiInput(q); aiInputRef.current?.focus(); }}
-                          style={{ padding: '8px 12px', borderRadius: '8px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)', color: 'rgba(255,255,255,0.5)', fontSize: '12px', cursor: 'pointer', textAlign: 'left', transition: 'all 0.15s' }}
-                          onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'rgba(20,184,166,0.08)'; (e.currentTarget as HTMLButtonElement).style.color = '#14B8A6'; (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(20,184,166,0.3)'; }}
-                          onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'rgba(255,255,255,0.03)'; (e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.5)'; (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(255,255,255,0.06)'; }}
+                          style={{ padding: '8px 12px', borderRadius: '8px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(81,68,59,0.15)', color: 'rgba(255,255,255,0.5)', fontSize: '12px', cursor: 'pointer', textAlign: 'left', transition: 'all 0.15s' }}
+                          onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'rgba(218,195,166,0.08)'; (e.currentTarget as HTMLButtonElement).style.color = '#dac3a6'; (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(218,195,166,0.3)'; }}
+                          onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'rgba(255,255,255,0.03)'; (e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.5)'; (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(81,68,59,0.15)'; }}
                         >
                           {q}
                         </button>
@@ -2293,48 +2565,139 @@ export default function ProjectMode() {
                   </div>
                 ) : (
                   <>
-                    {aiMessages.map((msg, i) => (
-                      <AiPanelMessage key={i} message={msg} isStreaming={isAiStreaming && i === aiMessages.length - 1 && msg.role === 'assistant'} />
-                    ))}
+                    {aiMessages.map((msg, i) => {
+                      const hasRedirectTag = msg.role === 'assistant' && msg.content.includes('[REDIRECT_TO_STUDY]');
+                      const displayMsg = hasRedirectTag
+                        ? { ...msg, content: msg.content.replace(/\[REDIRECT_TO_STUDY\]/g, '').trim() }
+                        : msg;
+                      const userQuestion = [...aiMessages].slice(0, i).reverse().find((m) => m.role === 'user')?.content ?? '';
+                      return (
+                        <React.Fragment key={i}>
+                          <AiPanelMessage
+                            message={displayMsg}
+                            isStreaming={isAiStreaming && i === aiMessages.length - 1 && msg.role === 'assistant'}
+                            onApply={handleApplyToEditor}
+                            onNewProject={handleNewProjectFromAI}
+                          />
+                          {/* Redirect card — shown when AI tags response with [REDIRECT_TO_STUDY] */}
+                          {hasRedirectTag && !isAiStreaming && (
+                            <div style={{ marginTop: '12px', background: 'rgba(218,195,166,0.1)', border: '1px solid rgba(218,195,166,0.3)', borderRadius: '10px', padding: '12px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+                              <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.7)' }}>
+                                📚 This is a study question
+                              </span>
+                              <button
+                                onClick={() => {
+                                  if (userQuestion) setPendingStudyMessage(userQuestion);
+                                  setMode('study');
+                                }}
+                                style={{ background: 'linear-gradient(135deg,#dac3a6,#a28e73)', color: 'white', border: 'none', borderRadius: '6px', padding: '6px 12px', fontSize: '12px', cursor: 'pointer', whiteSpace: 'nowrap', flexShrink: 0 }}
+                                onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.opacity = '0.85'; }}
+                                onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.opacity = '1'; }}
+                              >
+                                Ask in Study Mode →
+                              </button>
+                            </div>
+                          )}
+                        </React.Fragment>
+                      );
+                    })}
                     <div ref={aiPanelEndRef} />
                   </>
                 )}
               </div>
 
               {/* Input */}
-              <div style={{ flexShrink: 0, padding: '12px', borderTop: '1px solid rgba(255,255,255,0.07)', background: '#0A0A14', marginBottom: '0px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', height: '48px', minHeight: '48px', padding: '0 14px', borderRadius: '10px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)' }}>
-                  <input
+              <div style={{ flexShrink: 0, padding: '12px', borderTop: '1px solid rgba(80,68,62,0.1)', background: '#1c1b1b' }}>
+                <div style={{ position: 'relative' }}>
+                  <textarea
                     ref={aiInputRef}
-                    type="text"
                     value={aiInput}
                     onChange={(e) => setAiInput(e.target.value)}
-                    onKeyDown={(e) => { if (e.key === 'Enter' && !isAiStreaming) handleAISend(); }}
-                    placeholder={isAiStreaming ? 'Responding...' : 'Ask about this code...'}
+                    onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !isAiStreaming) { e.preventDefault(); void handleAISend(); } }}
+                    placeholder={isAiStreaming ? 'Responding...' : 'Ask Atelier to code...'}
                     disabled={isAiStreaming}
-                    style={{ flex: 1, background: 'transparent', border: 'none', outline: 'none', fontSize: '14px', color: '#fff', opacity: isAiStreaming ? 0.5 : 1 }}
+                    rows={3}
+                    style={{
+                      width: '100%', background: '#0e0e0e', border: 'none', borderRadius: '4px',
+                      fontSize: '13px', color: '#e5e2e1', resize: 'none', padding: '12px', outline: 'none',
+                      boxSizing: 'border-box', lineHeight: '1.5', opacity: isAiStreaming ? 0.5 : 1,
+                      fontFamily: 'var(--font-body)',
+                    }}
+                    onFocus={(e) => { (e.currentTarget as HTMLTextAreaElement).style.boxShadow = '0 0 0 1px rgba(144,208,227,0.3)'; }}
+                    onBlur={(e) => { (e.currentTarget as HTMLTextAreaElement).style.boxShadow = 'none'; }}
                   />
-                  {isAiStreaming ? (
-                    <button
-                      onClick={handleAiStop}
-                      style={{ width: '24px', height: '24px', borderRadius: '5px', background: 'rgba(239,68,68,0.2)', border: '1px solid rgba(239,68,68,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}
-                    >
-                      <Square size={10} color="#F87171" />
-                    </button>
-                  ) : (
-                    <button
-                      onClick={handleAISend}
-                      disabled={!aiInput.trim()}
-                      style={{ color: aiInput.trim() ? '#14B8A6' : 'rgba(255,255,255,0.15)', background: 'none', border: 'none', cursor: aiInput.trim() ? 'pointer' : 'default', padding: 0, display: 'flex', alignItems: 'center', flexShrink: 0, transition: 'color 0.15s' }}
-                    >
-                      <Send size={13} />
-                    </button>
-                  )}
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', padding: '4px 4px 0', alignItems: 'center' }}>
+                    <span style={{ fontSize: '10px', color: 'rgba(255,255,255,0.15)', flex: 1 }}>Code context is sent automatically</span>
+                    {isAiStreaming ? (
+                      <button
+                        onClick={handleAiStop}
+                        style={{ width: '24px', height: '24px', borderRadius: '4px', background: 'rgba(239,68,68,0.2)', border: '1px solid rgba(239,68,68,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}
+                      >
+                        <MIcon name="stop" size={10} color="#F87171" />
+                      </button>
+                    ) : (
+                      <>
+                        <button
+                          style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'none', border: 'none', cursor: 'pointer', color: 'rgba(255,255,255,0.4)' }}
+                          onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.color = '#90d0e3'; }}
+                          onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.4)'; }}
+                        >
+                          <MIcon name="mic" size={18} />
+                        </button>
+                        <button
+                          onClick={() => void handleAISend()}
+                          disabled={!aiInput.trim()}
+                          style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'none', border: 'none', cursor: aiInput.trim() ? 'pointer' : 'default', color: aiInput.trim() ? '#90d0e3' : 'rgba(255,255,255,0.2)', transition: 'color 0.15s' }}
+                        >
+                          <MIcon name="send" size={18} fill={!!aiInput.trim()} />
+                        </button>
+                      </>
+                    )}
+                  </div>
                 </div>
-                <p style={{ fontSize: '10px', color: 'rgba(255,255,255,0.15)', marginTop: '5px', textAlign: 'center' }}>
-                  Code context is sent automatically
-                </p>
               </div>
+        </div>
+      </div>
+
+      {/* ═══ Status Bar ═══ */}
+      <div
+        style={{
+          height: '40px',
+          minHeight: '40px',
+          display: 'flex',
+          alignItems: 'center',
+          padding: '0 16px',
+          justifyContent: 'space-between',
+          background: '#201f1f',
+          borderTop: '1px solid rgba(80,68,62,0.1)',
+          flexShrink: 0,
+          fontFamily: "var(--font-mono)",
+          fontSize: '11px',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+          {isRunning ? (
+            <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#90d0e3' }}>
+              <MIcon name="progress_activity" size={14} style={{ animation: 'spin 0.8s linear infinite' }} />
+              Running...
+            </span>
+          ) : (
+            <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#4ade80' }}>
+              <MIcon name="check_circle" size={14} />
+              Ready
+            </span>
+          )}
+          <span style={{ color: 'rgba(229,226,225,0.4)' }}>
+            {activeFile.name}
+          </span>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '16px', color: 'rgba(229,226,225,0.4)' }}>
+          <span>UTF-8</span>
+          <span style={{ textTransform: 'capitalize' }}>{activeFile.language}</span>
+          <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+            <MIcon name="account_tree" size={12} />
+            main*
+          </span>
         </div>
       </div>
 
@@ -2355,8 +2718,8 @@ export default function ProjectMode() {
           y={contextMenu.y}
           onClose={() => setContextMenu(null)}
           items={[
-            { label: 'Rename', icon: <Edit3 size={13} />, action: () => setRenameFile(contextMenu.file) },
-            { label: 'Delete', icon: <Trash2 size={13} />, danger: true, action: () => handleDeleteFile(contextMenu.file) },
+            { label: 'Rename', icon: <MIcon name="edit" size={13} />, action: () => setRenameFile(contextMenu.file) },
+            { label: 'Delete', icon: <MIcon name="delete" size={13} />, danger: true, action: () => handleDeleteFile(contextMenu.file) },
           ]}
         />
       )}
@@ -2392,7 +2755,7 @@ export default function ProjectMode() {
           items={[
             {
               label: 'Rename',
-              icon: <Edit3 size={13} />,
+              icon: <MIcon name="edit" size={13} />,
               action: () => {
                 setActiveActivity('projects');
                 setExplorerOpen(true);
@@ -2402,7 +2765,7 @@ export default function ProjectMode() {
             },
             {
               label: 'Delete',
-              icon: <Trash2 size={13} />,
+              icon: <MIcon name="delete" size={13} />,
               danger: true,
               action: () => setDeleteConfirm(projectCtxMenu.project),
             },

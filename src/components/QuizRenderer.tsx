@@ -1,7 +1,5 @@
 import { useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { CheckCircle, XCircle, RotateCcw, Shuffle, Trophy, ChevronRight } from 'lucide-react';
-import GlowButton from './ui/glow-button';
 import { supabase } from '../lib/supabase';
 import { useAppStore } from '../store/appStore';
 import type { QuizData } from '../types';
@@ -9,11 +7,12 @@ import type { QuizData } from '../types';
 interface QuizRendererProps {
   data: QuizData;
   sessionId: string | null;
-  /** Called when user hits "Reroll" — triggers a new quiz request */
   onReroll: () => void;
 }
 
 type Phase = 'question' | 'results';
+
+const LETTERS = ['A', 'B', 'C', 'D'] as const;
 
 export default function QuizRenderer({ data, sessionId, onReroll }: QuizRendererProps) {
   const user = useAppStore((s) => s.user);
@@ -28,8 +27,8 @@ export default function QuizRenderer({ data, sessionId, onReroll }: QuizRenderer
   const selectedAnswer = answers[currentIndex];
   const isAnswered = selectedAnswer !== null;
   const total = data.questions.length;
-
   const score = answers.filter((a, i) => a === data.questions[i].correct).length;
+  const isLongQuestion = question?.question?.length > 100;
 
   const handleOptionClick = useCallback(
     (optionIndex: number) => {
@@ -47,12 +46,9 @@ export default function QuizRenderer({ data, sessionId, onReroll }: QuizRenderer
     if (currentIndex < total - 1) {
       setCurrentIndex((i) => i + 1);
     } else {
-      // Last question answered — go to results and save
       setPhase('results');
-
       const finalScore = answers.filter((a, i) => a === data.questions[i].correct).length;
       setSavedScore({ score: finalScore, total });
-
       if (user && sessionId) {
         await supabase.from('quiz_results').insert({
           user_id: user.id,
@@ -71,346 +67,890 @@ export default function QuizRenderer({ data, sessionId, onReroll }: QuizRenderer
     setSavedScore(null);
   }, [total]);
 
-  // ── Results screen ──────────────────────────────────────────────────────────
+  const handleHome = useCallback(() => {
+    // Return to welcome/dashboard
+    handleRedo();
+  }, [handleRedo]);
+
+  // ═══════════════════════════════════════════════════════
+  // FINAL SCORE SCREEN
+  // ═══════════════════════════════════════════════════════
   if (phase === 'results' && savedScore) {
     const pct = Math.round((savedScore.score / savedScore.total) * 100);
-    const emoji = pct === 100 ? '🏆' : pct >= 80 ? '🌟' : pct >= 60 ? '👍' : '📚';
     const label =
-      pct === 100
-        ? 'Perfect Score!'
-        : pct >= 80
-          ? 'Great job!'
-          : pct >= 60
-            ? 'Good effort!'
-            : 'Keep studying!';
+      pct === 100 ? 'Perfect Mastery' : pct >= 80 ? 'Exceptional Retainment' : pct >= 60 ? 'Strong Foundation' : 'Room for Growth';
 
     return (
       <motion.div
-        initial={{ opacity: 0, scale: 0.94 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.35, ease: [0.34, 1.56, 0.64, 1] }}
-        style={{
-          background: 'rgba(255,255,255,0.025)',
-          border: '1px solid rgba(124,58,237,0.15)',
-          borderRadius: '18px',
-          padding: '32px 24px',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          gap: '20px',
-          boxShadow: '0 4px 32px rgba(0,0,0,0.2), 0 0 0 1px rgba(255,255,255,0.03) inset',
-          backdropFilter: 'blur(16px)',
-          WebkitBackdropFilter: 'blur(16px)',
-        }}
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
       >
-        <Trophy size={36} color="#F59E0B" />
+        {/* Header */}
+        <header style={{ marginBottom: '48px' }}>
+          <div
+            style={{
+              display: 'inline-block',
+              padding: '4px 12px',
+              background: 'var(--surface-container-highest)',
+              borderRadius: 'var(--radius-full)',
+              marginBottom: '16px',
+            }}
+          >
+            <span
+              style={{
+                fontFamily: 'var(--font-label)',
+                fontSize: '10px',
+                textTransform: 'uppercase',
+                letterSpacing: '0.15em',
+                color: 'var(--primary)',
+                fontWeight: 700,
+              }}
+            >
+              Session Complete
+            </span>
+          </div>
+          <h2
+            className="font-headline"
+            style={{
+              fontSize: 'clamp(2.5rem, 5vw, 3.5rem)',
+              color: 'var(--on-surface)',
+              lineHeight: 1.1,
+              margin: 0,
+            }}
+          >
+            Your intellectual harvest.
+          </h2>
+          <p
+            style={{
+              fontFamily: 'var(--font-body)',
+              color: 'var(--on-surface-variant)',
+              fontSize: '18px',
+              marginTop: '16px',
+              maxWidth: '540px',
+            }}
+          >
+            Reflection is the catalyst of mastery. You've concluded the current study cycle with exceptional clarity.
+          </p>
+        </header>
 
-        <div style={{ textAlign: 'center' }}>
-          <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.4)', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-            {data.topic}
-          </p>
-          <p style={{ fontSize: '32px', fontWeight: 700, color: '#fff', lineHeight: 1 }}>
-            {savedScore.score}/{savedScore.total}
-          </p>
-          <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.5)', marginTop: '4px' }}>
-            {pct}% · {emoji} {label}
-          </p>
-        </div>
-
-        {/* Per-question breakdown */}
-        <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-          {data.questions.map((q, i) => {
-            const correct = answers[i] === q.correct;
-            return (
+        {/* Asymmetric Grid */}
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: '1.2fr 0.8fr',
+            gap: '40px',
+          }}
+        >
+          {/* Left Column: Big Score */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '40px' }}>
+            {/* Score Card */}
+            <div
+              style={{
+                background: 'var(--surface-container-low)',
+                padding: '64px 40px',
+                borderRadius: 'var(--radius-xl)',
+                position: 'relative',
+                overflow: 'hidden',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                textAlign: 'center',
+              }}
+            >
+              {/* Ghost score */}
               <div
-                key={q.id}
                 style={{
+                  position: 'absolute',
+                  inset: 0,
+                  opacity: 0.1,
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '10px',
-                  padding: '8px 12px',
-                  borderRadius: '8px',
-                  background: correct ? 'rgba(16,185,129,0.08)' : 'rgba(239,68,68,0.08)',
-                  border: `1px solid ${correct ? 'rgba(16,185,129,0.2)' : 'rgba(239,68,68,0.2)'}`,
+                  justifyContent: 'center',
+                  pointerEvents: 'none',
+                  userSelect: 'none',
                 }}
               >
-                {correct
-                  ? <CheckCircle size={14} color="#10B981" style={{ flexShrink: 0 }} />
-                  : <XCircle size={14} color="#EF4444" style={{ flexShrink: 0 }} />}
-                <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.7)', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                  Q{i + 1}. {q.question}
+                <span className="font-headline" style={{ fontSize: '300px', fontStyle: 'italic' }}>
+                  {savedScore.score * 10}
                 </span>
               </div>
-            );
-          })}
-        </div>
 
-        {/* Action buttons */}
-        <div style={{ display: 'flex', gap: '10px', width: '100%' }}>
-          <button
-            onClick={handleRedo}
-            style={{
-              flex: 1,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '7px',
-              height: '40px',
-              borderRadius: '10px',
-              background: 'rgba(255,255,255,0.06)',
-              border: '1px solid rgba(255,255,255,0.1)',
-              color: 'rgba(255,255,255,0.7)',
-              fontSize: '13px',
-              fontWeight: 500,
-              cursor: 'pointer',
-              transition: 'background 0.15s',
-            }}
-            onMouseEnter={(e) => ((e.currentTarget as HTMLButtonElement).style.background = 'rgba(255,255,255,0.1)')}
-            onMouseLeave={(e) => ((e.currentTarget as HTMLButtonElement).style.background = 'rgba(255,255,255,0.06)')}
-          >
-            <RotateCcw size={14} />
-            Redo Quiz
-          </button>
-          <button
-            onClick={onReroll}
-            style={{
-              flex: 1,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '7px',
-              height: '40px',
-              borderRadius: '10px',
-              background: 'rgba(124,58,237,0.2)',
-              border: '1px solid rgba(124,58,237,0.4)',
-              color: '#A78BFA',
-              fontSize: '13px',
-              fontWeight: 500,
-              cursor: 'pointer',
-              transition: 'background 0.15s',
-            }}
-            onMouseEnter={(e) => ((e.currentTarget as HTMLButtonElement).style.background = 'rgba(124,58,237,0.3)')}
-            onMouseLeave={(e) => ((e.currentTarget as HTMLButtonElement).style.background = 'rgba(124,58,237,0.2)')}
-          >
-            <Shuffle size={14} />
-            New Quiz
-          </button>
+              <div style={{ position: 'relative', zIndex: 1 }}>
+                <span
+                  style={{
+                    fontFamily: 'var(--font-label)',
+                    fontSize: '14px',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.4em',
+                    color: 'var(--primary)',
+                    display: 'block',
+                    marginBottom: '24px',
+                  }}
+                >
+                  Final Mastery Score
+                </span>
+
+                <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: '8px' }}>
+                  <span className="font-headline" style={{ fontSize: 'clamp(80px, 12vw, 180px)', lineHeight: 1, color: 'var(--on-surface)', fontWeight: 300 }}>
+                    {savedScore.score}
+                  </span>
+                  <span className="font-headline" style={{ fontSize: 'clamp(2rem, 4vw, 3.5rem)', color: 'var(--primary-container)' }}>
+                    /{savedScore.total}
+                  </span>
+                </div>
+
+                <div style={{ marginTop: '32px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px' }}>
+                  <div style={{ height: '2px', width: '48px', background: 'rgba(81, 68, 59, 0.3)' }} />
+                  <span className="font-headline" style={{ fontStyle: 'italic', fontSize: 'clamp(1.25rem, 2vw, 1.5rem)', color: 'var(--on-surface-variant)' }}>
+                    {label}
+                  </span>
+                  <div style={{ height: '2px', width: '48px', background: 'rgba(81, 68, 59, 0.3)' }} />
+                </div>
+              </div>
+            </div>
+
+            {/* Bento sub-grid */}
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+              <div
+                style={{
+                  background: 'var(--surface-container-low)',
+                  padding: '24px',
+                  borderRadius: 'var(--radius-lg)',
+                  border: '1px solid rgba(81, 68, 59, 0.1)',
+                }}
+              >
+                <span className="material-symbols-outlined" style={{ color: 'var(--primary)', marginBottom: '16px', display: 'block' }}>
+                  auto_awesome
+                </span>
+                <h4 className="font-headline" style={{ fontSize: '20px', color: 'var(--on-surface)', marginBottom: '8px' }}>
+                  New Concepts Mastered
+                </h4>
+                <p style={{ fontFamily: 'var(--font-body)', fontSize: '14px', color: 'var(--on-surface-variant)' }}>
+                  {savedScore.score} out of {savedScore.total} concepts demonstrated.
+                </p>
+              </div>
+              <div
+                style={{
+                  background: 'var(--surface-container-high)',
+                  padding: '24px',
+                  borderRadius: 'var(--radius-lg)',
+                  border: '1px solid rgba(81, 68, 59, 0.1)',
+                }}
+              >
+                <span className="material-symbols-outlined" style={{ color: 'var(--tertiary)', marginBottom: '16px', display: 'block' }}>
+                  psychology
+                </span>
+                <h4 className="font-headline" style={{ fontSize: '20px', color: 'var(--on-surface)', marginBottom: '8px' }}>
+                  Recall Accuracy
+                </h4>
+                <p style={{ fontFamily: 'var(--font-body)', fontSize: '14px', color: 'var(--on-surface-variant)' }}>
+                  {pct}% confidence rating across all questions.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Column: Stats & Actions */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+            {/* Session Summary Card */}
+            <div
+              className="glass-panel"
+              style={{
+                padding: '32px',
+                borderRadius: 'var(--radius-xl)',
+                border: '1px solid rgba(81, 68, 59, 0.2)',
+              }}
+            >
+              <h3 className="font-headline" style={{ fontSize: '24px', color: 'var(--on-surface)', marginBottom: '32px' }}>
+                Session Summary
+              </h3>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
+                {/* Stat rows */}
+                {[
+                  { icon: 'schedule', label: 'Time Taken', value: `${total * 2}m approx`, extra: '' },
+                  { icon: 'local_fire_department', label: 'Questions', value: `${total} Total`, extra: 'star' },
+                  { icon: 'school', label: 'Mastered', value: `${savedScore.score} Concepts`, extra: '' },
+                ].map((stat) => (
+                  <div key={stat.label} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+                      <div
+                        style={{
+                          padding: '12px',
+                          background: 'var(--surface-container-highest)',
+                          borderRadius: 'var(--radius-lg)',
+                          transition: 'transform 200ms',
+                        }}
+                      >
+                        <span className="material-symbols-outlined" style={{ color: 'var(--primary)' }}>{stat.icon}</span>
+                      </div>
+                      <div>
+                        <p style={{ fontFamily: 'var(--font-label)', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--on-surface-variant)', margin: 0 }}>
+                          {stat.label}
+                        </p>
+                        <p style={{ fontFamily: 'var(--font-body)', fontSize: '18px', fontWeight: 600, color: 'var(--on-surface)', margin: 0 }}>
+                          {stat.value}
+                        </p>
+                      </div>
+                    </div>
+                    {stat.extra === 'star' && (
+                      <span className="material-symbols-outlined" style={{ color: 'var(--primary)', fontVariationSettings: "'FILL' 1" }}>star</span>
+                    )}
+                  </div>
+                ))}
+              </div>
+
+              {/* Progress bar */}
+              <div style={{ marginTop: '40px', height: '4px', background: 'var(--surface-container-lowest)', borderRadius: 'var(--radius-full)', overflow: 'hidden' }}>
+                <div
+                  style={{
+                    height: '100%',
+                    width: `${pct}%`,
+                    background: 'var(--primary)',
+                    borderRadius: 'var(--radius-full)',
+                    boxShadow: '0 0 8px rgba(250, 185, 131, 0.5)',
+                    transition: 'width 1000ms ease-out',
+                  }}
+                />
+              </div>
+            </div>
+
+            {/* Action Buttons */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <button
+                onClick={handleRedo}
+                style={{
+                  width: '100%',
+                  background: 'var(--primary)',
+                  color: 'var(--on-primary)',
+                  fontWeight: 700,
+                  padding: '16px',
+                  borderRadius: 'var(--radius-lg)',
+                  border: 'none',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '8px',
+                  fontSize: '14px',
+                  transition: 'all 200ms',
+                }}
+              >
+                <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>visibility</span>
+                Review Answers
+              </button>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                <button
+                  onClick={handleRedo}
+                  style={{
+                    background: 'var(--surface-container-highest)',
+                    color: 'var(--on-surface)',
+                    fontWeight: 600,
+                    padding: '16px',
+                    borderRadius: 'var(--radius-lg)',
+                    border: 'none',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '8px',
+                    fontSize: '14px',
+                    transition: 'all 200ms',
+                  }}
+                  onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'var(--surface-bright)'; }}
+                  onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'var(--surface-container-highest)'; }}
+                >
+                  <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>refresh</span>
+                  Try Again
+                </button>
+                <button
+                  onClick={onReroll}
+                  style={{
+                    background: 'var(--surface-container-highest)',
+                    color: 'var(--on-surface)',
+                    fontWeight: 600,
+                    padding: '16px',
+                    borderRadius: 'var(--radius-lg)',
+                    border: 'none',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '8px',
+                    fontSize: '14px',
+                    transition: 'all 200ms',
+                  }}
+                  onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'var(--surface-bright)'; }}
+                  onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'var(--surface-container-highest)'; }}
+                >
+                  <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>home</span>
+                  New Quiz
+                </button>
+              </div>
+
+              <button
+                style={{
+                  marginTop: '16px',
+                  fontFamily: 'var(--font-label)',
+                  fontSize: '10px',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.2em',
+                  color: 'var(--on-surface-variant)',
+                  background: 'none',
+                  border: 'none',
+                  cursor: 'pointer',
+                  padding: '8px',
+                  width: '100%',
+                  textAlign: 'center',
+                  transition: 'color 200ms',
+                }}
+                onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.color = 'var(--primary)'; }}
+                onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.color = 'var(--on-surface-variant)'; }}
+              >
+                Download Transcript (PDF)
+              </button>
+            </div>
+          </div>
         </div>
       </motion.div>
     );
   }
 
-  // ── Question screen ─────────────────────────────────────────────────────────
+  // ═══════════════════════════════════════════════════════
+  // QUESTION SCREEN
+  // ═══════════════════════════════════════════════════════
   const progressPct = ((currentIndex + (isAnswered ? 1 : 0)) / total) * 100;
 
   return (
-    <div
-      style={{
-        background: 'rgba(255,255,255,0.025)',
-        border: '1px solid rgba(124,58,237,0.15)',
-        borderRadius: '18px',
-        overflow: 'hidden',
-        boxShadow: '0 4px 32px rgba(0,0,0,0.2), 0 0 0 1px rgba(255,255,255,0.03) inset',
-        backdropFilter: 'blur(16px)',
-        WebkitBackdropFilter: 'blur(16px)',
-      }}
-    >
-      {/* Header: topic + progress */}
-      <div style={{ padding: '14px 18px 12px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-          <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', letterSpacing: '0.07em', fontWeight: 600 }}>
-            {data.topic}
-          </span>
-          <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.4)', fontWeight: 500 }}>
-            {currentIndex + 1} / {total}
-          </span>
+    <div>
+      {/* ── Progress Header ── */}
+      <header style={{ marginBottom: '48px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '24px' }}>
+          <div>
+            <span
+              style={{
+                fontFamily: 'var(--font-label)',
+                fontSize: '12px',
+                fontWeight: 600,
+                color: 'var(--primary)',
+                textTransform: 'uppercase',
+                letterSpacing: '0.2em',
+                display: 'block',
+                marginBottom: '4px',
+              }}
+            >
+              Current Session
+            </span>
+            <h1 className="font-headline" style={{ fontSize: '2.25rem', fontWeight: 500, color: 'var(--on-surface)', margin: 0 }}>
+              {data.topic}
+            </h1>
+          </div>
+          <div style={{ textAlign: 'right' }}>
+            <span style={{ fontFamily: 'var(--font-label)', fontSize: '14px', fontWeight: 500, color: 'rgba(229, 226, 225, 0.6)' }}>
+              {currentIndex + 1} <span style={{ color: 'rgba(229, 226, 225, 0.3)' }}>/ {total}</span>
+            </span>
+          </div>
         </div>
-        {/* Progress bar */}
-        <div style={{ height: '3px', background: 'rgba(255,255,255,0.07)', borderRadius: '2px', overflow: 'hidden' }}>
+
+        {/* Progress Bar */}
+        <div style={{ height: '6px', width: '100%', background: 'var(--surface-container-low)', borderRadius: 'var(--radius-full)', overflow: 'hidden' }}>
           <motion.div
             animate={{ width: `${progressPct}%` }}
-            transition={{ duration: 0.35, ease: 'easeOut' }}
-            style={{ height: '100%', background: 'linear-gradient(90deg, #7C3AED, #A78BFA)', borderRadius: '2px' }}
+            transition={{ duration: 1, ease: 'easeOut' }}
+            style={{
+              height: '100%',
+              background: 'var(--primary)',
+              borderRadius: 'var(--radius-full)',
+              boxShadow: '0 0 15px rgba(250, 185, 131, 0.3)',
+            }}
           />
         </div>
-      </div>
+      </header>
 
-      {/* Question + options */}
+      {/* ── Question + Options ── */}
       <AnimatePresence mode="wait">
         <motion.div
           key={currentIndex}
-          initial={{ opacity: 0, x: 20 }}
+          initial={{ opacity: 0, x: 30 }}
           animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: -20 }}
-          transition={{ duration: 0.22 }}
-          style={{ padding: '18px' }}
+          exit={{ opacity: 0, x: -30 }}
+          transition={{ duration: 0.25 }}
         >
-          <p style={{ fontSize: '15px', fontWeight: 500, color: '#fff', lineHeight: '1.55', marginBottom: '16px' }}>
-            {question.question}
-          </p>
+          {isLongQuestion ? (
+            /* ═══ LONG QUESTION LAYOUT (full-width) ═══ */
+            <div>
+              {/* Breadcrumb bar */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '32px' }}>
+                <span style={{ fontFamily: 'var(--font-label)', fontSize: '10px', letterSpacing: '0.2em', color: 'var(--primary)', textTransform: 'uppercase', flexShrink: 0 }}>
+                  {data.topic}
+                </span>
+                <div style={{ flex: 1, height: '1px', background: 'rgba(81, 68, 59, 0.2)' }} />
+                <span style={{ fontFamily: 'var(--font-label)', fontSize: '10px', letterSpacing: '0.2em', color: 'var(--on-surface-variant)', textTransform: 'uppercase', flexShrink: 0 }}>
+                  Question {currentIndex + 1} of {total}
+                </span>
+              </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            {question.options.map((option, i) => {
-              const isSelected = selectedAnswer === i;
-              const isCorrect = i === question.correct;
-              let bg = 'rgba(255,255,255,0.04)';
-              let border = '1px solid rgba(255,255,255,0.08)';
-              let color = 'rgba(255,255,255,0.75)';
+              {/* Question text */}
+              <h1 className="font-headline" style={{ fontSize: 'clamp(1.75rem, 3.5vw, 3rem)', color: 'var(--on-surface)', lineHeight: 1.2, marginBottom: '48px' }}>
+                {question.question}
+              </h1>
 
-              if (isAnswered) {
-                if (isCorrect) {
-                  bg = 'rgba(16,185,129,0.15)';
-                  border = '1px solid rgba(16,185,129,0.45)';
-                  color = '#6EE7B7';
-                } else if (isSelected) {
-                  bg = 'rgba(239,68,68,0.15)';
-                  border = '1px solid rgba(239,68,68,0.45)';
-                  color = '#FCA5A5';
-                }
-              }
+              {/* 2×2 Bento Grid Options */}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px', marginBottom: '48px' }}>
+                {question.options.map((option, i) => {
+                  const isSelected = selectedAnswer === i;
+                  const isCorrect = i === question.correct;
+                  const optionText = option.replace(/^[A-D]\)\s*/, '');
 
-              // Determine glow variant based on answer state
-              const glowVariant = isAnswered && isCorrect ? 'green' : isAnswered && isSelected && !isCorrect ? 'red' : 'subtle';
-              const glowForceShow = isAnswered && (isCorrect || (isSelected && !isCorrect));
-
-              return (
-                <GlowButton
-                  key={i}
-                  variant={glowVariant}
-                  borderRadius="10px"
-                  forceShow={glowForceShow}
-                  style={{ width: '100%' }}
-                >
-                <motion.button
-                  whileTap={isAnswered ? {} : { scale: 0.99 }}
-                  onClick={() => handleOptionClick(i)}
-                  style={{
-                    width: '100%',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '12px',
-                    padding: '11px 14px',
-                    borderRadius: '10px',
-                    background: bg,
-                    border,
-                    color,
-                    fontSize: '14px',
-                    lineHeight: '1.45',
-                    textAlign: 'left',
+                  let cardStyle: React.CSSProperties = {
+                    padding: '24px',
+                    borderRadius: 'var(--radius-xl)',
+                    position: 'relative',
                     cursor: isAnswered ? 'default' : 'pointer',
-                    transition: 'background 0.2s, border-color 0.2s, color 0.2s',
-                  }}
-                  onMouseEnter={(e) => {
-                    if (!isAnswered) {
-                      (e.currentTarget as HTMLButtonElement).style.background = 'rgba(124,58,237,0.12)';
-                      (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(124,58,237,0.3)';
-                      (e.currentTarget as HTMLButtonElement).style.color = '#fff';
+                    transition: 'all 300ms',
+                    background: 'var(--surface-container-low)',
+                    outline: '1px solid rgba(81, 68, 59, 0.1)',
+                  };
+
+                  let labelColor = 'var(--on-surface-variant)';
+                  let statusIcon: React.ReactNode = null;
+                  let statusLabel: React.ReactNode = null;
+
+                  if (isAnswered) {
+                    if (isCorrect) {
+                      cardStyle = {
+                        ...cardStyle,
+                        background: 'var(--surface-container-highest)',
+                        borderLeft: '4px solid rgba(74, 222, 128, 0.6)',
+                        outline: '1px solid rgba(74, 222, 128, 0.3)',
+                      };
+                      labelColor = '#4ade80';
+                      statusIcon = <span className="material-symbols-outlined" style={{ color: '#4ade80', fontVariationSettings: "'FILL' 1" }}>check_circle</span>;
+                      statusLabel = (
+                        <div style={{ marginTop: '16px', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '10px', fontFamily: 'var(--font-label)', color: '#4ade80', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
+                          <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#4ade80' }} />
+                          Correct Answer
+                        </div>
+                      );
+                    } else if (isSelected) {
+                      cardStyle = {
+                        ...cardStyle,
+                        borderLeft: '4px solid rgba(255, 180, 171, 0.4)',
+                        outline: '1px solid rgba(255, 180, 171, 0.2)',
+                      };
+                      labelColor = 'var(--error)';
+                      statusIcon = <span className="material-symbols-outlined" style={{ color: 'var(--error)', fontVariationSettings: "'FILL' 1" }}>cancel</span>;
+                      statusLabel = (
+                        <div style={{ marginTop: '16px', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '10px', fontFamily: 'var(--font-label)', color: 'var(--error)', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
+                          <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'var(--error)' }} />
+                          Your Selection
+                        </div>
+                      );
+                    } else {
+                      cardStyle = { ...cardStyle, opacity: 0.6, cursor: 'not-allowed' };
                     }
-                  }}
-                  onMouseLeave={(e) => {
-                    if (!isAnswered) {
-                      (e.currentTarget as HTMLButtonElement).style.background = 'rgba(255,255,255,0.04)';
-                      (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(255,255,255,0.08)';
-                      (e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.75)';
-                    }
+                  }
+
+                  return (
+                    <div
+                      key={i}
+                      onClick={() => handleOptionClick(i)}
+                      style={cardStyle}
+                      onMouseEnter={(e) => {
+                        if (!isAnswered) {
+                          (e.currentTarget as HTMLDivElement).style.background = 'var(--surface-container)';
+                        }
+                      }}
+                      onMouseLeave={(e) => {
+                        if (!isAnswered) {
+                          (e.currentTarget as HTMLDivElement).style.background = 'var(--surface-container-low)';
+                        }
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px' }}>
+                        <span style={{ fontFamily: 'var(--font-label)', fontSize: '12px', color: labelColor }}>
+                          OPTION {LETTERS[i]}
+                        </span>
+                        {statusIcon}
+                      </div>
+                      <h3 className="font-headline" style={{ fontSize: '1.5rem', color: 'var(--on-surface)', marginBottom: '8px' }}>
+                        {optionText.split(' ').slice(0, 3).join(' ')}
+                      </h3>
+                      <p style={{ fontSize: '14px', color: 'var(--on-surface-variant)', lineHeight: 1.6 }}>
+                        {optionText}
+                      </p>
+                      {statusLabel}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ) : (
+            /* ═══ SHORT QUESTION LAYOUT (12-column grid) ═══ */
+            <div style={{ display: 'grid', gridTemplateColumns: '5fr 7fr', gap: '48px', alignItems: 'start' }}>
+              {/* Left: Question Card */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
+                <div
+                  style={{
+                    background: 'var(--surface-container-low)',
+                    padding: '32px',
+                    borderRadius: 'var(--radius-xl)',
+                    border: '1px solid rgba(81, 68, 59, 0.1)',
+                    overflow: 'hidden',
+                    position: 'relative',
                   }}
                 >
-                  {/* Letter badge */}
+                  {/* Decorative glow */}
+                  <div style={{ position: 'absolute', top: '-16px', right: '-16px', width: '96px', height: '96px', background: 'rgba(250, 185, 131, 0.05)', borderRadius: '50%', filter: 'blur(32px)' }} />
+
                   <span
                     style={{
-                      width: '24px',
-                      height: '24px',
-                      borderRadius: '6px',
-                      background: isAnswered && isCorrect
-                        ? 'rgba(16,185,129,0.3)'
-                        : isAnswered && isSelected
-                          ? 'rgba(239,68,68,0.3)'
-                          : 'rgba(255,255,255,0.08)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontSize: '11px',
+                      fontFamily: 'var(--font-label)',
+                      fontSize: '10px',
                       fontWeight: 700,
-                      flexShrink: 0,
-                      color: isAnswered && isCorrect ? '#6EE7B7' : isAnswered && isSelected ? '#FCA5A5' : 'rgba(255,255,255,0.5)',
+                      color: 'rgba(250, 185, 131, 0.4)',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.15em',
+                      display: 'block',
+                      marginBottom: '16px',
                     }}
                   >
-                    {['A', 'B', 'C', 'D'][i]}
+                    Inquiry
                   </span>
-                  <span style={{ flex: 1 }}>
-                    {/* Strip the "A) " prefix if present since we show the badge */}
-                    {option.replace(/^[A-D]\)\s*/, '')}
-                  </span>
-                  {isAnswered && isCorrect && <CheckCircle size={15} color="#10B981" style={{ flexShrink: 0 }} />}
-                  {isAnswered && isSelected && !isCorrect && <XCircle size={15} color="#EF4444" style={{ flexShrink: 0 }} />}
-                </motion.button>
-                </GlowButton>
-              );
-            })}
-          </div>
 
-          {/* Explanation (shown after answering) */}
+                  <p className="font-headline" style={{ fontSize: '1.5rem', lineHeight: 1.5, color: 'var(--on-surface)', fontStyle: 'italic', margin: 0 }}>
+                    "{question.question}"
+                  </p>
+
+                  {/* Hint row */}
+                  <div style={{ marginTop: '48px', display: 'flex', alignItems: 'center', gap: '16px' }}>
+                    <div
+                      style={{
+                        width: '40px',
+                        height: '40px',
+                        borderRadius: '50%',
+                        background: 'var(--surface-container-high)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0,
+                      }}
+                    >
+                      <span className="material-symbols-outlined" style={{ fontSize: '16px', color: 'var(--primary)' }}>lightbulb</span>
+                    </div>
+                    <span style={{ fontFamily: 'var(--font-body)', fontSize: '14px', color: 'rgba(229, 226, 225, 0.5)', fontStyle: 'italic' }}>
+                      Focus on the subjective experience.
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right: Options List */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                {question.options.map((option, i) => {
+                  const isSelected = selectedAnswer === i;
+                  const isCorrect = i === question.correct;
+                  const optionText = option.replace(/^[A-D]\)\s*/, '');
+
+                  let bg = 'var(--surface-container-low)';
+                  let border = '1px solid transparent';
+                  let shadow = 'none';
+                  let badgeBg = 'var(--surface-container-highest)';
+                  let badgeColor = 'rgba(229, 226, 225, 0.4)';
+                  let textColor = 'rgba(229, 226, 225, 0.7)';
+                  let rightContent: React.ReactNode = null;
+
+                  if (isAnswered && isCorrect) {
+                    bg = 'var(--surface-container-highest)';
+                    border = '1px solid rgba(74, 222, 128, 0.2)';
+                    shadow = '0 0 30px rgba(74, 222, 128, 0.05)';
+                    badgeBg = 'rgba(74, 222, 128, 0.2)';
+                    badgeColor = '#4ade80';
+                    textColor = 'var(--on-surface)';
+                    rightContent = (
+                      <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '12px', flexShrink: 0 }}>
+                        <span style={{ fontFamily: 'var(--font-label)', fontSize: '10px', fontWeight: 700, color: '#4ade80', textTransform: 'uppercase', letterSpacing: '0.15em' }}>
+                          Correct Answer
+                        </span>
+                        <div style={{ width: '24px', height: '24px', borderRadius: '50%', background: '#4ade80', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                          <span className="material-symbols-outlined" style={{ fontSize: '14px', color: '#000', fontVariationSettings: "'FILL' 1" }}>check</span>
+                        </div>
+                      </div>
+                    );
+                  } else if (isAnswered && isSelected && !isCorrect) {
+                    bg = 'var(--surface-container-low)';
+                    border = '1px solid rgba(255, 180, 171, 0.2)';
+                    badgeBg = 'rgba(255, 180, 171, 0.2)';
+                    badgeColor = 'var(--error)';
+                    textColor = 'var(--on-surface-variant)';
+                    rightContent = (
+                      <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '12px', flexShrink: 0 }}>
+                        <span style={{ fontFamily: 'var(--font-label)', fontSize: '10px', fontWeight: 700, color: 'var(--error)', textTransform: 'uppercase', letterSpacing: '0.15em' }}>
+                          Wrong
+                        </span>
+                        <span className="material-symbols-outlined" style={{ fontSize: '18px', color: 'var(--error)', fontVariationSettings: "'FILL' 1" }}>cancel</span>
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <button
+                      key={i}
+                      onClick={() => handleOptionClick(i)}
+                      style={{
+                        width: '100%',
+                        textAlign: 'left',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '24px',
+                        padding: '24px',
+                        borderRadius: 'var(--radius-lg)',
+                        background: bg,
+                        border,
+                        boxShadow: shadow,
+                        cursor: isAnswered ? 'default' : 'pointer',
+                        transition: 'all 300ms',
+                        position: 'relative',
+                        overflow: 'hidden',
+                      }}
+                      onMouseEnter={(e) => {
+                        if (!isAnswered) {
+                          (e.currentTarget as HTMLButtonElement).style.background = 'var(--surface-container)';
+                          const badge = e.currentTarget.querySelector('[data-badge]') as HTMLElement;
+                          if (badge) badge.style.color = 'var(--primary)';
+                          const text = e.currentTarget.querySelector('[data-text]') as HTMLElement;
+                          if (text) text.style.color = 'var(--on-surface)';
+                        }
+                      }}
+                      onMouseLeave={(e) => {
+                        if (!isAnswered) {
+                          (e.currentTarget as HTMLButtonElement).style.background = 'var(--surface-container-low)';
+                          const badge = e.currentTarget.querySelector('[data-badge]') as HTMLElement;
+                          if (badge) badge.style.color = 'rgba(229, 226, 225, 0.4)';
+                          const text = e.currentTarget.querySelector('[data-text]') as HTMLElement;
+                          if (text) text.style.color = 'rgba(229, 226, 225, 0.7)';
+                        }
+                      }}
+                    >
+                      {/* Green gradient overlay for correct */}
+                      {isAnswered && isCorrect && (
+                        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to right, rgba(74, 222, 128, 0.05), transparent)', pointerEvents: 'none' }} />
+                      )}
+
+                      {/* Letter badge */}
+                      <span
+                        data-badge
+                        style={{
+                          width: '40px',
+                          height: '40px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          borderRadius: 'var(--radius-md)',
+                          background: badgeBg,
+                          fontFamily: 'var(--font-label)',
+                          fontSize: '14px',
+                          fontWeight: 700,
+                          color: badgeColor,
+                          flexShrink: 0,
+                          position: 'relative',
+                          zIndex: 1,
+                          transition: 'color 300ms',
+                        }}
+                      >
+                        {LETTERS[i]}
+                      </span>
+
+                      {/* Option text */}
+                      <span
+                        data-text
+                        style={{
+                          fontFamily: 'var(--font-body)',
+                          fontSize: '18px',
+                          fontWeight: isAnswered && isCorrect ? 600 : 500,
+                          color: textColor,
+                          position: 'relative',
+                          zIndex: 1,
+                          transition: 'color 300ms',
+                        }}
+                      >
+                        {optionText}
+                      </span>
+
+                      {rightContent}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* ── Curator's Insight (feedback after answering) ── */}
           <AnimatePresence>
             {isAnswered && (
               <motion.div
-                initial={{ opacity: 0, height: 0, marginTop: 0 }}
-                animate={{ opacity: 1, height: 'auto', marginTop: 14 }}
-                exit={{ opacity: 0, height: 0, marginTop: 0 }}
-                transition={{ duration: 0.25 }}
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.3 }}
                 style={{ overflow: 'hidden' }}
               >
-                <div
+                {isLongQuestion ? (
+                  /* Long question explanation */
+                  <div
+                    style={{
+                      background: 'rgba(28, 27, 27, 0.5)',
+                      borderRadius: '16px',
+                      padding: '48px',
+                      position: 'relative',
+                      overflow: 'hidden',
+                      outline: '1px solid rgba(81, 68, 59, 0.2)',
+                    }}
+                  >
+                    <div style={{ position: 'absolute', top: 0, right: 0, width: '256px', height: '256px', background: 'rgba(250, 185, 131, 0.05)', filter: 'blur(100px)', borderRadius: '50%', marginRight: '-128px', marginTop: '-128px' }} />
+
+                    <div style={{ display: 'flex', gap: '32px', alignItems: 'flex-start', position: 'relative', zIndex: 1 }}>
+                      <div style={{ width: '64px', height: '64px', borderRadius: 'var(--radius-xl)', background: 'rgba(250, 185, 131, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                        <span className="material-symbols-outlined" style={{ fontSize: '32px', color: 'var(--primary)' }}>lightbulb</span>
+                      </div>
+                      <div style={{ flex: 1 }}>
+                        <h4 className="font-headline" style={{ fontSize: '24px', marginBottom: '16px', color: 'var(--on-surface)' }}>
+                          Understanding the Answer
+                        </h4>
+                        <div style={{ fontFamily: 'var(--font-body)', color: 'var(--on-surface-variant)', lineHeight: 1.7, maxWidth: '640px' }}>
+                          <p style={{ marginBottom: '16px' }}>{question.explanation}</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  /* Short question insight panel */
+                  <div
+                    style={{
+                      marginTop: '40px',
+                      background: 'var(--surface-container-lowest)',
+                      padding: '24px',
+                      borderRadius: 'var(--radius-xl)',
+                      borderLeft: '4px solid var(--primary)',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: '16px' }}>
+                      <span className="material-symbols-outlined" style={{ color: 'var(--primary)', marginTop: '2px' }}>auto_awesome</span>
+                      <div>
+                        <h4
+                          style={{
+                            fontFamily: 'var(--font-label)',
+                            fontSize: '12px',
+                            fontWeight: 700,
+                            color: 'var(--primary)',
+                            textTransform: 'uppercase',
+                            letterSpacing: '0.1em',
+                            marginBottom: '8px',
+                          }}
+                        >
+                          Curator's Insight
+                        </h4>
+                        <p style={{ fontFamily: 'var(--font-body)', fontSize: '14px', color: 'rgba(229, 226, 225, 0.7)', lineHeight: 1.65 }}>
+                          {selectedAnswer === question.correct ? 'Correct. ' : 'Incorrect. '}
+                          {question.explanation}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* ── Action Footer ── */}
+          <AnimatePresence>
+            {isAnswered && (
+              <motion.div
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                style={{
+                  paddingTop: '32px',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                }}
+              >
+                <button
                   style={{
-                    padding: '12px 14px',
-                    borderRadius: '10px',
-                    background: 'rgba(124,58,237,0.08)',
-                    border: '1px solid rgba(124,58,237,0.2)',
-                    fontSize: '13px',
-                    color: 'rgba(255,255,255,0.7)',
-                    lineHeight: '1.6',
+                    fontFamily: 'var(--font-label)',
+                    fontSize: '12px',
+                    fontWeight: 700,
+                    color: 'rgba(229, 226, 225, 0.4)',
+                    background: 'none',
+                    border: 'none',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.15em',
+                    transition: 'color 200ms',
+                    padding: 0,
                   }}
+                  onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.color = 'var(--on-surface)'; }}
+                  onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.color = 'rgba(229, 226, 225, 0.4)'; }}
                 >
-                  <span style={{ fontWeight: 600, color: '#A78BFA' }}>Explanation: </span>
-                  {question.explanation}
+                  <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>flag</span>
+                  Report Issue
+                </button>
+
+                <div style={{ display: 'flex', gap: '16px' }}>
+                  <button
+                    style={{
+                      padding: '12px 24px',
+                      borderRadius: 'var(--radius-lg)',
+                      border: '1px solid rgba(81, 68, 59, 0.3)',
+                      background: 'transparent',
+                      fontFamily: 'var(--font-label)',
+                      fontSize: '14px',
+                      fontWeight: 700,
+                      color: 'var(--on-surface)',
+                      cursor: 'pointer',
+                      transition: 'all 200ms',
+                    }}
+                    onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'var(--surface-container-high)'; }}
+                    onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'transparent'; }}
+                  >
+                    Review
+                  </button>
+                  <button
+                    onClick={() => void handleNext()}
+                    style={{
+                      padding: '12px 32px',
+                      borderRadius: 'var(--radius-lg)',
+                      background: 'var(--primary)',
+                      color: 'var(--on-primary)',
+                      fontFamily: 'var(--font-label)',
+                      fontSize: '14px',
+                      fontWeight: 700,
+                      border: 'none',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      transition: 'transform 200ms',
+                    }}
+                    onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.transform = 'scale(1.02)'; }}
+                    onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.transform = 'scale(1)'; }}
+                  >
+                    {currentIndex < total - 1 ? 'Next Question' : 'See Results'}
+                    <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>arrow_forward</span>
+                  </button>
                 </div>
               </motion.div>
             )}
           </AnimatePresence>
         </motion.div>
-      </AnimatePresence>
-
-      {/* Next / Finish button */}
-      <AnimatePresence>
-        {isAnswered && (
-          <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            style={{ padding: '0 18px 16px', display: 'flex', justifyContent: 'flex-end' }}
-          >
-            <button
-              onClick={handleNext}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                height: '38px',
-                padding: '0 18px',
-                borderRadius: '10px',
-                background: 'linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%)',
-                border: 'none',
-                color: '#fff',
-                fontSize: '13px',
-                fontWeight: 600,
-                cursor: 'pointer',
-              }}
-            >
-              {currentIndex < total - 1 ? 'Next Question' : 'See Results'}
-              <ChevronRight size={14} />
-            </button>
-          </motion.div>
-        )}
       </AnimatePresence>
     </div>
   );

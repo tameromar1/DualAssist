@@ -1,5 +1,4 @@
 import { motion } from 'framer-motion';
-import { FileText, Image, File, X, Loader2 } from 'lucide-react';
 import { formatFileSize } from '../lib/fileProcessor';
 import type { ProcessedFile } from '../lib/fileProcessor';
 
@@ -8,19 +7,22 @@ interface FileChipProps {
   fileName: string;
   fileSize: number;
   isProcessing: boolean;
+  previewSrc?: string;
   onRemove: () => void;
 }
 
-function getFileIcon(name: string) {
+function getFileIcon(name: string): string {
   const ext = name.split('.').pop()?.toLowerCase();
-  if (ext === 'pdf') return FileText;
-  if (['jpg', 'jpeg', 'png'].includes(ext ?? '')) return Image;
-  if (ext === 'txt') return FileText;
-  return File;
+  if (ext === 'pdf') return 'description';
+  if (['jpg', 'jpeg', 'png'].includes(ext ?? '')) return 'image';
+  if (ext === 'txt') return 'article';
+  return 'insert_drive_file';
 }
 
-export default function FileChip({ file, fileName, fileSize, isProcessing, onRemove }: FileChipProps) {
-  const Icon = getFileIcon(fileName);
+export default function FileChip({ file, fileName, fileSize, isProcessing, previewSrc, onRemove }: FileChipProps) {
+  const icon = getFileIcon(fileName);
+  const isImage = !!previewSrc;
+  const ext = fileName.split('.').pop()?.toUpperCase() ?? 'FILE';
 
   return (
     <motion.div
@@ -30,41 +32,46 @@ export default function FileChip({ file, fileName, fileSize, isProcessing, onRem
       style={{
         display: 'flex',
         alignItems: 'center',
-        gap: '12px',
-        background: 'rgba(255,255,255,0.04)',
-        backdropFilter: 'blur(12px)',
-        WebkitBackdropFilter: 'blur(12px)',
-        border: '1px solid rgba(255,255,255,0.08)',
-        borderRadius: '12px',
-        padding: '12px 16px',
+        gap: '10px',
+        background: 'var(--surface-container)',
+        border: '1px solid rgba(81, 68, 59, 0.15)',
+        borderRadius: 'var(--radius-lg)',
+        padding: '8px 12px',
       }}
     >
-      <div
-        style={{
-          width: '36px',
-          height: '36px',
-          borderRadius: '8px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          flexShrink: 0,
-          background: 'rgba(124,58,237,0.15)',
-        }}
-      >
+      {/* Preview: thumbnail for images, type badge for other files */}
+      <div style={{ flexShrink: 0 }}>
         {isProcessing ? (
-          <Loader2 size={16} color="#7C3AED" style={{ animation: 'spin 1s linear infinite' }} />
+          <div style={{ width: '36px', height: '36px', borderRadius: 'var(--radius-md)', background: 'rgba(250, 185, 131, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <span className="material-symbols-outlined" style={{ fontSize: '18px', color: 'var(--primary)', animation: 'spin 1s linear infinite' }}>
+              progress_activity
+            </span>
+          </div>
+        ) : isImage ? (
+          <img
+            src={previewSrc}
+            alt="Preview"
+            style={{ width: '44px', height: '44px', objectFit: 'cover', borderRadius: 'var(--radius-md)', display: 'block' }}
+          />
         ) : (
-          <Icon size={16} color="#7C3AED" />
+          <div style={{ width: '36px', height: '36px', borderRadius: 'var(--radius-md)', background: 'rgba(250, 185, 131, 0.1)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '2px' }}>
+            <span className="material-symbols-outlined" style={{ fontSize: '14px', color: 'var(--primary)' }}>
+              {icon}
+            </span>
+            <span style={{ fontSize: '8px', fontWeight: 700, color: 'var(--primary)', letterSpacing: '0.04em' }}>{ext}</span>
+          </div>
         )}
       </div>
 
       <div style={{ flex: 1, minWidth: 0 }}>
-        <p style={{ fontSize: '14px', color: '#fff', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{fileName}</p>
-        <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.3)', margin: 0 }}>
+        <p style={{ fontSize: '13px', color: 'var(--on-surface)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          {isImage ? 'Image attached' : fileName}
+        </p>
+        <p style={{ fontSize: '11px', color: 'var(--on-surface-variant)', opacity: 0.6, margin: 0 }}>
           {isProcessing ? 'Processing...' : (
             <>
               {formatFileSize(fileSize)}
-              {file?.extractedText && ` · ${file.extractedText.length.toLocaleString()} chars extracted`}
+              {file?.extractedText && ` · ${file.extractedText.length.toLocaleString()} chars`}
             </>
           )}
         </p>
@@ -75,19 +82,21 @@ export default function FileChip({ file, fileName, fileSize, isProcessing, onRem
         title="Remove file"
         style={{
           padding: '4px',
-          borderRadius: '6px',
+          borderRadius: 'var(--radius-md)',
           background: 'transparent',
           border: 'none',
           cursor: 'pointer',
           flexShrink: 0,
-          transition: 'background 0.15s',
+          transition: 'var(--transition)',
           display: 'flex',
           alignItems: 'center',
         }}
-        onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'rgba(255,255,255,0.1)'; }}
+        onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'rgba(81, 68, 59, 0.15)'; }}
         onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'transparent'; }}
       >
-        <X size={14} color="rgba(255,255,255,0.4)" />
+        <span className="material-symbols-outlined" style={{ fontSize: '16px', color: 'var(--on-surface-variant)', opacity: 0.6 }}>
+          close
+        </span>
       </button>
     </motion.div>
   );

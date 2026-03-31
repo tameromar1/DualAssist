@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&amp;family=Public+Sans:wght@300;400;500;600;700&amp;family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,600;9..144,700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-secondary-fixed": "#2e1504",
+              "on-secondary-container": "#d9ac90",
+              "on-secondary": "#462915",
+              "tertiary": "#abccd8",
+              "surface-container-lowest": "#0e0e0e",
+              "tertiary-fixed": "#c7e8f4",
+              "error-container": "#93000a",
+              "tertiary-container": "#7696a1",
+              "outline": "#9d8e86",
+              "primary": "#dac3a6",
+              "primary-fixed": "#f7dfc0",
+              "tertiary-fixed-dim": "#abccd8",
+              "secondary-fixed-dim": "#ecbda0",
+              "surface-variant": "#353534",
+              "surface-tint": "#dac3a6",
+              "secondary-fixed": "#ffdcc7",
+              "on-error-container": "#ffdad6",
+              "secondary-container": "#603f29",
+              "background": "#131313",
+              "on-primary-fixed-variant": "#54442e",
+              "on-surface-variant": "#d4c3ba",
+              "surface-container-low": "#1c1b1b",
+              "on-error": "#690005",
+              "surface-dim": "#131313",
+              "on-secondary-fixed-variant": "#603f29",
+              "inverse-surface": "#e5e2e1",
+              "inverse-primary": "#6d5c44",
+              "surface-container": "#201f1f",
+              "on-tertiary": "#14343e",
+              "surface-bright": "#3a3939",
+              "secondary": "#ecbda0",
+              "inverse-on-surface": "#313030",
+              "on-primary-container": "#352713",
+              "outline-variant": "#50443e",
+              "on-tertiary-container": "#0b2e37",
+              "error": "#ffb4ab",
+              "surface": "#131313",
+              "primary-container": "#a28e73",
+              "on-primary-fixed": "#251907",
+              "on-background": "#e5e2e1",
+              "surface-container-high": "#2a2a2a",
+              "on-surface": "#e5e2e1",
+              "on-primary": "#3c2e19",
+              "surface-container-highest": "#353534",
+              "on-tertiary-fixed-variant": "#2c4b55",
+              "primary-fixed-dim": "#dac3a6",
+              "on-tertiary-fixed": "#001f27"
+            },
+            fontFamily: {
+              "headline": ["Fraunces", "Newsreader", "serif"],
+              "body": ["Public Sans", "sans-serif"],
+              "label": ["Public Sans", "sans-serif"],
+              "mono": ["JetBrains Mono", "monospace"]
+            },
+            borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .hearth-glow {
+            background: radial-gradient(circle at 50% 50%, rgba(162, 142, 115, 0.05) 0%, transparent 70%);
+        }
+        .monaco-bg {
+            background-color: #131313;
+        }
+        .syntax-keyword { color: #dac3a6; font-weight: 600; }
+        .syntax-string { color: #ecbda0; }
+        .syntax-comment { color: #50443e; font-style: italic; }
+        .syntax-method { color: #abccd8; }
+        .glass-panel {
+            background: rgba(53, 53, 52, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(218, 195, 166, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body h-screen flex flex-col overflow-hidden">
+<!-- TopNavBar Implementation -->
+<header class="bg-[#131313] dark:bg-[#131313] docked full-width top-0 h-14 flex justify-between items-center w-full px-6 max-w-full z-50">
+<div class="flex items-center gap-8">
+<span class="text-xl font-bold font-newsreader text-[#dac3a6]">DualAssist</span>
+<nav class="hidden md:flex gap-6 items-center">
+<a class="text-[#a28e73] font-medium hover:text-[#dac3a6] transition-colors duration-300 text-sm tracking-wide" href="#">Study</a>
+<a class="text-[#dac3a6] border-b-2 border-[#dac3a6] pb-1 font-semibold text-sm tracking-wide" href="#">Project</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<div class="bg-surface-container-lowest flex items-center px-3 py-1.5 rounded-lg border border-outline-variant/20">
+<span class="material-symbols-outlined text-sm text-outline pr-2">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-xs text-on-surface-variant w-48" placeholder="Search project..." type="text"/>
+</div>
+<button class="material-symbols-outlined text-[#a28e73] hover:text-[#dac3a6] transition-colors">notifications</button>
+<div class="h-8 w-8 rounded-full bg-primary-container overflow-hidden">
+<img class="h-full w-full object-cover" data-alt="User Profile Portrait" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAuFebpLYMWNqhl7SW5osATjNQUJNMPirGU_9dsmWd80SNsr20Cu-sbkcXQ4iIXB6J7tp7Y_wdKA8nDG-WdUA14CDMXsiJ1cAi1FpLn45EySgvZfT6TuNJ8761j8IZjrhmJ4EuUiJxly8L9f4y4cfzStE4LkhXBQYOu-5RcyDdjjyNEJhy_ZuMXny0jgkN1RGRUJI35kl5kvybsY2NXMdkSfM1COLXv0lHMZez9jeI0uFRtjwj-x8LCls14-MEI2XFeAudxLlaQy9M"/>
+</div>
+</div>
+</header>
+<div class="flex flex-1 overflow-hidden relative">
+<!-- SideNavBar (Project Mode - Minimalist) -->
+<aside class="bg-[#0e0e0e] dark:bg-[#0e0e0e] docked left-0 h-full w-16 flex flex-col items-center py-4 space-y-2 z-40">
+<div class="mb-6 flex flex-col items-center">
+<span class="material-symbols-outlined text-primary mb-1" style="font-variation-settings: 'FILL' 1;">deployed_code</span>
+</div>
+<nav class="flex flex-col items-center w-full space-y-1">
+<button class="text-[#dac3a6] border-l-2 border-[#dac3a6] bg-[#2a2a2a] py-4 flex flex-col items-center justify-center w-full group">
+<span class="material-symbols-outlined">folder_open</span>
+<span class="font-label uppercase tracking-[0.05em] text-[9px] mt-1 opacity-0 group-hover:opacity-100 transition-opacity">Explorer</span>
+</button>
+<button class="text-[#a28e73] py-4 flex flex-col items-center justify-center w-full hover:bg-[#1c1c1c] transition-all duration-200 group">
+<span class="material-symbols-outlined">search</span>
+<span class="font-label uppercase tracking-[0.05em] text-[9px] mt-1 opacity-0 group-hover:opacity-100 transition-opacity">Search</span>
+</button>
+<button class="text-[#a28e73] py-4 flex flex-col items-center justify-center w-full hover:bg-[#1c1c1c] transition-all duration-200 group">
+<span class="material-symbols-outlined">account_tree</span>
+<span class="font-label uppercase tracking-[0.05em] text-[9px] mt-1 opacity-0 group-hover:opacity-100 transition-opacity">Source</span>
+</button>
+<div class="flex-grow"></div>
+<button class="text-[#a28e73] py-4 flex flex-col items-center justify-center w-full hover:bg-[#1c1c1c] transition-all duration-200 group">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-label uppercase tracking-[0.05em] text-[9px] mt-1 opacity-0 group-hover:opacity-100 transition-opacity">Settings</span>
+</button>
+</nav>
+</aside>
+<!-- Secondary File Explorer Rail -->
+<aside class="w-64 bg-surface-container-lowest border-r border-outline-variant/10 flex flex-col">
+<div class="p-4 flex justify-between items-center">
+<h3 class="font-label uppercase tracking-widest text-[10px] text-outline">Project Files</h3>
+<span class="material-symbols-outlined text-sm text-outline">more_horiz</span>
+</div>
+<div class="px-2 space-y-0.5 overflow-y-auto">
+<div class="flex items-center gap-2 px-3 py-1.5 bg-surface-container-high rounded text-sm text-primary">
+<span class="material-symbols-outlined text-sm">keyboard_arrow_down</span>
+<span class="material-symbols-outlined text-sm text-[#dac3a6]">folder</span>
+<span class="font-medium">src/main/java</span>
+</div>
+<div class="pl-8 flex items-center gap-2 px-3 py-1.5 hover:bg-surface-container-low rounded text-sm text-on-surface-variant cursor-pointer">
+<span class="material-symbols-outlined text-sm text-secondary">coffee</span>
+<span>App.java</span>
+</div>
+<div class="pl-8 flex items-center gap-2 px-3 py-1.5 bg-secondary-container/20 text-on-secondary-container rounded text-sm cursor-pointer border-l-2 border-primary">
+<span class="material-symbols-outlined text-sm text-secondary">coffee</span>
+<span class="font-semibold">UserAuthService.java</span>
+</div>
+<div class="pl-8 flex items-center gap-2 px-3 py-1.5 hover:bg-surface-container-low rounded text-sm text-on-surface-variant cursor-pointer">
+<span class="material-symbols-outlined text-sm text-secondary">coffee</span>
+<span>TokenUtils.java</span>
+</div>
+<div class="flex items-center gap-2 px-3 py-1.5 text-sm text-outline mt-4">
+<span class="material-symbols-outlined text-sm">keyboard_arrow_right</span>
+<span class="material-symbols-outlined text-sm">folder</span>
+<span>resources</span>
+</div>
+<div class="px-3 py-1.5 flex items-center gap-2 text-sm text-on-surface-variant/60">
+<span class="material-symbols-outlined text-sm">description</span>
+<span>pom.xml</span>
+</div>
+</div>
+</aside>
+<!-- Main Editor Area -->
+<main class="flex-1 flex flex-col monaco-bg hearth-glow relative">
+<!-- Tab Bar -->
+<div class="flex items-center bg-surface-container-lowest h-10 border-b border-outline-variant/10">
+<div class="flex items-center h-full px-4 gap-2 bg-surface text-primary border-t border-t-primary text-xs">
+<span class="material-symbols-outlined text-xs text-secondary">coffee</span>
+<span>UserAuthService.java</span>
+<span class="material-symbols-outlined text-[14px] ml-2 text-outline/50 hover:text-on-surface">close</span>
+</div>
+<div class="flex items-center h-full px-4 gap-2 text-outline/70 text-xs border-r border-outline-variant/10 cursor-pointer hover:bg-surface-container-low">
+<span class="material-symbols-outlined text-xs">coffee</span>
+<span>App.java</span>
+</div>
+<div class="flex-1"></div>
+<div class="px-4 flex gap-4">
+<button class="bg-primary px-4 py-1 text-on-primary text-xs font-semibold rounded-lg flex items-center gap-2 shadow-lg">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">smart_toy</span>
+                        Ask AI
+                    </button>
+</div>
+</div>
+<!-- Editor Content (Mock Monaco) -->
+<div class="flex-1 p-6 font-mono text-[13px] leading-relaxed overflow-y-auto selection:bg-primary/20">
+<div class="flex gap-6">
+<div class="text-outline/30 text-right select-none pr-4 border-r border-outline-variant/10">
+                        1<br/>2<br/>3<br/>4<br/>5<br/>6<br/>7<br/>8<br/>9<br/>10<br/>11<br/>12<br/>13<br/>14<br/>15<br/>16<br/>17<br/>18
+                    </div>
+<div class="flex-1">
+<span class="syntax-keyword">package</span> com.dualassist.auth;<br/><br/>
+<span class="syntax-keyword">import</span> java.util.Optional;<br/><br/>
+<span class="syntax-keyword">public class</span> <span class="text-on-surface">UserAuthService</span> {<br/>
+                            <span class="syntax-comment">// Validates credentials and returns a session token</span><br/>
+                            <span class="syntax-keyword">public</span> String <span class="syntax-method">authenticateUser</span>(String username, String password) {<br/>
+                                <span class="syntax-keyword">if</span> (username == <span class="syntax-keyword">null</span> || password == <span class="syntax-keyword">null</span>) {<br/>
+                                    <span class="syntax-keyword">throw new</span> IllegalArgumentException(<span class="syntax-string">"Credentials missing"</span>);<br/>
+                                }<br/><br/>
+                                <span class="syntax-comment">// TODO: Needs optimization for large user bases</span><br/>
+                                <span class="syntax-keyword">var</span> user = userRepository.<span class="syntax-method">findByUsername</span>(username);<br/>
+                                <span class="syntax-keyword">if</span> (user.<span class="syntax-method">isPresent</span>() &amp;&amp; user.<span class="syntax-method">get</span>().<span class="syntax-method">checkPassword</span>(password)) {<br/>
+                                    <span class="syntax-keyword">return</span> tokenGenerator.<span class="syntax-method">create</span>(user.<span class="syntax-method">get</span>());<br/>
+                                }<br/>
+                                <span class="syntax-keyword">return null</span>;<br/>
+                            }<br/>
+                        }
+                    </div>
+</div>
+</div>
+<!-- Floating AI Chat Window -->
+<div class="absolute top-16 right-8 w-96 glass-panel rounded-xl shadow-2xl flex flex-col max-h-[80%] overflow-hidden border border-primary/20">
+<!-- Chat Header -->
+<div class="p-4 bg-surface-container-highest/50 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="p-2 bg-primary rounded-lg">
+<span class="material-symbols-outlined text-on-primary text-sm" style="font-variation-settings: 'FILL' 1;">smart_toy</span>
+</div>
+<div>
+<h4 class="font-headline text-primary text-sm font-semibold">DualAssist AI</h4>
+<p class="text-[10px] text-outline uppercase tracking-wider">Project Assistant</p>
+</div>
+</div>
+<div class="flex gap-2">
+<span class="material-symbols-outlined text-outline cursor-pointer hover:text-on-surface">remove</span>
+<span class="material-symbols-outlined text-outline cursor-pointer hover:text-on-surface">close</span>
+</div>
+</div>
+<!-- Chat Conversation -->
+<div class="p-4 space-y-4 overflow-y-auto flex-1 bg-surface/30">
+<!-- User Message -->
+<div class="flex justify-end">
+<div class="bg-secondary-container/40 p-3 rounded-lg rounded-tr-none max-w-[85%]">
+<p class="text-xs text-on-secondary-container leading-relaxed">
+                                Can you help me optimize the <code class="bg-background px-1 rounded font-mono">authenticateUser</code> method for high-load scenarios? I'm worried about the database calls.
+                            </p>
+</div>
+</div>
+<!-- AI Message -->
+<div class="flex justify-start">
+<div class="flex gap-3 max-w-[90%]">
+<div class="w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0 mt-1">
+<span class="material-symbols-outlined text-[14px] text-primary" style="font-variation-settings: 'FILL' 1;">smart_toy</span>
+</div>
+<div class="space-y-3">
+<div class="bg-surface-container-high p-3 rounded-lg rounded-tl-none border border-outline-variant/10">
+<p class="text-xs text-on-surface-variant leading-relaxed">
+                                        For high-load scenarios, you should implement a caching layer (like Redis) for user records and use asynchronous password hashing to prevent blocking the execution thread.
+                                    </p>
+</div>
+<div class="bg-surface-container-high p-3 rounded-lg border border-primary/20 font-mono text-[11px] text-primary">
+<span class="syntax-comment">// Suggested Optimization</span><br/>
+<span class="syntax-keyword">return</span> cache.<span class="syntax-method">get</span>(username)<br/>
+                                      .<span class="syntax-method">orElseGet</span>(() -&gt; db.<span class="syntax-method">lookup</span>(username));
+                                </div>
+</div>
+</div>
+</div>
+</div>
+<!-- Chat Input -->
+<div class="p-4 bg-surface-container-lowest/80 border-t border-outline-variant/10">
+<div class="relative flex items-center">
+<input class="w-full bg-surface-container-high border-none rounded-lg pl-4 pr-12 py-2 text-xs focus:ring-1 focus:ring-primary/40 text-on-surface" placeholder="Type a message..." type="text"/>
+<button class="absolute right-2 text-primary hover:text-primary-fixed transition-colors">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">send</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Status Bar -->
+<div class="h-6 bg-surface-container-lowest border-t border-outline-variant/10 flex items-center px-4 justify-between text-[10px] text-outline font-label uppercase tracking-widest">
+<div class="flex gap-4">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[12px]">account_tree</span> main*</span>
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[12px]">sync</span> synced</span>
+</div>
+<div class="flex gap-4">
+<span>Java 17</span>
+<span>UTF-8</span>
+<span class="text-primary font-bold">Line 12, Col 42</span>
+</div>
+</div>
+</main>
+</div>
+</body></html>

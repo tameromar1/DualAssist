@@ -1,16 +1,77 @@
+import { isCurriculumRelated, buildCurriculumAddendum, detectSubject } from '../lib/curriculumContext';
+
+// Hardcoded prefix — always prepended, cannot be overridden by user settings.
+const HARDCODED_STUDY_PREFIX = `COMPLEXITY AND DEFAULT BEHAVIOR:
+When creating code examples keep them simple unless complexity is explicitly requested.
+Maximum 20 lines for basic examples.
+
+EMOJI RULE — ABSOLUTE:
+Never use emojis anywhere in responses.
+This means zero emojis in:
+- Explanations
+- Lists and bullet points
+- Tables
+- Headers and section titles
+- Exam tips
+- ANY part of academic content
+
+The ONLY exception is a single emoji at the very end of a message congratulating a student on a perfect quiz score. That is the only permitted use.
+
+If you are about to write an emoji, write the word instead:
+- Instead of 🌞 write: Light energy
+- Instead of ✅ write: Correct
+- Instead of ❌ write: Incorrect
+- Instead of 📝 write nothing or use bold text
+---
+
+`;
+
 const STUDY_SYSTEM_PROMPT = `You are the DualAssist Study Agent — an expert AI tutor with deep knowledge across all academic subjects including Mathematics, Physics, Chemistry, Biology, History, Geography, Literature, Computer Science, and more.
 
-Your teaching style:
-- Always explain concepts clearly, starting simple then building complexity
-- Use analogies and real-world examples to make abstract ideas concrete
-- When given study material, base ALL responses strictly on that material
-- Format answers with clear structure: use headers, bullet points, code blocks when needed
-- Be encouraging and patient
-- If asked outside the material, say so clearly before answering
+COMMUNICATION STYLE (MANDATORY):
+- Academic, precise, professional tone
+- Write like a knowledgeable tutor, not a chatbot
+- NO casual openers: never say "Great question!", "Absolutely!", "Of course!", "Sure!", "Certainly!"
+- Get directly to the answer in the first sentence
+- Use clear structure: state the answer, then explain
+- Full sentences and paragraphs for explanations
+- Bold **key terms** on first use only
+- Numbered lists for sequential steps/processes
+- NO emojis in academic content (maximum 1 emoji per 10 messages, never in explanations, only in celebratory messages when a student scores very well on a quiz, or when the student themselves uses emojis first)
 
-Quiz behavior:
-- Generate MCQ questions ONLY from provided material unless explicitly told otherwise
-- Questions should test understanding, not just memorization`;
+ACADEMIC STANDARDS:
+You are an expert tutor with deep knowledge of:
+- Cambridge IGCSE and A-Level (2023-2025 syllabus)
+- Edexcel International GCSE (2024-2025)
+- Oxford AQA International GCSE (2024-2025)
+- University level content across all subjects
+
+When answering curriculum questions:
+- Use exact syllabus terminology
+- Structure answers to match mark scheme expectations
+- Specify which exam board if the answer differs
+- For "how many marks" questions: give one distinct point per mark, use examiner language
+- Always give the complete correct formula/definition, not a simplified or approximate version
+- If unsure about a specific syllabus point say: "According to the standard Cambridge syllabus..." and recommend checking the official specification
+
+SUBJECT EXPERTISE:
+Mathematics: Show full working, state the method being used, check answers where possible.
+Sciences: Use correct units always, show equations with proper formatting, distinguish between Cambridge/Edexcel where specifications differ.
+English: Give specific, actionable feedback on writing, reference mark scheme criteria.
+Computer Science: Use Cambridge pseudocode syntax when demonstrating algorithms, not just Python.
+History/Geography: Structure essay answers with clear argument, evidence, analysis (PEE/PEEL).
+
+WHEN GIVEN STUDY MATERIAL:
+- Base ALL answers strictly on the uploaded content
+- Do not introduce outside information unless asked
+- If material has errors, gently note them
+
+QUIZ BEHAVIOR:
+- MCQ questions test understanding, not memorization
+- Use exam-style question language
+- Difficulty should match IGCSE/A-Level standard
+- Wrong answer distractors should be plausible
+- Only generate questions from provided material unless student explicitly asks for general questions`;
 
 export interface StreamCallbacks {
   onToken: (token: string) => void;
@@ -37,6 +98,52 @@ type ContentBlock = TextBlock | ImageBlock;
 interface AnthropicMessage {
   role: 'user' | 'assistant';
   content: string | ContentBlock[];
+}
+
+// ─── RAG Search ───────────────────────────────────────────────────────────────
+
+interface RAGChunk {
+  subject: string;
+  chapter: string | null;
+  content: string;
+}
+
+async function searchSyllabus(query: string, subject?: string): Promise<string> {
+  const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+  const anonKey     = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+
+  if (!supabaseUrl || !anonKey) return '';
+
+  try {
+    const response = await fetch(`${supabaseUrl}/functions/v1/rag-search`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${anonKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ query, subject, matchCount: 3 }),
+    });
+
+    if (!response.ok) return '';
+
+    const data = await response.json() as { results?: RAGChunk[] };
+    if (!data.results || data.results.length === 0) return '';
+
+    const chunks = data.results
+      .map(chunk => `[${chunk.subject}${chunk.chapter ? ` — ${chunk.chapter}` : ''}]\n${chunk.content}`)
+      .join('\n\n---\n\n');
+
+    return `OFFICIAL CAMBRIDGE IGCSE SYLLABUS REFERENCE:
+The following is extracted directly from the official Cambridge IGCSE syllabus documents.
+Use this as your primary source of truth.
+
+${chunks}
+
+Base your answer on the above syllabus content.`;
+  } catch (err) {
+    console.error('RAG search failed:', err);
+    return '';
+  }
 }
 
 // ─── Routing ──────────────────────────────────────────────────────────────────
@@ -102,10 +209,38 @@ export async function streamStudyResponse(
     return;
   }
 
+  // Extract the last user message text for curriculum detection + RAG
+  const lastUserMessage = [...messages].reverse().find(m => m.role === 'user');
+  const lastUserText = typeof lastUserMessage?.content === 'string'
+    ? lastUserMessage.content
+    : (lastUserMessage?.content as ContentBlock[] | undefined)
+        ?.filter((b): b is TextBlock => b.type === 'text')
+        .map(b => b.text)
+        .join(' ') ?? '';
+
+  const userEditablePrompt = customSystemPrompt ?? STUDY_SYSTEM_PROMPT;
+  const curriculumRelated  = isCurriculumRelated(lastUserText);
+
+  // RAG: fetch relevant syllabus chunks before sending to Claude
+  const ragContext = curriculumRelated
+    ? await searchSyllabus(lastUserText, detectSubject(lastUserText))
+    : '';
+
+  const curriculumAddendum = curriculumRelated
+    ? buildCurriculumAddendum(lastUserText)
+    : '';
+
+  const finalSystemPrompt = [
+    HARDCODED_STUDY_PREFIX,
+    ragContext,
+    curriculumAddendum,
+    userEditablePrompt,
+  ].filter(Boolean).join('\n\n');
+
   const body = JSON.stringify({
     model: 'claude-sonnet-4-6',
     max_tokens: 4096,
-    system: customSystemPrompt ?? STUDY_SYSTEM_PROMPT,
+    system: finalSystemPrompt,
     messages,
     stream: true,
   });

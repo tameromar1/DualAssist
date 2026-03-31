@@ -1,5 +1,4 @@
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Save, BookOpen, Code2 } from 'lucide-react';
 import { useState } from 'react';
 import { useAppStore } from '../store/appStore';
 
@@ -70,6 +69,7 @@ export default function SettingsModal() {
             }}
           >
             <div
+              className="glass-panel smooth-shadow"
               style={{
                 pointerEvents: 'auto',
                 width: '100%',
@@ -77,13 +77,9 @@ export default function SettingsModal() {
                 maxHeight: '80vh',
                 display: 'flex',
                 flexDirection: 'column',
-                borderRadius: '16px',
+                borderRadius: 'var(--radius-xl)',
                 overflow: 'hidden',
-                background: 'rgba(15,15,25,0.97)',
-                backdropFilter: 'blur(24px)',
-                WebkitBackdropFilter: 'blur(24px)',
-                border: '1px solid rgba(255,255,255,0.1)',
-                boxShadow: '0 24px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.04) inset',
+                border: '1px solid rgba(81,68,59,0.15)',
               }}
             >
               {/* Header */}
@@ -94,26 +90,27 @@ export default function SettingsModal() {
                   justifyContent: 'space-between',
                   padding: '16px 24px',
                   flexShrink: 0,
-                  borderBottom: '1px solid rgba(255,255,255,0.07)',
+                  borderBottom: '1px solid rgba(81,68,59,0.15)',
                 }}
               >
-                <h2 style={{ fontSize: '16px', fontWeight: 600, color: '#fff', margin: 0 }}>Settings</h2>
+                <h2 className="font-headline" style={{ fontSize: '18px', fontWeight: 500, color: 'var(--on-surface)', margin: 0, fontStyle: 'italic' }}>Settings</h2>
                 <button
                   onClick={() => setSettingsOpen(false)}
                   style={{
                     padding: '6px',
-                    borderRadius: '8px',
+                    borderRadius: 'var(--radius-md)',
                     background: 'transparent',
                     border: 'none',
                     cursor: 'pointer',
                     display: 'flex',
                     alignItems: 'center',
-                    transition: 'background 0.15s',
+                    transition: 'background var(--transition)',
+                    color: 'var(--outline)',
                   }}
-                  onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'rgba(255,255,255,0.1)'; }}
+                  onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'var(--surface-container)'; }}
                   onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'transparent'; }}
                 >
-                  <X size={16} color="rgba(255,255,255,0.5)" />
+                  <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>close</span>
                 </button>
               </div>
 
@@ -122,8 +119,8 @@ export default function SettingsModal() {
                 {/* Study Agent */}
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-                    <BookOpen size={15} color="#A78BFA" />
-                    <h3 style={{ fontSize: '14px', fontWeight: 600, color: '#fff', margin: 0 }}>Study Agent Prompt</h3>
+                    <span className="material-symbols-outlined" style={{ fontSize: '15px', color: 'var(--primary)' }}>auto_stories</span>
+                    <h3 className="font-headline" style={{ fontSize: '14px', fontWeight: 600, color: 'var(--on-surface)', margin: 0, fontStyle: 'italic' }}>Study Agent Prompt</h3>
                   </div>
                   <textarea
                     value={studyPrompt}
@@ -131,31 +128,30 @@ export default function SettingsModal() {
                     rows={7}
                     style={{
                       width: '100%',
-                      borderRadius: '12px',
+                      borderRadius: 'var(--radius-lg)',
                       padding: '12px 16px',
                       fontSize: '12px',
-                      color: 'rgba(255,255,255,0.8)',
-                      fontFamily: "'JetBrains Mono', monospace",
+                      color: 'var(--on-surface)',
+                      opacity: 0.8,
+                      fontFamily: 'var(--font-mono)',
                       resize: 'none',
                       outline: 'none',
                       lineHeight: '1.6',
-                      background: 'rgba(255,255,255,0.04)',
-                      border: '1px solid rgba(255,255,255,0.08)',
-                      backdropFilter: 'blur(8px)',
-                      WebkitBackdropFilter: 'blur(8px)',
-                      transition: 'border-color 0.2s',
+                      background: 'var(--surface-container-lowest)',
+                      border: '1px solid rgba(81,68,59,0.15)',
+                      transition: 'border-color var(--transition)',
                       boxSizing: 'border-box',
                     }}
-                    onFocus={(e) => { e.currentTarget.style.borderColor = 'rgba(124,58,237,0.5)'; }}
-                    onBlur={(e) => { e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)'; }}
+                    onFocus={(e) => { e.currentTarget.style.borderColor = 'rgba(250,185,131,0.4)'; }}
+                    onBlur={(e) => { e.currentTarget.style.borderColor = 'rgba(81,68,59,0.15)'; }}
                   />
                 </div>
 
                 {/* Code Agent */}
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-                    <Code2 size={15} color="#2DD4BF" />
-                    <h3 style={{ fontSize: '14px', fontWeight: 600, color: '#fff', margin: 0 }}>Code Agent Prompt</h3>
+                    <span className="material-symbols-outlined" style={{ fontSize: '15px', color: 'var(--tertiary)' }}>code</span>
+                    <h3 className="font-headline" style={{ fontSize: '14px', fontWeight: 600, color: 'var(--on-surface)', margin: 0, fontStyle: 'italic' }}>Code Agent Prompt</h3>
                   </div>
                   <textarea
                     value={codePrompt}
@@ -163,23 +159,22 @@ export default function SettingsModal() {
                     rows={7}
                     style={{
                       width: '100%',
-                      borderRadius: '12px',
+                      borderRadius: 'var(--radius-lg)',
                       padding: '12px 16px',
                       fontSize: '12px',
-                      color: 'rgba(255,255,255,0.8)',
-                      fontFamily: "'JetBrains Mono', monospace",
+                      color: 'var(--on-surface)',
+                      opacity: 0.8,
+                      fontFamily: 'var(--font-mono)',
                       resize: 'none',
                       outline: 'none',
                       lineHeight: '1.6',
-                      background: 'rgba(255,255,255,0.04)',
-                      border: '1px solid rgba(255,255,255,0.08)',
-                      backdropFilter: 'blur(8px)',
-                      WebkitBackdropFilter: 'blur(8px)',
-                      transition: 'border-color 0.2s',
+                      background: 'var(--surface-container-lowest)',
+                      border: '1px solid rgba(81,68,59,0.15)',
+                      transition: 'border-color var(--transition)',
                       boxSizing: 'border-box',
                     }}
-                    onFocus={(e) => { e.currentTarget.style.borderColor = 'rgba(20,184,166,0.5)'; }}
-                    onBlur={(e) => { e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)'; }}
+                    onFocus={(e) => { e.currentTarget.style.borderColor = 'rgba(144,208,227,0.4)'; }}
+                    onBlur={(e) => { e.currentTarget.style.borderColor = 'rgba(81,68,59,0.15)'; }}
                   />
                 </div>
               </div>
@@ -193,23 +188,23 @@ export default function SettingsModal() {
                   gap: '12px',
                   padding: '16px 24px',
                   flexShrink: 0,
-                  borderTop: '1px solid rgba(255,255,255,0.07)',
+                  borderTop: '1px solid rgba(81,68,59,0.15)',
                 }}
               >
                 <button
                   onClick={() => setSettingsOpen(false)}
                   style={{
                     padding: '8px 16px',
-                    borderRadius: '8px',
+                    borderRadius: 'var(--radius-lg)',
                     fontSize: '14px',
-                    color: 'rgba(255,255,255,0.5)',
+                    color: 'var(--outline)',
                     background: 'none',
                     border: 'none',
                     cursor: 'pointer',
-                    transition: 'color 0.15s',
+                    transition: 'color var(--transition)',
                   }}
-                  onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.8)'; }}
-                  onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.5)'; }}
+                  onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.color = 'var(--on-surface)'; }}
+                  onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.color = 'var(--outline)'; }}
                 >
                   Cancel
                 </button>
@@ -217,27 +212,26 @@ export default function SettingsModal() {
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.97 }}
                   onClick={handleSave}
+                  className="btn-primary"
                   style={{
                     display: 'flex',
                     alignItems: 'center',
                     gap: '8px',
                     padding: '8px 20px',
-                    borderRadius: '8px',
+                    borderRadius: 'var(--radius-lg)',
                     fontSize: '14px',
                     fontWeight: 600,
-                    color: '#fff',
-                    border: 'none',
-                    cursor: 'pointer',
-                    transition: 'all 0.2s',
                     background: saved
                       ? 'linear-gradient(135deg, #16A34A, #15803D)'
-                      : 'linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%)',
+                      : 'linear-gradient(135deg, var(--primary) 0%, var(--primary-container) 100%)',
                     boxShadow: saved
                       ? '0 4px 16px rgba(22,163,74,0.3)'
-                      : '0 4px 16px rgba(124,58,237,0.3)',
+                      : '0 4px 16px rgba(250,185,131,0.3)',
                   }}
                 >
-                  <Save size={14} />
+                  <span className="material-symbols-outlined" style={{ fontSize: '14px' }}>
+                    {saved ? 'check' : 'save'}
+                  </span>
                   {saved ? 'Saved!' : 'Save Changes'}
                 </motion.button>
               </div>

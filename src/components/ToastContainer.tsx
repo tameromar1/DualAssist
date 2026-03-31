@@ -1,30 +1,20 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { X, CheckCircle, AlertCircle, Info, AlertTriangle } from 'lucide-react';
 import { useToastStore } from '../store/toastStore';
 import type { Toast } from '../store/toastStore';
 
 const borderColor: Record<Toast['type'], string> = {
   success: '#10B981',
-  error: '#EF4444',
-  info: '#7C3AED',
+  error: '#ffb4ab',
+  info: '#fab983',
   warning: '#F59E0B',
 };
 
-const iconColor: Record<Toast['type'], string> = {
-  success: '#10B981',
-  error: '#EF4444',
-  info: '#A78BFA',
-  warning: '#F59E0B',
+const iconMap: Record<Toast['type'], { name: string; color: string }> = {
+  success: { name: 'check_circle', color: '#10B981' },
+  error: { name: 'error', color: '#ffb4ab' },
+  info: { name: 'info', color: '#fab983' },
+  warning: { name: 'warning', color: '#F59E0B' },
 };
-
-function ToastIcon({ type }: { type: Toast['type'] }) {
-  const color = iconColor[type];
-  const size = 15;
-  if (type === 'success') return <CheckCircle size={size} color={color} />;
-  if (type === 'error') return <AlertCircle size={size} color={color} />;
-  if (type === 'warning') return <AlertTriangle size={size} color={color} />;
-  return <Info size={size} color={color} />;
-}
 
 export default function ToastContainer() {
   const { toasts, removeToast } = useToastStore();
@@ -61,20 +51,26 @@ export default function ToastContainer() {
                 maxWidth: '360px',
                 padding: '12px 14px',
                 borderRadius: '12px',
-                background: 'rgba(12,12,22,0.97)',
-                border: '1px solid rgba(255,255,255,0.08)',
+                background: 'rgba(19,19,18,0.97)',
+                border: '1px solid rgba(81,68,59,0.15)',
                 backdropFilter: 'blur(24px)',
                 WebkitBackdropFilter: 'blur(24px)',
-                boxShadow: `0 8px 40px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.04) inset`,
+                boxShadow: '0 8px 40px rgba(0,0,0,0.6)',
                 borderLeft: `3px solid ${borderColor[toast.type]}`,
               }}
             >
-              <ToastIcon type={toast.type} />
+              <span
+                className="material-symbols-outlined"
+                style={{ fontSize: '15px', color: iconMap[toast.type].color, flexShrink: 0 }}
+              >
+                {iconMap[toast.type].name}
+              </span>
               <span
                 style={{
                   flex: 1,
                   fontSize: '13px',
-                  color: 'rgba(255,255,255,0.85)',
+                  color: 'var(--on-surface)',
+                  opacity: 0.85,
                   lineHeight: '1.4',
                 }}
               >
@@ -86,17 +82,17 @@ export default function ToastContainer() {
                   background: 'none',
                   border: 'none',
                   cursor: 'pointer',
-                  color: 'rgba(255,255,255,0.3)',
+                  color: 'var(--outline)',
                   padding: '2px',
                   display: 'flex',
                   alignItems: 'center',
                   flexShrink: 0,
-                  transition: 'color 0.15s',
+                  transition: 'color var(--transition)',
                 }}
-                onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.7)'; }}
-                onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.3)'; }}
+                onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.color = 'var(--on-surface)'; }}
+                onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.color = 'var(--outline)'; }}
               >
-                <X size={13} />
+                <span className="material-symbols-outlined" style={{ fontSize: '13px' }}>close</span>
               </button>
             </div>
           </motion.div>

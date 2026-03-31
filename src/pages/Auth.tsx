@@ -1,9 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Mail, Lock, User, Loader2, AlertCircle } from 'lucide-react';
 import { supabase } from '../lib/supabase';
-import GlowButton from '../components/ui/glow-button';
 import { useAppStore } from '../store/appStore';
 
 type AuthTab = 'login' | 'signup';
@@ -18,6 +16,8 @@ const Auth = () => {
   const [displayName, setDisplayName] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [forgotMode, setForgotMode] = useState(false);
+  const [resetSent, setResetSent] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -51,366 +51,263 @@ const Auth = () => {
     }
   };
 
-  const tabVariants = {
-    hidden: { opacity: 0, x: tab === 'login' ? -20 : 20 },
-    visible: { opacity: 1, x: 0 },
-    exit: { opacity: 0, x: tab === 'login' ? 20 : -20 },
-  };
-
   return (
-    <div
-      style={{
-        height: '100%',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        background: '#0A0A0F',
-        position: 'relative',
-        overflow: 'hidden',
-      }}
-    >
-      {/* Animated aurora glows */}
-      <div style={{
-        position: 'absolute',
-        width: '600px',
-        height: '600px',
-        borderRadius: '50%',
-        background: 'radial-gradient(circle, rgba(124,58,237,0.12) 0%, transparent 65%)',
-        top: '-100px',
-        left: '50%',
-        transform: 'translateX(-50%)',
-        animation: 'aurora-1 12s ease-in-out infinite',
-        pointerEvents: 'none',
-      }} />
-      <div style={{
-        position: 'absolute',
-        width: '400px',
-        height: '400px',
-        borderRadius: '50%',
-        background: 'radial-gradient(circle, rgba(236,72,153,0.07) 0%, transparent 65%)',
-        bottom: '0px',
-        right: '15%',
-        animation: 'aurora-2 10s ease-in-out infinite',
-        pointerEvents: 'none',
-      }} />
+    <div style={{
+      minHeight: '100dvh',
+      background: 'var(--background)',
+      backgroundImage: 'radial-gradient(ellipse 80% 50% at 50% 0%, rgba(250,185,131,0.05) 0%, transparent 55%)',
+      display: 'flex', flexDirection: 'column', alignItems: 'center',
+      justifyContent: 'center', padding: '32px 16px',
+    }}>
+
+      {/* Logotype above card */}
       <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, ease: 'easeOut' }}
-        style={{ width: '100%', maxWidth: '448px', padding: '0 24px' }}
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ delay: 0.1, duration: 0.5 }}
+        style={{ textAlign: 'center', marginBottom: '36px' }}
       >
-        {/* Logo */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.1, duration: 0.5 }}
-          style={{ textAlign: 'center', marginBottom: '32px' }}
-        >
-          <h1 style={{ fontSize: '32px', fontWeight: 700, letterSpacing: '-0.02em', margin: 0, color: '#fff', fontFamily: 'Inter, sans-serif' }}>
-            DualAssist
-          </h1>
-          <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: '14px', marginTop: '8px' }}>
-            Your AI-powered study & coding companion
-          </p>
-        </motion.div>
+        <h1 style={{
+          fontFamily: 'Newsreader, serif', fontStyle: 'italic',
+          fontSize: '44px', color: '#fab983', fontWeight: 400,
+          letterSpacing: '-0.02em', lineHeight: 1, marginBottom: '10px',
+        }}>DualAssist</h1>
+        <p style={{
+          fontFamily: 'Manrope, sans-serif', fontSize: '10px',
+          letterSpacing: '0.2em', color: 'rgba(250,185,131,0.3)',
+          textTransform: 'uppercase',
+        }}>AI-Powered Learning</p>
+      </motion.div>
 
-        {/* Auth Card */}
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2, duration: 0.5 }}
-          style={{
-            borderRadius: '16px',
-            overflow: 'hidden',
-            background: 'rgba(16,16,28,0.92)',
-            backdropFilter: 'blur(24px)',
-            WebkitBackdropFilter: 'blur(24px)',
-            border: '1px solid rgba(255,255,255,0.1)',
-            boxShadow: '0 24px 64px rgba(0,0,0,0.6), 0 0 0 1px rgba(124,58,237,0.1), 0 0 0 1px rgba(255,255,255,0.05) inset',
-          }}
-        >
-          {/* Tabs */}
-          <div style={{ display: 'flex', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
-            {(['login', 'signup'] as AuthTab[]).map((t) => (
-              <button
-                key={t}
-                onClick={() => {
-                  setTab(t);
-                  setError(null);
-                }}
-                style={{
-                  position: 'relative',
-                  flex: 1,
-                  height: '44px',
-                  fontSize: '15px',
-                  fontWeight: 500,
-                  cursor: 'pointer',
-                  background: 'none',
-                  border: 'none',
-                  transition: 'color 0.15s',
-                  color: tab === t ? '#fff' : 'rgba(255,255,255,0.4)',
-                }}
-              >
-                {t === 'login' ? 'Log In' : 'Sign Up'}
-                {tab === t && (
-                  <motion.div
-                    layoutId="auth-tab-indicator"
-                    style={{
-                      position: 'absolute',
-                      bottom: 0,
-                      left: 0,
-                      right: 0,
-                      height: '2px',
-                      background: '#7C3AED',
-                    }}
-                    transition={{ type: 'spring', stiffness: 500, damping: 35 }}
-                  />
-                )}
-              </button>
-            ))}
-          </div>
+      {/* Login card */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.2, duration: 0.5 }}
+        style={{
+          background: 'var(--surface-container-low)', borderRadius: '16px', padding: '40px',
+          width: '100%', maxWidth: '420px',
+          boxShadow: '0 24px 64px rgba(0,0,0,0.5)',
+          border: '1px solid var(--outline-variant)',
+        }}
+      >
+        <h2 style={{
+          fontFamily: 'Newsreader, serif', fontStyle: 'italic',
+          fontSize: '26px', color: 'var(--on-surface)', fontWeight: 400,
+          marginBottom: '4px', lineHeight: 1.2,
+        }}>{tab === 'login' ? 'Welcome back.' : 'Create your account.'}</h2>
+        <p style={{
+          fontFamily: 'Manrope, sans-serif', fontSize: '13px',
+          color: 'var(--on-surface-variant)', marginBottom: '32px',
+        }}>{tab === 'login' ? 'Sign in to your account to continue.' : 'Start learning with DualAssist.'}</p>
 
-          {/* Form */}
-          <div style={{ padding: 40 }}>
-            <AnimatePresence mode="wait">
-              <motion.form
-                key={tab}
-                variants={tabVariants}
-                initial="hidden"
-                animate="visible"
-                exit="exit"
-                transition={{ duration: 0.25 }}
-                onSubmit={handleSubmit}
-                style={{ display: 'flex', flexDirection: 'column' }}
-              >
-                {/* Display Name (signup only) */}
-                {tab === 'signup' && (
-                  <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: 'auto' }}
-                    exit={{ opacity: 0, height: 0 }}
-                    style={{ position: 'relative', marginBottom: 16 }}
-                  >
-                    <div
-                      style={{
-                        position: 'absolute',
-                        top: 0,
-                        left: 0,
-                        width: 40,
-                        height: 48,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        color: 'rgba(255,255,255,0.3)',
-                        pointerEvents: 'none',
-                      }}
-                    >
-                      <User size={18} />
-                    </div>
-                    <input
-                      type="text"
-                      placeholder="Display name"
-                      value={displayName}
-                      onChange={(e) => setDisplayName(e.target.value)}
-                      style={{
-                        width: '100%',
-                        height: 48,
-                        padding: '12px 16px 12px 44px',
-                        fontSize: 14,
-                        color: '#fff',
-                        background: 'rgba(255,255,255,0.05)',
-                        backdropFilter: 'blur(12px)',
-                        WebkitBackdropFilter: 'blur(12px)',
-                        border: '1px solid rgba(255,255,255,0.09)',
-                        borderRadius: '12px',
-                        outline: 'none',
-                        boxSizing: 'border-box',
-                        transition: 'border-color 0.2s, box-shadow 0.2s',
-                      }}
-                      onFocus={(e) => {
-                        e.currentTarget.style.borderColor = 'rgba(124,58,237,0.6)';
-                        e.currentTarget.style.boxShadow = '0 0 0 3px rgba(124,58,237,0.12)';
-                      }}
-                      onBlur={(e) => {
-                        e.currentTarget.style.borderColor = 'rgba(255,255,255,0.09)';
-                        e.currentTarget.style.boxShadow = 'none';
-                      }}
-                    />
-                  </motion.div>
-                )}
+        {forgotMode ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+            <h2 style={{ fontFamily: 'Newsreader, serif', fontStyle: 'italic', fontSize: '24px', color: '#ece9e4', fontWeight: 400, margin: 0 }}>
+              Reset your password
+            </h2>
+            <p style={{ fontFamily: 'Manrope, sans-serif', fontSize: '13px', color: 'rgba(210,190,170,0.7)', margin: 0 }}>
+              Enter your email and we&apos;ll send a reset link valid for 15 minutes.
+            </p>
 
-                {/* Email */}
-                <div style={{ position: 'relative', marginBottom: 16 }}>
-                  <div
-                    style={{
-                      position: 'absolute',
-                      left: '14px',
-                      top: '50%',
-                      transform: 'translateY(-50%)',
-                      color: 'rgba(255,255,255,0.5)',
-                      pointerEvents: 'none',
-                      zIndex: 2,
-                      display: 'flex',
-                      alignItems: 'center',
-                    }}
-                  >
-                    <Mail size={16} color="rgba(255,255,255,0.5)" />
-                  </div>
+            {resetSent ? (
+              <p style={{ fontFamily: 'Manrope, sans-serif', fontSize: '13px', color: '#fab983', textAlign: 'center', margin: 0 }}>
+                Check your email for a reset link.
+              </p>
+            ) : (
+              <>
+                <div>
+                  <label style={{ display: 'block', fontFamily: 'Manrope, sans-serif', fontSize: '9px', letterSpacing: '0.16em', textTransform: 'uppercase' as const, color: 'rgba(250,185,131,0.7)', marginBottom: '8px', fontWeight: 600 }}>
+                    Email
+                  </label>
                   <input
                     type="email"
-                    placeholder="Email address"
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                    style={{
-                      width: '100%',
-                      height: 48,
-                      padding: '12px 16px 12px 42px',
-                      fontSize: 14,
-                      color: '#fff',
-                      WebkitTextFillColor: 'white',
-                      background: 'rgba(255,255,255,0.06)',
-                      border: '1px solid rgba(255,255,255,0.09)',
-                      borderRadius: '12px',
-                      outline: 'none',
-                      boxSizing: 'border-box',
-                      transition: 'border-color 0.2s, box-shadow 0.2s',
-                    }}
-                    onFocus={(e) => {
-                      e.currentTarget.style.borderColor = 'rgba(124,58,237,0.6)';
-                      e.currentTarget.style.boxShadow = '0 0 0 3px rgba(124,58,237,0.12)';
-                    }}
-                    onBlur={(e) => {
-                      e.currentTarget.style.borderColor = 'rgba(255,255,255,0.09)';
-                      e.currentTarget.style.boxShadow = 'none';
-                    }}
+                    onChange={e => setEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    style={{ width: '100%', background: 'transparent', border: 'none', borderBottom: '1px solid rgba(250,185,131,0.15)', outline: 'none', padding: '8px 0', fontFamily: 'Manrope, sans-serif', fontSize: '14px', color: '#ece9e4', caretColor: '#fab983' }}
                   />
                 </div>
-
-                {/* Password */}
-                <div style={{ position: 'relative', marginBottom: 16 }}>
-                  <div
-                    style={{
-                      position: 'absolute',
-                      left: '14px',
-                      top: '50%',
-                      transform: 'translateY(-50%)',
-                      color: 'rgba(255,255,255,0.5)',
-                      pointerEvents: 'none',
-                      zIndex: 2,
-                      display: 'flex',
-                      alignItems: 'center',
-                    }}
-                  >
-                    <Lock size={16} color="rgba(255,255,255,0.5)" />
-                  </div>
-                  <input
-                    type="password"
-                    placeholder="Password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                    minLength={6}
-                    style={{
-                      width: '100%',
-                      height: 48,
-                      padding: '12px 16px 12px 42px',
-                      fontSize: 14,
-                      color: '#fff',
-                      WebkitTextFillColor: 'white',
-                      background: 'rgba(255,255,255,0.06)',
-                      border: '1px solid rgba(255,255,255,0.09)',
-                      borderRadius: '12px',
-                      outline: 'none',
-                      boxSizing: 'border-box',
-                      transition: 'border-color 0.2s, box-shadow 0.2s',
-                    }}
-                    onFocus={(e) => {
-                      e.currentTarget.style.borderColor = 'rgba(124,58,237,0.6)';
-                      e.currentTarget.style.boxShadow = '0 0 0 3px rgba(124,58,237,0.12)';
-                    }}
-                    onBlur={(e) => {
-                      e.currentTarget.style.borderColor = 'rgba(255,255,255,0.09)';
-                      e.currentTarget.style.boxShadow = 'none';
-                    }}
-                  />
-                </div>
-
-                {/* Error */}
-                <AnimatePresence>
-                  {error && (
-                    <motion.div
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: 'auto' }}
-                      exit={{ opacity: 0, height: 0 }}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '8px',
-                        color: '#F87171',
-                        padding: '0 4px',
-                        fontSize: 14,
-                        marginBottom: 16,
-                      }}
-                    >
-                      <AlertCircle size={16} />
-                      <span>{error}</span>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-
-                {/* Submit */}
-                <GlowButton
-                  variant="purple"
-                  borderRadius="10px"
-                  forceShow={true}
-                  style={{ width: '100%', marginTop: 8, opacity: loading ? 0.5 : 1 }}
+                <button
+                  type="button"
+                  onClick={async () => {
+                    if (!email) return;
+                    setLoading(true);
+                    const { error: resetError } = await supabase.auth.resetPasswordForEmail(
+                      email,
+                      { redirectTo: window.location.origin + '/reset-password' }
+                    );
+                    setLoading(false);
+                    if (!resetError) setResetSent(true);
+                    else setError(resetError.message);
+                  }}
+                  disabled={loading}
+                  style={{ width: '100%', padding: '16px', background: '#fab983', border: 'none', borderRadius: '10px', cursor: 'pointer', fontFamily: 'Newsreader, serif', fontStyle: 'italic', fontSize: '18px', color: '#131210', transition: 'background 200ms' }}
                 >
-                  <button
-                    type="submit"
-                    disabled={loading}
-                    style={{
-                      width: '100%',
-                      height: 48,
-                      fontSize: 15,
-                      fontWeight: 600,
-                      borderRadius: '10px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: '8px',
-                      background: 'rgba(35, 34, 57, 1)',
-                      color: '#fff',
-                      border: 'none',
-                      cursor: loading ? 'not-allowed' : 'pointer',
-                    }}
-                  >
-                    {loading ? (
-                      <Loader2 size={20} style={{ animation: 'spin 1s linear infinite' }} />
-                    ) : tab === 'login' ? (
-                      'Log In'
-                    ) : (
-                      'Create Account'
-                    )}
-                  </button>
-                </GlowButton>
-              </motion.form>
-            </AnimatePresence>
-          </div>
-        </motion.div>
+                  {loading ? 'Sending...' : 'Send Reset Link'}
+                </button>
+              </>
+            )}
 
-        {/* Footer hint */}
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.5, duration: 0.5 }}
-          style={{ textAlign: 'center', color: 'rgba(255,255,255,0.25)', fontSize: '12px', marginTop: '24px' }}
-        >
-          {tab === 'login'
-            ? "Don't have an account? Click Sign Up above."
-            : 'Already have an account? Click Log In above.'}
-        </motion.p>
+            <button
+              type="button"
+              onClick={() => { setForgotMode(false); setResetSent(false); setError(null); }}
+              style={{ background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'Manrope, sans-serif', fontSize: '12px', color: 'rgba(250,185,131,0.6)', textAlign: 'center' }}
+            >
+              &larr; Back to sign in
+            </button>
+          </div>
+        ) : ( <>
+        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
+
+          {/* Display Name (signup only) */}
+          {tab === 'signup' && (
+            <div>
+              <label style={{
+                display: 'block', fontFamily: 'Manrope, sans-serif',
+                fontSize: '9px', letterSpacing: '0.16em',
+                textTransform: 'uppercase' as const,
+                color: 'rgba(250,185,131,0.7)', marginBottom: '8px', fontWeight: 600,
+              }}>Username</label>
+              <input
+                type="text"
+                placeholder="Choose a username"
+                value={displayName}
+                onChange={e => setDisplayName(e.target.value)}
+                style={{
+                  width: '100%', background: 'transparent', border: 'none',
+                  borderBottom: '1px solid var(--outline-variant)', outline: 'none',
+                  padding: '8px 0', fontFamily: 'Manrope, sans-serif',
+                  fontSize: '14px', color: 'var(--on-surface)', caretColor: '#fab983',
+                }}
+              />
+            </div>
+          )}
+
+          {/* Email field */}
+          <div>
+            <label style={{
+              display: 'block', fontFamily: 'Manrope, sans-serif',
+              fontSize: '9px', letterSpacing: '0.16em',
+              textTransform: 'uppercase' as const,
+              color: 'rgba(250,185,131,0.7)', marginBottom: '8px', fontWeight: 600,
+            }}>Email</label>
+            <input
+              type="email"
+              placeholder="you@example.com"
+              value={email}
+              onChange={e => setEmail(e.target.value)}
+              required
+              style={{
+                width: '100%', background: 'transparent', border: 'none',
+                borderBottom: '1px solid rgba(250,185,131,0.15)', outline: 'none',
+                padding: '8px 0', fontFamily: 'Manrope, sans-serif',
+                fontSize: '14px', color: '#ece9e4', caretColor: '#fab983',
+              }}
+            />
+          </div>
+
+          {/* Password field */}
+          <div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+              <label style={{
+                fontFamily: 'Manrope, sans-serif', fontSize: '9px',
+                letterSpacing: '0.16em', textTransform: 'uppercase' as const,
+                color: 'rgba(250,185,131,0.7)', fontWeight: 600,
+              }}>Password</label>
+              {tab === 'login' && (
+                <button type="button" onClick={() => setForgotMode(true)} style={{
+                  background: 'none', border: 'none', cursor: 'pointer',
+                  fontFamily: 'Manrope, sans-serif', fontSize: '9px',
+                  letterSpacing: '0.12em', textTransform: 'uppercase' as const,
+                  color: 'rgba(250,185,131,0.5)',
+                }}>Forgot password?</button>
+              )}
+            </div>
+            <input
+              type="password"
+              placeholder="••••••••"
+              value={password}
+              onChange={e => setPassword(e.target.value)}
+              required
+              minLength={6}
+              style={{
+                width: '100%', background: 'transparent', border: 'none',
+                borderBottom: '1px solid rgba(250,185,131,0.15)', outline: 'none',
+                padding: '8px 0', fontFamily: 'Manrope, sans-serif',
+                fontSize: '14px', color: '#ece9e4', caretColor: '#fab983',
+              }}
+            />
+          </div>
+
+          {/* Sign In button */}
+          <button
+            type="submit"
+            disabled={loading}
+            style={{
+              width: '100%', padding: '16px',
+              background: loading ? 'rgba(250,185,131,0.55)' : '#fab983',
+              border: 'none', borderRadius: '10px',
+              cursor: loading ? 'not-allowed' : 'pointer',
+              fontFamily: 'Newsreader, serif', fontStyle: 'italic',
+              fontSize: '18px', color: '#131210',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              gap: '10px', marginTop: '4px', transition: 'background 200ms ease',
+            }}
+            onMouseEnter={e => { if (!loading) (e.currentTarget as HTMLElement).style.background = '#fcc49a' }}
+            onMouseLeave={e => { if (!loading) (e.currentTarget as HTMLElement).style.background = '#fab983' }}
+          >
+            {loading ? 'Authenticating...' : (
+              <>
+                {tab === 'login' ? 'Sign In' : 'Create Account'}
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="#131210"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+              </>
+            )}
+          </button>
+        </form>
+
+        {/* Create account / Sign in link */}
+        <p style={{
+          textAlign: 'center', fontFamily: 'Manrope, sans-serif',
+          fontSize: '12px', color: 'rgba(210,190,170,0.6)', marginTop: '20px',
+        }}>
+          {tab === 'login' ? (
+            <>
+              Don&apos;t have an account?{' '}
+              <button
+                type="button"
+                onClick={() => { setTab('signup'); setError(null); }}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'Manrope, sans-serif', fontSize: '12px', color: '#fab983', fontWeight: 500 }}
+              >Create an account</button>
+            </>
+          ) : (
+            <>
+              Already have an account?{' '}
+              <button
+                type="button"
+                onClick={() => { setTab('login'); setError(null); }}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'Manrope, sans-serif', fontSize: '12px', color: '#fab983', fontWeight: 500 }}
+              >Sign in</button>
+            </>
+          )}
+        </p>
+        </> )}
+
+        {/* Error message */}
+        <AnimatePresence>
+          {error && (
+            <motion.p
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              style={{ textAlign: 'center', fontFamily: 'Manrope, sans-serif', fontSize: '12px', color: '#dd6974', marginTop: '12px' }}
+            >
+              {error}
+            </motion.p>
+          )}
+        </AnimatePresence>
       </motion.div>
+
     </div>
   );
 };

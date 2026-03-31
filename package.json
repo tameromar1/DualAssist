@@ -7,14 +7,17 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "process-syllabus": "node --max-old-space-size=8192 --expose-gc --import tsx/esm scripts/process-syllabus.ts"
   },
   "dependencies": {
     "@monaco-editor/react": "^4.7.0",
     "@supabase/supabase-js": "^2.99.3",
     "@tailwindcss/vite": "^4.2.2",
+    "@xyflow/react": "^12.10.2",
     "axios": "^1.13.6",
     "framer-motion": "^12.38.0",
+    "katex": "^0.16.40",
     "lucide-react": "^0.577.0",
     "pdfjs-dist": "^5.5.207",
     "react": "^19.2.4",
@@ -22,7 +25,9 @@
     "react-markdown": "^10.1.0",
     "react-router-dom": "^7.13.1",
     "react-syntax-highlighter": "^16.1.1",
+    "rehype-katex": "^7.0.1",
     "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0",
     "tailwindcss": "^4.2.2",
     "tesseract.js": "^7.0.0",
     "zustand": "^5.0.12"
@@ -38,6 +43,8 @@
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.5.2",
     "globals": "^17.4.0",
+    "pdf-parse": "^1.1.1",
+    "tsx": "^4.21.0",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.57.0",
     "vite": "^8.0.1"

@@ -1,62 +1,76 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Paperclip, Send, Square, Brain, FileText, Lightbulb } from 'lucide-react';
-import GlowButton from './ui/glow-button';
 import { useAppStore } from '../store/appStore';
 import { useChat } from '../hooks/useChat';
 import { processFile, getAcceptString, isFileAccepted } from '../lib/fileProcessor';
 import type { ProcessedFile } from '../lib/fileProcessor';
-import IridescentOrb from './IridescentOrb';
 import ChatMessage from './ChatMessage';
 import FileChip from './FileChip';
 import MaterialActions from './MaterialActions';
+import NotesFlashcardsView from './NotesFlashcardsView';
 
-const QUIZ_SUGGESTIONS = [
-  { title: 'Quiz Mode', text: 'Quiz me about World War 2', icon: Brain },
-  { title: 'Quiz Mode', text: 'Quiz me about the Solar System', icon: Brain },
-  { title: 'Quiz Mode', text: 'Quiz me about Python basics', icon: Brain },
-  { title: 'Quiz Mode', text: 'Quiz me about the French Revolution', icon: Brain },
-  { title: 'Quiz Mode', text: 'Quiz me about Human Biology', icon: Brain },
-  { title: 'Quiz Mode', text: 'Quiz me about Ancient Rome', icon: Brain },
-  { title: 'Quiz Mode', text: 'Quiz me about Climate Change', icon: Brain },
-  { title: 'Quiz Mode', text: 'Quiz me about Algebra', icon: Brain },
-];
-const SUMMARIZE_SUGGESTIONS = [
-  { title: 'Summarize', text: 'Summarize the causes of World War 1', icon: FileText },
-  { title: 'Summarize', text: 'Summarize how photosynthesis works', icon: FileText },
-  { title: 'Summarize', text: 'Summarize the water cycle', icon: FileText },
-  { title: 'Summarize', text: "Summarize Newton's laws of motion", icon: FileText },
-  { title: 'Summarize', text: 'Summarize the Cold War', icon: FileText },
-  { title: 'Summarize', text: 'Summarize DNA replication', icon: FileText },
-  { title: 'Summarize', text: "Summarize the Roman Empire's fall", icon: FileText },
-];
-const EXPLAIN_SUGGESTIONS = [
-  { title: 'Explain', text: 'Explain how black holes form', icon: Lightbulb },
-  { title: 'Explain', text: 'Explain what machine learning is', icon: Lightbulb },
-  { title: 'Explain', text: 'Explain the theory of relativity', icon: Lightbulb },
-  { title: 'Explain', text: 'Explain how vaccines work', icon: Lightbulb },
-  { title: 'Explain', text: 'Explain supply and demand', icon: Lightbulb },
-  { title: 'Explain', text: 'Explain how computers store data', icon: Lightbulb },
-  { title: 'Explain', text: 'Explain the greenhouse effect', icon: Lightbulb },
-];
-function pickRandom<T>(arr: T[]): T {
-  return arr[Math.floor(Math.random() * arr.length)];
-}
+// ── Bento card data ──────────────────────────────────────────────────────────
+
+const BENTO_CARDS = [
+  {
+    id: 'quiz',
+    title: 'Quiz Mode',
+    description: 'Test your knowledge with AI-generated assessments tailored to your current curriculum.',
+    icon: 'quiz',
+    badge: 'New',
+    span: 8,
+    cta: 'Launch Assessment',
+    ctaIcon: 'arrow_forward',
+    decorativeIcon: 'lightbulb',
+    prompt: 'Quiz me about',
+  },
+  {
+    id: 'summarize',
+    title: 'Summarize',
+    description: 'Turn long lectures into concise, actionable notes and key takeaways.',
+    icon: 'auto_awesome',
+    span: 4,
+    bottomIcon: 'add_circle',
+    prompt: 'Summarize',
+  },
+  {
+    id: 'explain',
+    title: 'Explain',
+    description: 'Get simplified breakdowns of complex concepts using first-principles thinking.',
+    icon: 'psychology',
+    span: 4,
+    bottomIcon: 'forum',
+    prompt: 'Explain',
+  },
+  {
+    id: 'flashcards',
+    title: 'Flashcards',
+    description: 'Active recall practice for long-term retention via spaced repetition.',
+    icon: 'style',
+    span: 4,
+    bottomIcon: 'history',
+    prompt: 'Create flashcards about',
+  },
+  {
+    id: 'notes',
+    title: 'Notes',
+    description: 'A visual canvas to connect ideas and build your second brain.',
+    icon: 'edit_note',
+    badge: 'New',
+    span: 4,
+    bottomIcon: 'draw',
+    bottomLabel: 'Open Canvas',
+  },
+] as const;
 
 export default function StudyMode() {
+  const studyView = useAppStore((s) => s.studyView);
   const user = useAppStore((s) => s.user);
   const { messages, isStreaming, sendMessage, sendSilentMessage, stopStreaming, activeSessionId, setMaterial, sessions } = useChat();
   const [inputValue, setInputValue] = useState('');
-  const [inputFocused, setInputFocused] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-
-  const [randomSuggestions] = useState(() => [
-    pickRandom(QUIZ_SUGGESTIONS),
-    pickRandom(SUMMARIZE_SUGGESTIONS),
-    pickRandom(EXPLAIN_SUGGESTIONS),
-  ]);
 
   const [attachedFile, setAttachedFile] = useState<File | null>(null);
   const [processedFile, setProcessedFile] = useState<ProcessedFile | null>(null);
@@ -64,6 +78,10 @@ export default function StudyMode() {
   const [showMaterialActions, setShowMaterialActions] = useState(false);
 
   const showWelcome = activeSessionId === null && messages.length === 0;
+
+  // Get session title for the header
+  const activeSession = sessions.find((s) => s.id === activeSessionId);
+  const sessionTitle = activeSession?.title ?? 'New Conversation';
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -76,7 +94,7 @@ export default function StudyMode() {
     return 'Good Evening';
   };
 
-  // ── Quiz format instruction injected silently into the API payload ───────────
+  // ── Quiz / Flashcard format instructions ─────────────────────────────────────
   const QUIZ_FORMAT_INSTRUCTION = `\n\nIMPORTANT: You MUST respond with ONLY a valid JSON object — no text before, after, or around it. Do NOT wrap in markdown code fences. Do NOT write \`\`\`json. Just output the raw JSON object directly. Use this exact schema:
 {
   "type": "quiz",
@@ -93,7 +111,6 @@ export default function StudyMode() {
 }
 Generate exactly 5 questions. The "correct" field is the zero-based index (0–3) of the correct option.`;
 
-  // ── Flashcard format instruction ─────────────────────────────────────────────
   const FLASHCARD_FORMAT_INSTRUCTION = `\n\nIMPORTANT: You MUST respond with ONLY a valid JSON object — no text before, after, or around it. Do NOT wrap in markdown code fences. Do NOT write \`\`\`json. Just output the raw JSON object directly. Use this exact schema:
 {
   "type": "flashcards",
@@ -119,7 +136,6 @@ Generate exactly 8 flashcards covering the key concepts.`;
       const content = overrideContent ?? inputValue.trim();
       if (!content || isStreaming) return;
 
-      // Detect intent and inject the right JSON format instruction
       let apiOverride: string | undefined;
       if (isQuizRequest(content)) {
         apiOverride = content + QUIZ_FORMAT_INSTRUCTION;
@@ -159,7 +175,6 @@ Generate exactly 8 flashcards covering the key concepts.`;
       e.preventDefault();
       handleSend();
     }
-    // Shift+Enter = newline (default). Ctrl+Enter also sends.
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
       e.preventDefault();
       handleSend();
@@ -222,13 +237,21 @@ Generate exactly 8 flashcards covering the key concepts.`;
 
   const canSend = (inputValue.trim().length > 0 || !!processedFile) && !isStreaming;
 
+  if (studyView === 'library') {
+    return (
+      <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
+        <NotesFlashcardsView />
+      </div>
+    );
+  }
+
   return (
     <div
       style={{
         height: '100%',
         display: 'flex',
         flexDirection: 'column',
-        background: '#0A0A0F',
+        background: 'var(--surface)',
         position: 'relative',
         overflow: 'clip',
       }}
@@ -242,31 +265,14 @@ Generate exactly 8 flashcards covering the key concepts.`;
         style={{ display: 'none' }}
       />
 
-      {/* Multi-layer radial purple glow background */}
+      {/* ── Scrollable content area ── */}
       <div
         style={{
-          position: 'absolute',
-          inset: 0,
-          pointerEvents: 'none',
-          background: [
-            'radial-gradient(ellipse 85% 65% at 50% 38%, rgba(124,58,237,0.13) 0%, transparent 65%)',
-            'radial-gradient(ellipse 45% 35% at 50% 33%, rgba(139,92,246,0.08) 0%, transparent 50%)',
-            'radial-gradient(ellipse 30% 25% at 25% 75%, rgba(236,72,153,0.04) 0%, transparent 55%)',
-            'radial-gradient(ellipse 30% 25% at 75% 80%, rgba(56,189,248,0.04) 0%, transparent 55%)',
-          ].join(', '),
-          zIndex: 0,
-        }}
-      />
-
-      {/* ── Scrollable message area ── */}
-      <div
-        style={{
+          overflowY: 'scroll',
           flex: 1,
-          overflowY: 'auto',
-          position: 'relative',
-          zIndex: 1,
-          // Bottom padding to clear the fixed input bar
-          paddingBottom: '140px',
+          minHeight: 0,
+          height: '100%',
+          contain: 'strict',
         }}
       >
         <AnimatePresence mode="wait">
@@ -280,44 +286,199 @@ Generate exactly 8 flashcards covering the key concepts.`;
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
-                justifyContent: 'center',
+                justifyContent: 'flex-start',
                 minHeight: '100%',
-                padding: '40px 24px',
+                padding: '96px 48px 160px',
               }}
             >
-              <div style={{ marginBottom: '36px' }}>
-                <IridescentOrb visible />
-              </div>
+              {/* Greeting header */}
+              <header style={{ width: '100%', maxWidth: '1200px', textAlign: 'center', marginBottom: '64px' }}>
+                <motion.h1
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.2, duration: 0.5 }}
+                  className="font-headline"
+                  style={{
+                    fontSize: 'clamp(2.5rem, 5vw, 3.75rem)',
+                    color: 'var(--on-surface)',
+                    lineHeight: 1.1,
+                    marginBottom: '8px',
+                    fontWeight: 400,
+                  }}
+                >
+                  {getGreeting()}, {user?.display_name ?? 'Student'}.
+                  <br />
+                  <span
+                    className="font-headline"
+                    style={{
+                      fontStyle: 'italic',
+                      color: 'var(--primary-container)',
+                    }}
+                  >
+                    What would you like to master today?
+                  </span>
+                </motion.h1>
+              </header>
 
-              <motion.h1
-                initial={{ opacity: 0, y: 12 }}
+              {/* Bento grid */}
+              <motion.section
+                initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3, duration: 0.5 }}
+                transition={{ delay: 0.35, duration: 0.5 }}
                 style={{
-                  fontSize: '36px',
-                  fontWeight: 700,
-                  color: '#fff',
-                  marginBottom: '10px',
-                  textAlign: 'center',
-                  letterSpacing: '-0.02em',
+                  width: '100%',
+                  maxWidth: '1200px',
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(12, 1fr)',
+                  gap: '24px',
                 }}
               >
-                {getGreeting()}, {user?.display_name ?? 'Student'}.
-              </motion.h1>
+                {BENTO_CARDS.map((card) => (
+                  <motion.div
+                    key={card.id}
+                    whileHover={{ scale: 1.01 }}
+                    onClick={() => {
+                      if (card.id === 'notes') {
+                        useAppStore.getState().setStudyView('notes');
+                        return;
+                      }
+                      if ('prompt' in card && card.prompt) {
+                        handleSend(card.prompt);
+                      }
+                    }}
+                    style={{
+                      gridColumn: `span ${card.span}`,
+                      background: 'var(--surface-container-low)',
+                      borderRadius: 'var(--radius-xl)',
+                      padding: '32px',
+                      cursor: 'pointer',
+                      position: 'relative',
+                      overflow: 'hidden',
+                      transition: 'all 300ms cubic-bezier(0.4, 0, 0.2, 1)',
+                      outline: '1px solid rgba(81, 68, 59, 0.05)',
+                    }}
+                    onMouseEnter={(e) => {
+                      (e.currentTarget as HTMLDivElement).style.background = 'var(--surface-container)';
+                    }}
+                    onMouseLeave={(e) => {
+                      (e.currentTarget as HTMLDivElement).style.background = 'var(--surface-container-low)';
+                    }}
+                  >
+                    <div style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', height: '100%', justifyContent: 'space-between' }}>
+                      <div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
+                          {'badge' in card && card.badge && (
+                            <span style={{
+                              background: 'rgba(250, 185, 131, 0.2)',
+                              color: 'var(--primary)',
+                              fontSize: '10px',
+                              fontWeight: 700,
+                              padding: '2px 8px',
+                              borderRadius: '4px',
+                              letterSpacing: '0.15em',
+                              textTransform: 'uppercase',
+                            }}>
+                              {card.badge}
+                            </span>
+                          )}
+                          <span
+                            className="material-symbols-outlined"
+                            style={{
+                              fontSize: '20px',
+                              color: card.id === 'quiz' ? 'var(--primary)' : 'var(--secondary)',
+                            }}
+                          >
+                            {card.icon}
+                          </span>
+                        </div>
+                        <h3
+                          className="font-headline"
+                          style={{
+                            fontSize: card.span === 8 ? '1.875rem' : '1.5rem',
+                            color: 'var(--on-surface)',
+                            marginBottom: '8px',
+                          }}
+                        >
+                          {card.title}
+                        </h3>
+                        <p style={{
+                          color: 'var(--on-surface-variant)',
+                          fontSize: card.span === 8 ? '1.125rem' : '0.875rem',
+                          lineHeight: 1.6,
+                          maxWidth: card.span === 8 ? '28rem' : undefined,
+                        }}>
+                          {card.description}
+                        </p>
+                      </div>
 
-              <motion.p
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.45, duration: 0.5 }}
-                style={{
-                  fontSize: '16px',
-                  color: 'rgba(255,255,255,0.4)',
-                  textAlign: 'center',
-                  marginBottom: 0,
-                }}
-              >
-                What would you like to study today?
-              </motion.p>
+                      {'cta' in card && card.cta ? (
+                        <div
+                          style={{
+                            marginTop: '32px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            color: 'var(--primary)',
+                            fontWeight: 500,
+                          }}
+                        >
+                          {card.cta}
+                          <span className="material-symbols-outlined" style={{ marginLeft: '8px', fontSize: '18px' }}>
+                            {'ctaIcon' in card ? card.ctaIcon : 'arrow_forward'}
+                          </span>
+                        </div>
+                      ) : (
+                        <div style={{
+                          marginTop: '24px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          color: 'var(--on-surface-variant)',
+                        }}>
+                          {'bottomIcon' in card && (
+                            <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>
+                              {card.bottomIcon}
+                            </span>
+                          )}
+                          {'bottomLabel' in card && card.bottomLabel && (
+                            <span style={{
+                              marginLeft: '8px',
+                              fontSize: '12px',
+                              fontFamily: 'var(--font-label)',
+                            }}>
+                              {card.bottomLabel}
+                            </span>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
+                    {'decorativeIcon' in card && card.decorativeIcon && (
+                      <div style={{
+                        position: 'absolute',
+                        right: '-48px',
+                        bottom: '-48px',
+                        opacity: 0.08,
+                        pointerEvents: 'none',
+                      }}>
+                        <span className="material-symbols-outlined" style={{ fontSize: '240px' }}>
+                          {card.decorativeIcon}
+                        </span>
+                      </div>
+                    )}
+
+                    {card.id === 'notes' && (
+                      <div style={{ position: 'absolute', inset: 0, opacity: 0.05, pointerEvents: 'none' }}>
+                        <svg width="100%" height="100%" viewBox="0 0 100 100">
+                          <circle cx="20" cy="20" r="2" fill="currentColor" />
+                          <circle cx="80" cy="40" r="2" fill="currentColor" />
+                          <circle cx="50" cy="70" r="2" fill="currentColor" />
+                          <line x1="20" y1="20" x2="80" y2="40" stroke="currentColor" strokeWidth="0.5" />
+                          <line x1="80" y1="40" x2="50" y2="70" stroke="currentColor" strokeWidth="0.5" />
+                        </svg>
+                      </div>
+                    )}
+                  </motion.div>
+                ))}
+              </motion.section>
             </motion.div>
           ) : (
             <motion.div
@@ -325,16 +486,51 @@ Generate exactly 8 flashcards covering the key concepts.`;
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.25 }}
-              style={{ padding: '32px 24px 0' }}
+              style={{
+                padding: '40px 48px 0',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+              }}
             >
-              {/* Centered message column — 720px max */}
+              {/* ── Chat Session Header ── */}
+              <div style={{ width: '100%', maxWidth: '896px', marginBottom: '48px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <span
+                    style={{
+                      fontFamily: 'var(--font-label)',
+                      color: 'var(--primary)',
+                      fontSize: '12px',
+                      letterSpacing: '0.3em',
+                      textTransform: 'uppercase',
+                    }}
+                  >
+                    Session Active
+                  </span>
+                  <h2
+                    className="font-headline"
+                    style={{
+                      fontSize: 'clamp(2rem, 4vw, 3rem)',
+                      color: 'var(--on-surface)',
+                      lineHeight: 1.15,
+                      margin: 0,
+                      fontWeight: 400,
+                    }}
+                  >
+                    {sessionTitle}
+                  </h2>
+                </div>
+              </div>
+
+              {/* ── Chat Messages ── */}
               <div
                 style={{
-                  maxWidth: '720px',
-                  margin: '0 auto',
+                  width: '100%',
+                  maxWidth: '896px',
                   display: 'flex',
                   flexDirection: 'column',
-                  gap: '24px',
+                  gap: '48px',
+                  paddingBottom: '128px',
                 }}
               >
                 {messages.map((msg, i) => (
@@ -364,239 +560,189 @@ Generate exactly 8 flashcards covering the key concepts.`;
           left: 0,
           right: 0,
           zIndex: 10,
-          padding: '0 24px 20px',
-          background: 'linear-gradient(to top, #0A0A0F 60%, transparent)',
+          padding: '32px',
+          display: 'flex',
+          justifyContent: 'center',
+          pointerEvents: 'none',
         }}
       >
-        {/* Material Actions (after file processing) */}
-        <AnimatePresence>
-          {showMaterialActions && processedFile && !isStreaming && (
-            <div style={{ maxWidth: '720px', margin: '0 auto 12px' }}>
-              <MaterialActions
-                onAction={handleMaterialAction}
-                materialName={processedFile.name}
-              />
-            </div>
-          )}
-        </AnimatePresence>
+        <div style={{ width: '100%', maxWidth: '896px', pointerEvents: 'auto' }}>
+          {/* Material Actions */}
+          <AnimatePresence>
+            {showMaterialActions && processedFile && !isStreaming && (
+              <div style={{ marginBottom: '12px' }}>
+                <MaterialActions
+                  onAction={handleMaterialAction}
+                  materialName={processedFile.name}
+                />
+              </div>
+            )}
+          </AnimatePresence>
 
-        {/* Suggestion Cards */}
-        <AnimatePresence>
-          {showWelcome && !attachedFile && (
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 8, transition: { duration: 0.15 } }}
-              transition={{ delay: 0.55, duration: 0.4 }}
-              style={{
-                maxWidth: '720px',
-                margin: '0 auto 12px',
-                display: 'flex',
-                gap: '10px',
-              }}
-            >
-              {randomSuggestions.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <motion.button
-                    key={item.text}
-                    onClick={() => handleSend(item.text)}
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                    style={{
-                      flex: 1,
-                      background: 'rgba(255,255,255,0.035)',
-                      border: '1px solid rgba(255,255,255,0.07)',
-                      backdropFilter: 'blur(16px)',
-                      WebkitBackdropFilter: 'blur(16px)',
-                      borderRadius: '12px',
-                      padding: '16px',
-                      textAlign: 'left',
-                      cursor: 'pointer',
-                      minHeight: '80px',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '8px',
-                      transition: 'background 0.2s, border-color 0.2s, box-shadow 0.2s',
-                      boxShadow: '0 2px 12px rgba(0,0,0,0.15)',
-                    }}
-                    onMouseEnter={(e) => {
-                      const el = e.currentTarget as HTMLButtonElement;
-                      el.style.background = 'rgba(124,58,237,0.08)';
-                      el.style.borderColor = 'rgba(124,58,237,0.4)';
-                      el.style.boxShadow = '0 4px 20px rgba(124,58,237,0.12)';
-                    }}
-                    onMouseLeave={(e) => {
-                      const el = e.currentTarget as HTMLButtonElement;
-                      el.style.background = 'rgba(255,255,255,0.035)';
-                      el.style.borderColor = 'rgba(255,255,255,0.07)';
-                      el.style.boxShadow = '0 2px 12px rgba(0,0,0,0.15)';
-                    }}
-                  >
-                    <Icon size={20} color="#7C3AED" />
-                    <div>
-                      <p style={{ fontSize: '14px', fontWeight: 700, color: '#fff', lineHeight: '1.3', margin: '0 0 3px' }}>
-                        {item.title}
-                      </p>
-                      <p style={{ fontSize: '12px', fontWeight: 400, color: 'rgba(255,255,255,0.45)', lineHeight: '1.4', margin: 0 }}>
-                        {item.text}
-                      </p>
-                    </div>
-                  </motion.button>
-                );
-              })}
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Input Box */}
-        <div style={{ maxWidth: '720px', margin: '0 auto' }} className="chat-input-glow-wrap">
-          {/* Conic gradient glow layer — clipped separately to not affect backdrop-filter */}
-          <div className="chat-input-glow-clip" />
+          {/* Input Bar — matches reference */}
           <div
-            className="chat-input-inner"
             style={{
-              background: 'rgba(8, 8, 20, 0.92)',
-              backdropFilter: 'blur(20px)',
-              WebkitBackdropFilter: 'blur(20px)',
-              border: `1px solid ${inputFocused ? 'rgba(124,58,237,0.45)' : 'rgba(255,255,255,0.09)'}`,
-              borderRadius: '16px',
-              boxShadow: inputFocused
-                ? '0 0 0 2px rgba(124,58,237,0.08), 0 8px 40px rgba(0,0,0,0.4)'
-                : '0 4px 24px rgba(0,0,0,0.4)',
-              transition: 'border-color 0.25s, box-shadow 0.25s',
+              background: 'rgba(42, 42, 42, 0.8)',
+              backdropFilter: 'blur(40px)',
+              WebkitBackdropFilter: 'blur(40px)',
+              padding: '8px',
+              borderRadius: 'var(--radius-xl)',
+              border: '1px solid rgba(81, 68, 59, 0.2)',
+              boxShadow: '0 25px 50px -12px rgba(0,0,0,0.25)',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '16px',
             }}
           >
-            {/* File chip preview */}
-            <AnimatePresence>
-              {attachedFile && (
-                <div style={{ padding: '10px 14px 0' }}>
-                  <FileChip
-                    file={processedFile}
-                    fileName={attachedFile.name}
-                    fileSize={attachedFile.size}
-                    isProcessing={isProcessing}
-                    onRemove={handleRemoveFile}
-                  />
-                </div>
-              )}
-            </AnimatePresence>
+            {/* Attach button */}
+            <button
+              onClick={() => fileInputRef.current?.click()}
+              title="Attach file (.txt, .pdf, .jpg, .png)"
+              style={{
+                padding: '12px',
+                background: 'none',
+                border: 'none',
+                cursor: 'pointer',
+                color: 'var(--outline)',
+                transition: 'color 200ms',
+                display: 'flex',
+                flexShrink: 0,
+              }}
+              onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.color = 'var(--primary)'; }}
+              onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.color = 'var(--outline)'; }}
+            >
+              <span className="material-symbols-outlined">attach_file</span>
+            </button>
 
-            {/* Textarea row */}
-            <div style={{ position: 'relative', display: 'flex', alignItems: 'flex-end' }}>
-              {/* Paperclip icon — inside left */}
-              <button
-                onClick={() => fileInputRef.current?.click()}
-                title="Attach file (.txt, .pdf, .jpg, .png)"
-                style={{
-                  position: 'absolute',
-                  left: '14px',
-                  bottom: '13px',
-                  color: 'rgba(255,255,255,0.35)',
-                  background: 'none',
-                  border: 'none',
-                  cursor: 'pointer',
-                  padding: '0',
-                  transition: 'color 0.15s',
-                  zIndex: 2,
-                }}
-                onMouseEnter={(e) => ((e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.7)')}
-                onMouseLeave={(e) => ((e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.35)')}
-              >
-                <Paperclip size={18} />
-              </button>
+            {/* Input area */}
+            <div style={{ flex: 1, position: 'relative' }}>
+              <AnimatePresence>
+                {attachedFile && (
+                  <div style={{ padding: '4px 0 0' }}>
+                    <FileChip
+                      file={processedFile}
+                      fileName={attachedFile.name}
+                      fileSize={attachedFile.size}
+                      isProcessing={isProcessing}
+                      onRemove={handleRemoveFile}
+                    />
+                  </div>
+                )}
+              </AnimatePresence>
 
               <textarea
                 ref={textareaRef}
                 value={inputValue}
                 onChange={handleTextareaInput}
                 onKeyDown={handleKeyDown}
-                onFocus={() => setInputFocused(true)}
-                onBlur={() => setInputFocused(false)}
                 placeholder={
-                  processedFile ? `Ask about ${processedFile.name}...` : 'Message AI Study Chat...'
+                  processedFile
+                    ? `Ask about ${processedFile.name}...`
+                    : 'Continue the inquiry...'
                 }
                 rows={1}
                 style={{
                   width: '100%',
-                  minHeight: '52px',
+                  minHeight: '40px',
                   maxHeight: '200px',
-                  padding: '15px 56px 15px 46px',
+                  padding: '10px 0',
                   background: 'transparent',
                   border: 'none',
                   outline: 'none',
                   resize: 'none',
-                  fontSize: '15px',
+                  fontSize: '14px',
                   lineHeight: '1.5',
-                  color: '#fff',
-                  fontFamily: 'inherit',
+                  color: 'var(--on-surface)',
+                  fontFamily: 'var(--font-body)',
                   boxSizing: 'border-box',
                 }}
               />
-
-              {/* Send / Stop button — inside right */}
-              <div
-                style={{
-                  position: 'absolute',
-                  right: '12px',
-                  bottom: '10px',
-                  zIndex: 2,
-                }}
-              >
-                {isStreaming ? (
-                  <button
-                    onClick={stopStreaming}
-                    title="Stop generating"
-                    style={{
-                      width: '32px',
-                      height: '32px',
-                      borderRadius: '50%',
-                      background: 'rgba(239,68,68,0.2)',
-                      border: '1px solid rgba(239,68,68,0.4)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      cursor: 'pointer',
-                      transition: 'background 0.15s',
-                    }}
-                    onMouseEnter={(e) => ((e.currentTarget as HTMLButtonElement).style.background = 'rgba(239,68,68,0.35)')}
-                    onMouseLeave={(e) => ((e.currentTarget as HTMLButtonElement).style.background = 'rgba(239,68,68,0.2)')}
-                  >
-                    <Square size={13} color="#F87171" />
-                  </button>
-                ) : (
-                  <GlowButton
-                    variant="purple"
-                    borderRadius="50%"
-                    forceShow={canSend}
-                    style={{ opacity: canSend ? 1 : 0.45 }}
-                  >
-                    <button
-                      onClick={() => handleSend()}
-                      disabled={!canSend}
-                      title="Send message"
-                      style={{
-                        width: '32px',
-                        height: '32px',
-                        borderRadius: '50%',
-                        background: canSend
-                          ? 'linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%)'
-                          : 'rgba(255,255,255,0.07)',
-                        border: 'none',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        cursor: canSend ? 'pointer' : 'default',
-                        transition: 'background 0.15s',
-                      }}
-                    >
-                      <Send size={14} color="#fff" />
-                    </button>
-                  </GlowButton>
-                )}
-              </div>
             </div>
 
+            {/* Right: Mic + Send/Stop */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+              <button
+                style={{
+                  padding: '12px',
+                  background: 'none',
+                  border: 'none',
+                  cursor: 'pointer',
+                  color: 'var(--outline)',
+                  transition: 'color 200ms',
+                  display: 'flex',
+                }}
+                onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.color = 'var(--primary)'; }}
+                onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.color = 'var(--outline)'; }}
+              >
+                <span className="material-symbols-outlined">mic</span>
+              </button>
+
+              {isStreaming ? (
+                <button
+                  onClick={stopStreaming}
+                  title="Stop generating"
+                  style={{
+                    padding: '12px',
+                    borderRadius: 'var(--radius-lg)',
+                    background: 'rgba(255,180,171,0.2)',
+                    border: 'none',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    transition: 'background 200ms',
+                  }}
+                  onMouseEnter={(e) => ((e.currentTarget as HTMLButtonElement).style.background = 'rgba(255,180,171,0.35)')}
+                  onMouseLeave={(e) => ((e.currentTarget as HTMLButtonElement).style.background = 'rgba(255,180,171,0.2)')}
+                >
+                  <span className="material-symbols-outlined" style={{ color: 'var(--error)' }}>stop</span>
+                </button>
+              ) : (
+                <button
+                  onClick={() => handleSend()}
+                  disabled={!canSend}
+                  title="Send message"
+                  style={{
+                    padding: '12px',
+                    borderRadius: 'var(--radius-lg)',
+                    background: canSend ? 'var(--primary)' : 'var(--surface-container)',
+                    color: canSend ? 'var(--on-primary)' : 'var(--outline)',
+                    border: 'none',
+                    cursor: canSend ? 'pointer' : 'default',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    transition: 'all 200ms',
+                    boxShadow: canSend ? '0 4px 12px rgba(250, 185, 131, 0.1)' : 'none',
+                  }}
+                  onMouseEnter={(e) => {
+                    if (canSend) (e.currentTarget as HTMLButtonElement).style.background = 'var(--primary-container)';
+                  }}
+                  onMouseLeave={(e) => {
+                    if (canSend) (e.currentTarget as HTMLButtonElement).style.background = 'var(--primary)';
+                  }}
+                >
+                  <span className="material-symbols-outlined">arrow_forward</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Below bar label */}
+          <div style={{ marginTop: '12px', display: 'flex', justifyContent: 'center' }}>
+            <p
+              style={{
+                fontSize: '10px',
+                fontFamily: 'var(--font-label)',
+                color: 'var(--outline)',
+                textTransform: 'uppercase',
+                letterSpacing: '0.2em',
+                opacity: 0.5,
+                margin: 0,
+              }}
+            >
+              Deep Insight Mode Active
+            </p>
           </div>
         </div>
       </div>

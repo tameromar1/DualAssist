@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>DualAssist - Study Mode</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&amp;family=Public+Sans:wght@100..900&amp;family=Fraunces:opsz,wght@9..144,100..900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .hearth-glow {
+            background: radial-gradient(circle at center, rgba(162, 142, 115, 0.05) 0%, transparent 70%);
+        }
+        .glass-card {
+            background: rgba(53, 53, 52, 0.7);
+            backdrop-filter: blur(20px);
+        }
+        .primary-gradient {
+            background: linear-gradient(135deg, #dac3a6 0%, #a28e73 100%);
+        }
+        body {
+            font-family: 'Public Sans', sans-serif;
+            background-color: #131313;
+        }
+        h1, h2, h3, .font-newsreader {
+            font-family: 'Fraunces', serif;
+        }
+    </style>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-secondary-fixed": "#2e1504",
+              "on-secondary-container": "#d9ac90",
+              "on-secondary": "#462915",
+              "tertiary": "#abccd8",
+              "surface-container-lowest": "#0e0e0e",
+              "tertiary-fixed": "#c7e8f4",
+              "error-container": "#93000a",
+              "tertiary-container": "#7696a1",
+              "outline": "#9d8e86",
+              "primary": "#dac3a6",
+              "primary-fixed": "#f7dfc0",
+              "tertiary-fixed-dim": "#abccd8",
+              "secondary-fixed-dim": "#ecbda0",
+              "surface-variant": "#353534",
+              "surface-tint": "#dac3a6",
+              "secondary-fixed": "#ffdcc7",
+              "on-error-container": "#ffdad6",
+              "secondary-container": "#603f29",
+              "background": "#131313",
+              "on-primary-fixed-variant": "#54442e",
+              "on-surface-variant": "#d4c3ba",
+              "surface-container-low": "#1c1b1b",
+              "on-error": "#690005",
+              "surface-dim": "#131313",
+              "on-secondary-fixed-variant": "#603f29",
+              "inverse-surface": "#e5e2e1",
+              "inverse-primary": "#6d5c44",
+              "surface-container": "#201f1f",
+              "on-tertiary": "#14343e",
+              "surface-bright": "#3a3939",
+              "secondary": "#ecbda0",
+              "inverse-on-surface": "#313030",
+              "on-primary-container": "#352713",
+              "outline-variant": "#50443e",
+              "on-tertiary-container": "#0b2e37",
+              "error": "#ffb4ab",
+              "surface": "#131313",
+              "primary-container": "#a28e73",
+              "on-primary-fixed": "#251907",
+              "on-background": "#e5e2e1",
+              "surface-container-high": "#2a2a2a",
+              "on-surface": "#e5e2e1",
+              "on-primary": "#3c2e19",
+              "surface-container-highest": "#353534",
+              "on-tertiary-fixed-variant": "#2c4b55",
+              "primary-fixed-dim": "#dac3a6",
+              "on-tertiary-fixed": "#001f27"
+            },
+            fontFamily: {
+              "headline": ["Fraunces"],
+              "body": ["Public Sans"],
+              "label": ["Public Sans"]
+            },
+            borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+          },
+        },
+      }
+    </script>
+</head>
+<body class="text-on-surface selection:bg-primary/30">
+<!-- TopNavBar -->
+<header class="fixed top-0 left-0 right-0 z-50 h-14 bg-[#131313] flex justify-between items-center px-6 max-w-full">
+<div class="flex items-center gap-8">
+<span class="text-xl font-bold font-newsreader text-[#dac3a6]">DualAssist</span>
+<nav class="hidden md:flex gap-6 items-center">
+<a class="text-[#dac3a6] border-b-2 border-[#dac3a6] pb-1 font-semibold text-sm tracking-wide" href="#">Study</a>
+<a class="text-[#a28e73] font-medium text-sm tracking-wide hover:text-[#dac3a6] transition-colors duration-300" href="#">Project</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute right-3 text-[#a28e73] text-lg">search</span>
+<div class="h-8 w-48 bg-[#0e0e0e] rounded-md"></div>
+</div>
+<button class="text-[#dac3a6] p-1 active:scale-95 transition-transform ease-in-out">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<img alt="User Profile" class="w-8 h-8 rounded-full border border-outline-variant/30" data-alt="User profile avatar in minimalist style" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCjwszUCZCA7XrYQY9IXGw4o6bSeueBzL4w_e1Dn4sCbcyaoL-MVIAw03NK9tJkD4pwDIXE0EkJciQwhfd9kVJNEVZPJQY4dOmCfzOiMa3pLu3VEoRAEx55am5fPlcAM0ZPRUVuYAmiilvPmH6hKZL0fm8MVBlfzKaLC8xC2nc-lBqZFdj-LZwCupHmJ1mXdtObR_a9lUgOH6KHXGDNsDzoFEnw9c69Dga5Nr5RLb2SIt_s8QJz-bCuepT35MWbwklDgmOoEl-fYx0"/>
+</div>
+</header>
+<div class="flex pt-14 h-screen overflow-hidden">
+<!-- SideNavBar -->
+<aside class="w-64 bg-[#0e0e0e] flex flex-col h-full py-4 space-y-2 shrink-0">
+<div class="px-6 mb-6">
+<h2 class="text-lg font-newsreader text-[#dac3a6]">Study Mode</h2>
+<p class="text-[10px] uppercase tracking-[0.1em] text-[#a28e73] font-medium">DualAssist Learning</p>
+</div>
+<nav class="flex-1 space-y-1">
+<a class="text-[#a28e73] px-4 py-3 flex items-center gap-3 hover:bg-[#1c1c1c] transition-all duration-200" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="text-[11px] uppercase tracking-[0.05em] font-medium">Dashboard</span>
+</a>
+<a class="text-[#a28e73] px-4 py-3 flex items-center gap-3 hover:bg-[#1c1c1c] transition-all duration-200" href="#">
+<span class="material-symbols-outlined">auto_stories</span>
+<span class="text-[11px] uppercase tracking-[0.05em] font-medium">Library</span>
+</a>
+<a class="text-[#dac3a6] font-bold bg-[#2a2a2a] rounded-md mx-2 px-4 py-3 flex items-center gap-3" href="#">
+<span class="material-symbols-outlined">style</span>
+<span class="text-[11px] uppercase tracking-[0.05em]">Flashcards</span>
+</a>
+<a class="text-[#a28e73] px-4 py-3 flex items-center gap-3 hover:bg-[#1c1c1c] transition-all duration-200" href="#">
+<span class="material-symbols-outlined">quiz</span>
+<span class="text-[11px] uppercase tracking-[0.05em] font-medium">Quizzes</span>
+</a>
+<a class="text-[#a28e73] px-4 py-3 flex items-center gap-3 hover:bg-[#1c1c1c] transition-all duration-200" href="#">
+<span class="material-symbols-outlined">description</span>
+<span class="text-[11px] uppercase tracking-[0.05em] font-medium">Notes</span>
+</a>
+<a class="text-[#a28e73] px-4 py-3 flex items-center gap-3 hover:bg-[#1c1c1c] transition-all duration-200" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="text-[11px] uppercase tracking-[0.05em] font-medium">Settings</span>
+</a>
+</nav>
+</aside>
+<!-- Main Content -->
+<main class="flex-1 overflow-y-auto bg-surface relative hearth-glow p-8 md:p-12">
+<!-- Header Section -->
+<header class="mb-16 max-w-5xl">
+<h1 class="text-5xl font-headline text-primary mb-4 leading-tight">Master your subjects.</h1>
+<p class="text-on-surface-variant max-w-xl text-lg leading-relaxed">
+                    Interactive flashcards and knowledge benchmarks curated for your academic journey. Select a module to begin your deep focus session.
+                </p>
+</header>
+<!-- Grid Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 max-w-6xl">
+<!-- Flashcards Section (Asymmetric Span) -->
+<div class="lg:col-span-7 space-y-8">
+<div class="flex items-end justify-between border-b border-outline-variant/10 pb-4">
+<h2 class="text-2xl font-headline text-on-surface">Active Flashcards</h2>
+<span class="label-sm text-[#a28e73] tracking-widest uppercase">12 Decks Total</span>
+</div>
+<div class="grid grid-cols-1 gap-6">
+<!-- Flashcard Card 1 -->
+<div class="glass-card rounded-xl p-8 flex flex-col md:flex-row gap-8 items-start md:items-center relative group overflow-hidden">
+<div class="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-full -mr-16 -mt-16 transition-transform group-hover:scale-110 duration-500"></div>
+<div class="w-16 h-16 bg-surface-container-low rounded-lg flex items-center justify-center shrink-0 border border-outline-variant/10">
+<span class="material-symbols-outlined text-primary text-3xl">science</span>
+</div>
+<div class="flex-1 space-y-2">
+<div class="flex items-center gap-3">
+<span class="text-[10px] px-2 py-0.5 bg-secondary-container/30 text-secondary rounded uppercase tracking-wider font-bold">Physics</span>
+<span class="text-xs text-on-surface-variant">42 Cards</span>
+</div>
+<h3 class="text-xl font-headline">Quantum Mechanics Fundamentals</h3>
+<p class="text-sm text-on-surface-variant line-clamp-2">Wave-particle duality, Schrödinger equation, and uncertainty principles.</p>
+</div>
+<button class="primary-gradient text-on-primary px-8 py-3 rounded-lg font-bold text-sm shadow-xl hover:opacity-90 active:scale-95 transition-all">
+                                Flip
+                            </button>
+</div>
+<!-- Flashcard Card 2 -->
+<div class="glass-card rounded-xl p-8 flex flex-col md:flex-row gap-8 items-start md:items-center relative group overflow-hidden">
+<div class="w-16 h-16 bg-surface-container-low rounded-lg flex items-center justify-center shrink-0 border border-outline-variant/10">
+<span class="material-symbols-outlined text-primary text-3xl">terminal</span>
+</div>
+<div class="flex-1 space-y-2">
+<div class="flex items-center gap-3">
+<span class="text-[10px] px-2 py-0.5 bg-tertiary-container/20 text-tertiary rounded uppercase tracking-wider font-bold">CompSci</span>
+<span class="text-xs text-on-surface-variant">68 Cards</span>
+</div>
+<h3 class="text-xl font-headline">Data Structures &amp; Algos</h3>
+<p class="text-sm text-on-surface-variant line-clamp-2">B-Trees, Graph Theory, and Big O Complexity analysis.</p>
+</div>
+<button class="primary-gradient text-on-primary px-8 py-3 rounded-lg font-bold text-sm shadow-xl hover:opacity-90 active:scale-95 transition-all">
+                                Flip
+                            </button>
+</div>
+</div>
+</div>
+<!-- Quizzes Section (Narrow Column) -->
+<div class="lg:col-span-5 space-y-8">
+<div class="flex items-end justify-between border-b border-outline-variant/10 pb-4">
+<h2 class="text-2xl font-headline text-on-surface">Available Quizzes</h2>
+<span class="label-sm text-[#a28e73] tracking-widest uppercase">3 Pending</span>
+</div>
+<div class="space-y-6">
+<!-- Quiz Card 1 -->
+<div class="bg-surface-container-low border border-outline-variant/10 rounded-xl p-6 hover:bg-surface-container transition-colors duration-300 group">
+<div class="flex justify-between items-start mb-4">
+<div class="p-3 bg-surface-container-high rounded-md">
+<span class="material-symbols-outlined text-primary">history_edu</span>
+</div>
+<span class="text-[10px] font-bold text-primary uppercase tracking-widest">History</span>
+</div>
+<h3 class="text-lg font-headline mb-2">The Industrial Revolution</h3>
+<div class="flex items-center gap-4 text-xs text-on-surface-variant mb-6">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm">help</span> 15 Questions</span>
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm">schedule</span> 20 Min</span>
+</div>
+<button class="w-full bg-surface-container-highest text-on-surface py-3 rounded-md font-semibold text-sm hover:bg-primary hover:text-on-primary transition-all flex items-center justify-center gap-2">
+                                Start Quiz
+                                <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</button>
+</div>
+<!-- Quiz Card 2 -->
+<div class="bg-surface-container-low border border-outline-variant/10 rounded-xl p-6 hover:bg-surface-container transition-colors duration-300 group">
+<div class="flex justify-between items-start mb-4">
+<div class="p-3 bg-surface-container-high rounded-md">
+<span class="material-symbols-outlined text-primary">memory</span>
+</div>
+<span class="text-[10px] font-bold text-primary uppercase tracking-widest">CompSci</span>
+</div>
+<h3 class="text-lg font-headline mb-2">Systems Architecture</h3>
+<div class="flex items-center gap-4 text-xs text-on-surface-variant mb-6">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm">help</span> 12 Questions</span>
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm">schedule</span> 15 Min</span>
+</div>
+<button class="w-full bg-surface-container-highest text-on-surface py-3 rounded-md font-semibold text-sm hover:bg-primary hover:text-on-primary transition-all flex items-center justify-center gap-2">
+                                Start Quiz
+                                <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</button>
+</div>
+</div>
+<!-- Statistics Card (Decorative/Informative) -->
+<div class="glass-card p-6 rounded-xl border border-primary/10">
+<div class="flex items-center justify-between mb-4">
+<span class="label-sm uppercase tracking-tighter text-on-surface-variant">Weekly Progress</span>
+<span class="text-primary text-xs font-bold">+12%</span>
+</div>
+<div class="flex gap-2 h-16 items-end mb-4">
+<div class="flex-1 bg-surface-container-high rounded-t-sm h-[40%]"></div>
+<div class="flex-1 bg-surface-container-high rounded-t-sm h-[60%]"></div>
+<div class="flex-1 bg-surface-container-high rounded-t-sm h-[35%]"></div>
+<div class="flex-1 bg-primary rounded-t-sm h-[85%]"></div>
+<div class="flex-1 bg-surface-container-high rounded-t-sm h-[50%]"></div>
+<div class="flex-1 bg-surface-container-high rounded-t-sm h-[65%]"></div>
+<div class="flex-1 bg-surface-container-high rounded-t-sm h-[45%]"></div>
+</div>
+<p class="text-[11px] text-on-surface-variant italic font-newsreader">"Consistency is the companion of mastery."</p>
+</div>
+</div>
+</div>
+<!-- Bottom spacing -->
+<div class="h-24"></div>
+</main>
+</div>
+<!-- Mobile Navigation (Responsive Pivot) -->
+<footer class="md:hidden fixed bottom-0 left-0 right-0 h-16 bg-[#131313] flex items-center justify-around z-50">
+<button class="flex flex-col items-center gap-1 text-[#a28e73]">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="text-[9px] uppercase font-bold">Home</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-[#dac3a6]">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">style</span>
+<span class="text-[9px] uppercase font-bold">Cards</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-[#a28e73]">
+<span class="material-symbols-outlined">quiz</span>
+<span class="text-[9px] uppercase font-bold">Quiz</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-[#a28e73]">
+<span class="material-symbols-outlined">person</span>
+<span class="text-[9px] uppercase font-bold">Profile</span>
+</button>
+</footer>
+</body></html>

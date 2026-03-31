@@ -37,7 +37,7 @@ export default class ErrorBoundary extends Component<Props, State> {
             justifyContent: 'center',
             gap: '16px',
             padding: '40px',
-            background: '#0A0A0F',
+            background: '#131312',
           }}
         >
           <div

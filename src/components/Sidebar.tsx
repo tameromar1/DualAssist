@@ -1,41 +1,66 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-  Settings,
-  LogOut,
-  ChevronLeft,
-  ChevronRight,
-  Plus,
-  MessageSquare,
-  Zap,
-  Pencil,
-  Trash2,
-} from 'lucide-react';
-import AnimatedGlowingSearchBar from './ui/animated-glowing-search-bar';
-import GlowButton from './ui/glow-button';
 import { useAppStore } from '../store/appStore';
 import { useChatStore } from '../store/chatStore';
 import { supabase } from '../lib/supabase';
 import { toast } from '../store/toastStore';
 import type { ChatSession } from '../types';
 
+// ─── Navigation items (matches reference) ─────────────────────────────────────
+
+const NAV_ITEMS = [
+  { name: 'Current Study', icon: 'menu_book' },
+  { name: 'Notes & Canvas', icon: 'edit_note' },
+  { name: 'My Library', icon: 'collections_bookmark' },
+  { name: 'Settings', icon: 'tune' },
+] as const;
+
+// ─── Helpers ────────────────────────────────────────────────────────────────
+
+function getSessionMeta(title: string) {
+  const lower = title.toLowerCase();
+  if (lower.includes('quiz') || lower.includes('test'))
+    return { type: 'Quiz', icon: 'quiz' };
+  if (lower.includes('flashcard') || lower.includes('card'))
+    return { type: 'Flashcards', icon: 'style' };
+  if (lower.includes('explain') || lower.includes('what'))
+    return { type: 'Explain', icon: 'lightbulb' };
+  if (lower.includes('summar'))
+    return { type: 'Summary', icon: 'auto_awesome' };
+  return { type: 'Chat', icon: 'chat' };
+}
+
+function getRelativeTime(dateStr: string): string {
+  const now = new Date();
+  const date = new Date(dateStr);
+  const diffMs = now.getTime() - date.getTime();
+  const diffMins = Math.floor(diffMs / 60000);
+  const diffHours = Math.floor(diffMs / 3600000);
+  const diffDays = Math.floor(diffMs / 86400000);
+
+  if (diffMins < 1) return 'just now';
+  if (diffMins < 60) return `${diffMins}m ago`;
+  if (diffHours < 24) return `${diffHours}h ago`;
+  if (diffDays === 1) return 'Yesterday';
+  if (diffDays < 7) return `${diffDays}d ago`;
+  return date.toLocaleDateString();
+}
+
+// ─── Component ──────────────────────────────────────────────────────────────
+
 export default function Sidebar() {
   const navigate = useNavigate();
-  const { mode, user, sidebarOpen, toggleSidebar } = useAppStore();
+  const { user } = useAppStore();
   const { sessions, setSessions, activeSessionId, setActiveSessionId, setMessages } = useChatStore();
-  const [searchQuery, setSearchQuery] = useState('');
-  const [sessionsLoading, setSessionsLoading] = useState(true);
-  const [chatCtxMenu, setChatCtxMenu] = useState<{ x: number; y: number; session: ChatSession } | null>(null);
+  const [dotsMenu, setDotsMenu] = useState<{ session: ChatSession; x: number; y: number } | null>(null);
+  const [hoveredSessionId, setHoveredSessionId] = useState<string | null>(null);
+  const [pinnedSessions, setPinnedSessions] = useState<Set<string>>(new Set());
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
   const [renamingSessionId, setRenamingSessionId] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState('');
-
-  useEffect(() => {
-    if (sessions.length > 0) { setSessionsLoading(false); return; }
-    const timer = setTimeout(() => setSessionsLoading(false), 1500);
-    return () => clearTimeout(timer);
-  }, [sessions.length]);
+  const [activeNav, setActiveNav] = useState('Current Study');
 
   const handleSignOut = async () => {
     await supabase.auth.signOut();
@@ -67,567 +92,460 @@ export default function Sidebar() {
   const handleNewChat = () => {
     setActiveSessionId(null);
     setMessages([]);
-    toast.info('New chat started');
   };
 
-  // Group sessions by relative date
-  const groupSessions = () => {
-    const now = new Date();
-    const groups: Record<string, typeof sessions> = {};
-
-    const filtered = searchQuery
-      ? sessions.filter((s) => s.title.toLowerCase().includes(searchQuery.toLowerCase()))
-      : sessions;
-
-    filtered.forEach((session) => {
-      const date = new Date(session.updated_at);
-      const diffDays = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24));
-
-      let label: string;
-      if (diffDays === 0) label = 'Today';
-      else if (diffDays === 1) label = 'Yesterday';
-      else if (diffDays <= 7) label = 'This Week';
-      else if (diffDays <= 30) label = 'This Month';
-      else label = 'Older';
-
-      if (!groups[label]) groups[label] = [];
-      groups[label].push(session);
+  const handlePinSession = (sessionId: string) => {
+    setPinnedSessions((prev) => {
+      const next = new Set(prev);
+      if (next.has(sessionId)) next.delete(sessionId);
+      else next.add(sessionId);
+      return next;
     });
-
-    return groups;
+    setDotsMenu(null);
   };
 
-  const grouped = groupSessions();
+  // Filter and sort sessions
+  const filteredSessions = (() => {
+    const list = sessions.filter((s) => s.title !== 'New Chat' || activeSessionId === s.id);
+    return [...list].sort((a, b) => {
+      const aPinned = pinnedSessions.has(a.id) ? 1 : 0;
+      const bPinned = pinnedSessions.has(b.id) ? 1 : 0;
+      if (aPinned !== bPinned) return bPinned - aPinned;
+      return new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime();
+    });
+  })();
 
   return (
-    <motion.aside
-      initial={false}
-      animate={{ width: sidebarOpen ? 260 : 68 }}
-      transition={{ duration: 0.25, ease: 'easeInOut' }}
-      style={{
-        height: '100%',
-        display: 'flex',
-        flexDirection: 'column',
-        position: 'relative',
-        zIndex: 10,
-        overflow: 'clip',
-        flexShrink: 0,
-        background: 'rgba(15, 15, 25, 0.7)',
-        backdropFilter: 'blur(24px)',
-        WebkitBackdropFilter: 'blur(24px)',
-        borderRight: '1px solid rgba(255,255,255,0.08)',
-        boxShadow: '4px 0 32px rgba(0,0,0,0.4)',
-      }}
-    >
-      {/* Collapse toggle — right edge, vertically centered */}
-      <button
-        onClick={toggleSidebar}
+    <>
+      <aside
         style={{
-          position: 'absolute',
-          right: '6px',
-          top: '50%',
-          transform: 'translateY(-50%)',
-          width: '22px',
-          height: '22px',
-          borderRadius: '50%',
-          background: 'rgba(255,255,255,0.06)',
-          border: '1px solid rgba(255,255,255,0.1)',
+          width: '256px',
+          height: '100%',
           display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          cursor: 'pointer',
-          color: 'rgba(255,255,255,0.4)',
-          zIndex: 20,
-          transition: 'all 0.15s',
-          padding: 0,
-        }}
-        onMouseEnter={(e) => {
-          (e.currentTarget as HTMLButtonElement).style.background = 'rgba(255,255,255,0.12)';
-          (e.currentTarget as HTMLButtonElement).style.color = '#fff';
-        }}
-        onMouseLeave={(e) => {
-          (e.currentTarget as HTMLButtonElement).style.background = 'rgba(255,255,255,0.06)';
-          (e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.4)';
-        }}
-      >
-        {sidebarOpen ? <ChevronLeft size={12} /> : <ChevronRight size={12} />}
-      </button>
-
-      {/* Logo */}
-      <div
-        style={{
-          padding: '16px 12px 12px',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '10px',
+          flexDirection: 'column',
+          position: 'relative',
+          zIndex: 40,
           flexShrink: 0,
+          background: 'var(--surface-container-low)',
+          borderRight: '1px solid rgba(81, 68, 59, 0.2)',
+          fontFamily: 'var(--font-body)',
+          fontSize: '14px',
+          letterSpacing: '0.01em',
         }}
       >
-        <div
-          style={{
-            width: '32px',
-            height: '32px',
-            borderRadius: '10px',
-            background: mode === 'study'
-              ? 'linear-gradient(135deg, #7C3AED 0%, #6D28D9 60%, #5B21B6 100%)'
-              : 'linear-gradient(135deg, #14B8A6 0%, #0D9488 60%, #0F766E 100%)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexShrink: 0,
-            boxShadow: mode === 'study'
-              ? '0 4px 16px rgba(124,58,237,0.4), inset 0 1px 0 rgba(255,255,255,0.2)'
-              : '0 4px 16px rgba(20,184,166,0.4), inset 0 1px 0 rgba(255,255,255,0.2)',
-          }}
-        >
-          <Zap size={15} color="#fff" />
-        </div>
-        <AnimatePresence>
-          {sidebarOpen && (
-            <motion.span
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.15 }}
+        {/* ── Brand ── */}
+        <div style={{ padding: '16px 32px 0', display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div
+            style={{
+              width: '32px',
+              height: '32px',
+              borderRadius: 'var(--radius-lg)',
+              background: 'var(--primary)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+            }}
+          >
+            <span className="material-symbols-outlined" style={{ fontSize: '20px', color: 'var(--on-primary)' }}>
+              auto_stories
+            </span>
+          </div>
+          <div>
+            <h1
+              className="font-headline"
               style={{
-                fontSize: '15px',
-                fontWeight: 700,
-                color: '#fff',
-                whiteSpace: 'nowrap',
-                overflow: 'hidden',
-                letterSpacing: '-0.01em',
+                fontSize: '20px',
+                color: 'var(--primary)',
+                margin: 0,
+                fontWeight: 400,
               }}
             >
               DualAssist
-            </motion.span>
-          )}
-        </AnimatePresence>
-      </div>
-
-      {/* Search Bar (Study Mode only, expanded sidebar) */}
-      <AnimatePresence>
-        {sidebarOpen && mode === 'study' && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            style={{ padding: '0 12px 8px', overflow: 'hidden', flexShrink: 0, boxSizing: 'border-box' }}
-          >
-            <AnimatedGlowingSearchBar
-              value={searchQuery}
-              onChange={setSearchQuery}
-              placeholder="Search chats"
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Nav Items */}
-      <div style={{ padding: '0 8px', display: 'flex', flexDirection: 'column', gap: '2px', flexShrink: 0 }}>
-        {/* New Chat — Study Mode only */}
-        {mode === 'study' && (
-          <GlowButton variant="purple" borderRadius="8px" style={{ width: '100%' }}>
-            <NavButton
-              icon={<Plus size={18} />}
-              label="New Chat"
-              active={activeSessionId === null}
-              activeColor="rgba(124,58,237,0.18)"
-              onClick={handleNewChat}
-              expanded={sidebarOpen}
-            />
-          </GlowButton>
-        )}
-
-        {/* Settings */}
-        <GlowButton variant="subtle" borderRadius="8px" style={{ width: '100%' }}>
-          <NavButton
-            icon={<Settings size={18} />}
-            label="Settings"
-            active={false}
-            onClick={() => navigate('/app/settings')}
-            expanded={sidebarOpen}
-          />
-        </GlowButton>
-      </div>
-
-      {/* Divider */}
-      {sidebarOpen && mode === 'study' && sessions.length > 0 && (
-        <div
-          style={{
-            margin: '8px 12px 4px',
-            height: '1px',
-            background: 'rgba(255,255,255,0.06)',
-            flexShrink: 0,
-          }}
-        />
-      )}
-
-      {/* Chat History (Study Mode, expanded) */}
-      {sidebarOpen && mode === 'study' && (
-        <div
-          style={{
-            flex: 1,
-            overflowY: 'auto',
-            padding: '0 8px 4px',
-          }}
-        >
-          {sessionsLoading ? (
-            <div style={{ padding: '4px 4px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              {[100, 80, 90].map((w, i) => (
-                <div
-                  key={i}
-                  className="skeleton"
-                  style={{ height: '40px', borderRadius: '8px', width: `${w}%` }}
-                />
-              ))}
-            </div>
-          ) : Object.keys(grouped).length > 0 ? (
-            Object.entries(grouped).map(([label, groupSessions]) => (
-              <div key={label} style={{ marginBottom: '12px' }}>
-                <p
-                  style={{
-                    fontSize: '10px',
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.07em',
-                    color: 'rgba(255,255,255,0.2)',
-                    padding: '0 8px',
-                    marginBottom: '2px',
-                    fontWeight: 600,
-                  }}
-                >
-                  {label}
-                </p>
-                {groupSessions.map((session) => {
-                  const isActive = activeSessionId === session.id;
-                  if (renamingSessionId === session.id) {
-                    return (
-                      <div key={session.id} style={{ padding: '2px 4px' }}>
-                        <input
-                          autoFocus
-                          value={renameValue}
-                          onChange={(e) => setRenameValue(e.target.value)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter' && renameValue.trim()) {
-                              void handleRenameSession(session.id, renameValue.trim());
-                            } else if (e.key === 'Escape') {
-                              setRenamingSessionId(null);
-                            }
-                          }}
-                          onBlur={() => {
-                            if (renameValue.trim()) void handleRenameSession(session.id, renameValue.trim());
-                            else setRenamingSessionId(null);
-                          }}
-                          style={{ width: '100%', height: '36px', padding: '4px 8px', fontSize: '13px', color: '#fff', background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(124,58,237,0.5)', borderRadius: '6px', outline: 'none', boxSizing: 'border-box' }}
-                        />
-                      </div>
-                    );
-                  }
-                  return (
-                    <button
-                      key={session.id}
-                      onClick={() => setActiveSessionId(session.id)}
-                      onContextMenu={(e) => {
-                        e.preventDefault();
-                        setChatCtxMenu({ x: e.clientX, y: e.clientY, session });
-                      }}
-                      style={{
-                        width: '100%',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '8px',
-                        height: '44px',
-                        padding: '0 10px',
-                        borderRadius: '8px',
-                        textAlign: 'left',
-                        cursor: 'pointer',
-                        background: isActive ? 'rgba(124,58,237,0.15)' : 'transparent',
-                        border: isActive ? '1px solid rgba(124,58,237,0.2)' : '1px solid transparent',
-                        color: isActive ? '#fff' : 'rgba(255,255,255,0.45)',
-                        transition: 'background 0.15s, color 0.15s, border-color 0.15s',
-                        boxSizing: 'border-box',
-                        flexShrink: 0,
-                      }}
-                      onMouseEnter={(e) => {
-                        if (!isActive) {
-                          (e.currentTarget as HTMLButtonElement).style.background = 'rgba(255,255,255,0.05)';
-                          (e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.75)';
-                        }
-                      }}
-                      onMouseLeave={(e) => {
-                        if (!isActive) {
-                          (e.currentTarget as HTMLButtonElement).style.background = 'transparent';
-                          (e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.45)';
-                        }
-                      }}
-                    >
-                      <MessageSquare size={13} style={{ flexShrink: 0 }} />
-                      <span
-                        style={{
-                          fontSize: '13px',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                          whiteSpace: 'nowrap',
-                          flex: 1,
-                        }}
-                      >
-                        {session.title}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            ))
-          ) : (
+            </h1>
             <p
               style={{
-                fontSize: '12px',
-                color: 'rgba(255,255,255,0.2)',
-                padding: '16px 12px',
-                textAlign: 'center',
+                fontSize: '10px',
+                textTransform: 'uppercase',
+                letterSpacing: '0.2em',
+                color: 'var(--outline)',
+                margin: 0,
               }}
             >
-              {searchQuery ? 'No matching chats' : 'No chats yet'}
+              Study Mode
             </p>
-          )}
+          </div>
         </div>
-      )}
 
-      {/* Spacer when collapsed or Project mode */}
-      {(!sidebarOpen || mode !== 'study') && <div style={{ flex: 1 }} />}
+        {/* ── Navigation ── */}
+        <nav style={{ padding: '12px 16px 0', display: 'flex', flexDirection: 'column', gap: '2px' }}>
+          {NAV_ITEMS.map((item) => {
+            const isActive = activeNav === item.name;
+            return (
+              <a
+                key={item.name}
+                href="#"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setActiveNav(item.name);
+                  if (item.name === 'Settings') {
+                    navigate('/app/settings');
+                  } else if (item.name === 'Notes & Canvas') {
+                    useAppStore.getState().setStudyView('notes');
+                  } else if (item.name === 'My Library') {
+                    useAppStore.getState().setStudyView('library');
+                  } else if (item.name === 'Current Study') {
+                    useAppStore.getState().setStudyView('chat');
+                  }
+                }}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '12px',
+                  padding: '10px 16px',
+                  borderRadius: '10px',
+                  background: isActive ? 'rgba(250,185,131,0.1)' : 'transparent',
+                  color: isActive ? 'var(--primary)' : 'var(--outline)',
+                  border: 'none',
+                  textDecoration: 'none',
+                  transition: 'all 200ms',
+                  fontSize: '13px',
+                  fontFamily: 'Manrope, sans-serif',
+                  letterSpacing: '0.01em',
+                }}
+                onMouseEnter={(e) => {
+                  if (!isActive) {
+                    (e.currentTarget as HTMLAnchorElement).style.background = 'rgba(250,185,131,0.06)'
+                    ;(e.currentTarget as HTMLAnchorElement).style.color = 'var(--on-surface-variant)'
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (!isActive) {
+                    (e.currentTarget as HTMLAnchorElement).style.background = 'transparent'
+                    ;(e.currentTarget as HTMLAnchorElement).style.color = 'var(--outline)'
+                  }
+                }}
+              >
+                <span
+                  className="material-symbols-outlined"
+                  style={{
+                    fontSize: '20px',
+                    fontVariationSettings: isActive ? "'FILL' 1" : "'FILL' 0",
+                  }}
+                >
+                  {item.icon}
+                </span>
+                <span>{item.name}</span>
+              </a>
+            );
+          })}
+        </nav>
 
-      {/* User + Sign Out */}
-      <div
-        style={{
-          padding: '8px',
-          borderTop: '1px solid rgba(255,255,255,0.06)',
-          flexShrink: 0,
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '4px',
-        }}
-      >
-        {sidebarOpen && user && (
-          <div
+        {/* ── Sessions list (scrollable) ── */}
+        <div style={{ flex: 1, overflowY: 'auto', padding: '8px 0 0', borderTop: '1px solid rgba(81, 68, 59, 0.1)' }}>
+          {filteredSessions.map((session) => {
+            const isActive = activeSessionId === session.id;
+            const meta = getSessionMeta(session.title);
+            const isPinned = pinnedSessions.has(session.id);
+
+            if (renamingSessionId === session.id) {
+              return (
+                <div key={session.id} style={{ padding: '2px 12px' }}>
+                  <input
+                    autoFocus
+                    value={renameValue}
+                    onChange={(e) => setRenameValue(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && renameValue.trim()) {
+                        void handleRenameSession(session.id, renameValue.trim());
+                      } else if (e.key === 'Escape') {
+                        setRenamingSessionId(null);
+                      }
+                    }}
+                    onBlur={() => {
+                      if (renameValue.trim()) void handleRenameSession(session.id, renameValue.trim());
+                      else setRenamingSessionId(null);
+                    }}
+                    style={{
+                      width: '100%',
+                      height: '36px',
+                      padding: '4px 8px',
+                      fontSize: '12px',
+                      color: 'var(--on-surface)',
+                      background: 'var(--surface-container)',
+                      border: 'none',
+                      borderRadius: 'var(--radius-md)',
+                      outline: '1px solid rgba(250,185,131,0.5)',
+                      boxSizing: 'border-box',
+                    }}
+                  />
+                </div>
+              );
+            }
+
+            return (
+              <div
+                key={session.id}
+                style={{ position: 'relative' }}
+                onMouseEnter={() => setHoveredSessionId(session.id)}
+                onMouseLeave={() => setHoveredSessionId(null)}
+              >
+                <button
+                  onClick={() => setActiveSessionId(session.id)}
+                  style={{
+                    width: '100%',
+                    display: 'flex',
+                    alignItems: 'center',
+                    padding: '5px 12px',
+                    textAlign: 'left',
+                    cursor: 'pointer',
+                    background: isActive ? 'rgba(250,185,131,0.06)' : 'transparent',
+                    border: 'none',
+                    borderLeft: isActive ? '2px solid var(--primary)' : '2px solid transparent',
+                    color: 'var(--on-surface)',
+                    transition: 'all 200ms',
+                    boxSizing: 'border-box',
+                  }}
+                  onMouseEnter={(e) => {
+                    if (!isActive) (e.currentTarget as HTMLButtonElement).style.background = 'rgba(250,185,131,0.03)';
+                  }}
+                  onMouseLeave={(e) => {
+                    if (!isActive) (e.currentTarget as HTMLButtonElement).style.background = 'transparent';
+                  }}
+                >
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <p style={{
+                      fontSize: '12px',
+                      fontFamily: 'Manrope, sans-serif',
+                      fontWeight: 400,
+                      color: isActive ? 'var(--on-surface)' : 'var(--outline)',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap',
+                      lineHeight: '1.3',
+                      margin: 0,
+                    }}>
+                      {isPinned && (
+                        <span className="material-symbols-outlined" style={{ fontSize: '10px', display: 'inline', marginRight: '4px', opacity: 0.5, verticalAlign: 'middle' }}>
+                          push_pin
+                        </span>
+                      )}
+                      {session.title}
+                    </p>
+                    <p style={{
+                      fontSize: '10px',
+                      fontFamily: 'Manrope, sans-serif',
+                      fontWeight: 400,
+                      color: 'var(--outline)',
+                      opacity: 0.6,
+                      margin: '2px 0 0',
+                      lineHeight: '1',
+                    }}>
+                      {meta.type} &middot; {getRelativeTime(session.updated_at)}
+                    </p>
+                  </div>
+                </button>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    setDotsMenu({ session, x: rect.right, y: rect.bottom });
+                  }}
+                  title="More options"
+                  style={{
+                    position: 'absolute',
+                    right: '14px',
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    width: '22px',
+                    height: '22px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    borderRadius: '5px',
+                    background: 'transparent',
+                    border: 'none',
+                    cursor: 'pointer',
+                    color: 'var(--on-surface-variant)',
+                    opacity: (hoveredSessionId === session.id || dotsMenu?.session.id === session.id) ? 0.7 : 0,
+                    transition: 'opacity 200ms, background 200ms',
+                    padding: 0,
+                  }}
+                  onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'var(--surface-container-high)'; }}
+                  onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'transparent'; }}
+                >
+                  <span className="material-symbols-outlined" style={{ fontSize: '13px' }}>more_horiz</span>
+                </button>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* ── New Session Button (bottom) ── */}
+        <div style={{ padding: '12px 16px' }}>
+          <button
+            onClick={handleNewChat}
             style={{
+              width: '100%',
+              padding: '12px',
+              borderRadius: '10px',
+              background: 'linear-gradient(135deg, rgba(250,185,131,0.9), rgba(198,139,89,0.9))',
+              border: 'none',
+              color: '#1a1208',
+              fontSize: '13px',
+              fontFamily: 'Manrope, sans-serif',
+              fontWeight: 700,
+              cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
-              gap: '10px',
-              padding: '8px 10px',
-              borderRadius: '8px',
+              justifyContent: 'center',
+              gap: '8px',
+              transition: 'all 200ms',
+              boxShadow: '0 2px 12px rgba(250,185,131,0.25), 0 1px 3px rgba(0,0,0,0.3)',
+            }}
+            onMouseEnter={(e) => {
+              (e.currentTarget as HTMLButtonElement).style.boxShadow = '0 4px 20px rgba(250,185,131,0.4)'
+              ;(e.currentTarget as HTMLButtonElement).style.transform = 'translateY(-1px)'
+            }}
+            onMouseLeave={(e) => {
+              (e.currentTarget as HTMLButtonElement).style.boxShadow = '0 2px 12px rgba(250,185,131,0.25), 0 1px 3px rgba(0,0,0,0.3)'
+              ;(e.currentTarget as HTMLButtonElement).style.transform = 'translateY(0)'
             }}
           >
-            <div
-              style={{
-                width: '30px',
-                height: '30px',
-                borderRadius: '50%',
-                background: mode === 'study'
-                  ? 'linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%)'
-                  : 'linear-gradient(135deg, #14B8A6 0%, #0D9488 100%)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: '12px',
-                fontWeight: 700,
-                color: '#fff',
-                flexShrink: 0,
-                boxShadow: mode === 'study'
-                  ? '0 0 0 2px rgba(124,58,237,0.3)'
-                  : '0 0 0 2px rgba(20,184,166,0.3)',
-              }}
-            >
-              {user.display_name.charAt(0).toUpperCase()}
-            </div>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <p style={{ fontSize: '14px', color: '#fff', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {user.display_name}
-              </p>
-            </div>
-          </div>
-        )}
-        <button
-          onClick={handleSignOut}
-          style={{
-            width: '100%',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '10px',
-            height: '40px',
-            padding: '0 10px',
-            borderRadius: '8px',
-            background: 'transparent',
-            border: 'none',
-            cursor: 'pointer',
-            color: 'rgba(255,255,255,0.35)',
-            fontSize: '14px',
-            transition: 'background 0.15s, color 0.15s',
-            boxSizing: 'border-box',
-          }}
-          onMouseEnter={(e) => {
-            (e.currentTarget as HTMLButtonElement).style.background = 'rgba(239,68,68,0.1)';
-            (e.currentTarget as HTMLButtonElement).style.color = '#F87171';
-          }}
-          onMouseLeave={(e) => {
-            (e.currentTarget as HTMLButtonElement).style.background = 'transparent';
-            (e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.35)';
-          }}
-        >
-          <LogOut size={18} style={{ flexShrink: 0 }} />
-          {sidebarOpen && <span>Sign Out</span>}
-        </button>
-      </div>
-      {/* ── Chat context menu ── */}
-      {chatCtxMenu && (
+            <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>add</span>
+            <span>New Session</span>
+          </button>
+        </div>
+
+      </aside>
+
+      {/* ── Three-dots dropdown menu (portaled) ── */}
+      {dotsMenu && createPortal(
         <>
           <div
-            onClick={() => setChatCtxMenu(null)}
-            onContextMenu={(e) => { e.preventDefault(); setChatCtxMenu(null); }}
-            style={{ position: 'fixed', inset: 0, zIndex: 30 }}
+            onClick={() => setDotsMenu(null)}
+            onContextMenu={(e) => { e.preventDefault(); setDotsMenu(null); }}
+            style={{ position: 'fixed', inset: 0, zIndex: 998 }}
           />
           <div
+            className="glass-panel"
             style={{
               position: 'fixed',
-              left: chatCtxMenu.x,
-              top: chatCtxMenu.y,
-              zIndex: 31,
-              background: 'rgba(18,18,30,0.97)',
-              border: '1px solid rgba(255,255,255,0.1)',
-              borderRadius: '8px',
-              backdropFilter: 'blur(20px)',
-              WebkitBackdropFilter: 'blur(20px)',
+              left: Math.min(dotsMenu.x - 168, window.innerWidth - 176),
+              top: dotsMenu.y + 4,
+              zIndex: 999,
+              border: '1px solid rgba(81, 68, 59, 0.15)',
+              borderRadius: 'var(--radius-lg)',
               padding: '4px',
-              minWidth: '160px',
+              minWidth: '164px',
               boxShadow: '0 8px 32px rgba(0,0,0,0.6)',
             }}
           >
             <button
-              onClick={() => {
-                setRenamingSessionId(chatCtxMenu.session.id);
-                setRenameValue(chatCtxMenu.session.title);
-                setChatCtxMenu(null);
-              }}
-              style={{ width: '100%', display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 10px', borderRadius: '5px', background: 'transparent', border: 'none', color: 'rgba(255,255,255,0.7)', fontSize: '13px', cursor: 'pointer', transition: 'background 0.1s' }}
-              onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'rgba(255,255,255,0.07)'; }}
+              onClick={() => handlePinSession(dotsMenu.session.id)}
+              style={{ width: '100%', display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 10px', borderRadius: '5px', background: 'transparent', border: 'none', color: pinnedSessions.has(dotsMenu.session.id) ? 'var(--primary)' : 'var(--on-surface-variant)', fontSize: '13px', cursor: 'pointer', transition: 'background 200ms' }}
+              onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'var(--surface-container-high)'; }}
               onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'transparent'; }}
             >
-              <Pencil size={13} />
+              <span className="material-symbols-outlined" style={{ fontSize: '13px' }}>push_pin</span>
+              {pinnedSessions.has(dotsMenu.session.id) ? 'Unpin' : 'Pin'}
+            </button>
+            <button
+              onClick={() => {
+                setRenamingSessionId(dotsMenu.session.id);
+                setRenameValue(dotsMenu.session.title);
+                setDotsMenu(null);
+              }}
+              style={{ width: '100%', display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 10px', borderRadius: '5px', background: 'transparent', border: 'none', color: 'var(--on-surface-variant)', fontSize: '13px', cursor: 'pointer', transition: 'background 200ms' }}
+              onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'var(--surface-container-high)'; }}
+              onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'transparent'; }}
+            >
+              <span className="material-symbols-outlined" style={{ fontSize: '13px' }}>edit</span>
               Rename
             </button>
             <button
               onClick={() => {
-                setDeleteTarget(chatCtxMenu.session.id);
-                setChatCtxMenu(null);
+                setDeleteTarget(dotsMenu.session.id);
+                setDotsMenu(null);
               }}
-              style={{ width: '100%', display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 10px', borderRadius: '5px', background: 'transparent', border: 'none', color: '#F87171', fontSize: '13px', cursor: 'pointer', transition: 'background 0.1s' }}
-              onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'rgba(239,68,68,0.1)'; }}
+              style={{ width: '100%', display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 10px', borderRadius: '5px', background: 'transparent', border: 'none', color: 'var(--error)', fontSize: '13px', cursor: 'pointer', transition: 'background 200ms' }}
+              onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'rgba(255,180,171,0.1)'; }}
               onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'transparent'; }}
             >
-              <Trash2 size={13} />
+              <span className="material-symbols-outlined" style={{ fontSize: '13px' }}>delete</span>
               Delete
             </button>
           </div>
-        </>
+        </>,
+        document.body
       )}
 
-      {/* ── Delete confirmation modal ── */}
-      {deleteTarget && (
-        <>
-          <div
+      {/* ── Delete confirmation modal (portaled) ── */}
+      {deleteTarget && createPortal(
+        <AnimatePresence>
+          <motion.div
+            key="overlay"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
             onClick={() => setDeleteTarget(null)}
-            style={{ position: 'fixed', inset: 0, zIndex: 40, background: 'rgba(0,0,0,0.55)' }}
+            style={{ position: 'fixed', inset: 0, zIndex: 999, background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', WebkitBackdropFilter: 'blur(4px)' }}
           />
-          <div
+          <motion.div
+            key="modal"
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.9 }}
+            transition={{ duration: 0.15, ease: 'easeOut' }}
+            className="glass-panel"
             style={{
               position: 'fixed',
               top: '50%',
               left: '50%',
               transform: 'translate(-50%, -50%)',
-              zIndex: 41,
-              background: 'rgba(13,13,24,0.98)',
-              border: '1px solid rgba(255,255,255,0.1)',
-              borderRadius: '12px',
+              zIndex: 1000,
+              border: '1px solid rgba(81, 68, 59, 0.15)',
+              borderRadius: 'var(--radius-xl)',
               padding: '24px',
+              minWidth: '280px',
               width: '300px',
-              backdropFilter: 'blur(16px)',
-              WebkitBackdropFilter: 'blur(16px)',
-              boxShadow: '0 12px 40px rgba(0,0,0,0.6)',
+              boxShadow: '0 20px 60px rgba(0,0,0,0.5)',
             }}
           >
-            <p style={{ fontSize: '15px', fontWeight: 600, color: '#fff', marginBottom: '8px' }}>
+            <p className="font-headline" style={{ fontSize: '15px', fontWeight: 600, color: 'var(--on-surface)', marginBottom: '8px' }}>
               Delete this chat?
             </p>
-            <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.45)', marginBottom: '20px' }}>
+            <p style={{ fontSize: '13px', color: 'var(--on-surface-variant)', opacity: 0.7, marginBottom: '20px' }}>
               This cannot be undone.
             </p>
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
               <button
                 onClick={() => setDeleteTarget(null)}
-                style={{ padding: '8px 16px', fontSize: '13px', color: 'rgba(255,255,255,0.5)', background: 'none', border: 'none', cursor: 'pointer' }}
+                style={{ padding: '8px 16px', fontSize: '13px', color: 'var(--on-surface-variant)', background: 'none', border: 'none', cursor: 'pointer' }}
               >
                 Cancel
               </button>
               <button
                 onClick={() => void handleDeleteSession(deleteTarget)}
-                style={{ padding: '8px 18px', fontSize: '13px', fontWeight: 600, color: '#fff', background: 'rgba(239,68,68,0.25)', border: '1px solid rgba(239,68,68,0.4)', borderRadius: '7px', cursor: 'pointer' }}
+                style={{
+                  padding: '8px 18px',
+                  fontSize: '13px',
+                  fontWeight: 600,
+                  color: 'var(--on-surface)',
+                  background: 'rgba(255,180,171,0.15)',
+                  border: '1px solid rgba(255,180,171,0.3)',
+                  borderRadius: '7px',
+                  cursor: 'pointer',
+                  transition: 'all 200ms',
+                }}
               >
                 Delete
               </button>
             </div>
-          </div>
-        </>
+          </motion.div>
+        </AnimatePresence>,
+        document.body
       )}
-    </motion.aside>
-  );
-}
-
-// ─── Reusable nav button ──────────────────────────────────────────────────────
-
-interface NavButtonProps {
-  icon: React.ReactNode;
-  label: string;
-  active: boolean;
-  activeColor?: string;
-  onClick: () => void;
-  expanded: boolean;
-}
-
-function NavButton({ icon, label, active, activeColor = 'rgba(255,255,255,0.08)', onClick, expanded }: NavButtonProps) {
-  return (
-    <button
-      onClick={onClick}
-      style={{
-        width: '100%',
-        display: 'flex',
-        alignItems: 'center',
-        gap: '10px',
-        height: '40px',
-        padding: '0 10px',
-        borderRadius: '8px',
-        background: active ? activeColor : 'transparent',
-        border: 'none',
-        cursor: 'pointer',
-        color: active ? '#fff' : 'rgba(255,255,255,0.45)',
-        fontSize: '14px',
-        fontWeight: active ? 500 : 400,
-        transition: 'background 0.15s, color 0.15s',
-        boxSizing: 'border-box',
-        textAlign: 'left',
-      }}
-      onMouseEnter={(e) => {
-        if (!active) {
-          (e.currentTarget as HTMLButtonElement).style.background = 'rgba(255,255,255,0.06)';
-          (e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.8)';
-        }
-      }}
-      onMouseLeave={(e) => {
-        if (!active) {
-          (e.currentTarget as HTMLButtonElement).style.background = active ? activeColor : 'transparent';
-          (e.currentTarget as HTMLButtonElement).style.color = active ? '#fff' : 'rgba(255,255,255,0.45)';
-        }
-      }}
-    >
-      <span style={{ flexShrink: 0, display: 'flex', alignItems: 'center' }}>{icon}</span>
-      {expanded && <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{label}</span>}
-    </button>
+    </>
   );
 }

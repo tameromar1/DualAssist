@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-secondary-fixed-variant": "#484742",
+              "on-error-container": "#ffdad6",
+              "surface-container-lowest": "#0e0e0d",
+              "on-background": "#e5e2e0",
+              "secondary": "#cac6bf",
+              "tertiary-container": "#61a1b3",
+              "background": "#131312",
+              "tertiary-fixed": "#aeecff",
+              "surface-container-high": "#2a2a29",
+              "on-secondary-container": "#b8b5ae",
+              "on-tertiary": "#003641",
+              "error-container": "#93000a",
+              "outline-variant": "#51443b",
+              "on-primary": "#4d2700",
+              "inverse-on-surface": "#31302f",
+              "on-primary-container": "#4c2600",
+              "primary-fixed": "#ffdcc2",
+              "on-surface-variant": "#d6c3b6",
+              "on-tertiary-container": "#003540",
+              "primary-fixed-dim": "#fab983",
+              "surface-container-low": "#1c1c1a",
+              "on-error": "#690005",
+              "surface-container": "#20201e",
+              "on-secondary": "#31302c",
+              "on-primary-fixed-variant": "#683c11",
+              "inverse-primary": "#845326",
+              "surface-container-highest": "#353533",
+              "surface": "#131312",
+              "surface-variant": "#353533",
+              "surface-dim": "#131312",
+              "secondary-fixed-dim": "#cac6bf",
+              "tertiary-fixed-dim": "#90d0e3",
+              "on-secondary-fixed": "#1c1c17",
+              "secondary-container": "#484742",
+              "primary": "#fab983",
+              "on-surface": "#e5e2e0",
+              "on-primary-fixed": "#2e1500",
+              "on-tertiary-fixed-variant": "#004e5d",
+              "surface-tint": "#fab983",
+              "on-tertiary-fixed": "#001f26",
+              "primary-container": "#c68b59",
+              "outline": "#9e8e82",
+              "error": "#ffb4ab",
+              "secondary-fixed": "#e6e2db",
+              "inverse-surface": "#e5e2e0",
+              "tertiary": "#90d0e3",
+              "surface-bright": "#3a3938"
+            },
+            fontFamily: {
+              "headline": ["Newsreader"],
+              "body": ["Inter"],
+              "label": ["Inter"]
+            },
+            borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+          },
+        },
+      }
+    </script>
+<style>
+      .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      }
+      .glass-panel {
+        background: rgba(53, 53, 51, 0.8);
+        backdrop-filter: blur(20px);
+      }
+      body {
+        background-color: #131312;
+        color: #e5e2e0;
+        font-family: 'Inter', sans-serif;
+      }
+    </style>
+</head>
+<body class="bg-surface selection:bg-primary-container selection:text-on-primary-container">
+<!-- SideNavBar Anchor -->
+<aside class="flex flex-col h-full py-6 px-4 fixed left-0 top-0 z-40 bg-[#1C1C1A] h-screen w-64 border-r border-[#51443B]/10">
+<div class="mb-10 px-4">
+<h2 class="font-['Newsreader'] text-lg text-[#E5E1DA] font-bold">Study Mode</h2>
+<p class="text-on-surface-variant text-xs font-label uppercase tracking-widest opacity-60">The Curated Hearth</p>
+</div>
+<nav class="flex-1 space-y-1">
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg transition-all bg-[#353533] text-[#FAB983] border-l-2 border-[#C68B59] font-semibold translate-x-1 duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="font-['Inter'] text-sm font-medium">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg transition-all text-[#D6C3B6] opacity-80 hover:bg-[#20201E] hover:opacity-100" href="#">
+<span class="material-symbols-outlined" data-icon="local_library">local_library</span>
+<span class="font-['Inter'] text-sm font-medium">Library</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg transition-all text-[#D6C3B6] opacity-80 hover:bg-[#20201E] hover:opacity-100" href="#">
+<span class="material-symbols-outlined" data-icon="style">style</span>
+<span class="font-['Inter'] text-sm font-medium">Flashcards</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg transition-all text-[#D6C3B6] opacity-80 hover:bg-[#20201E] hover:opacity-100" href="#">
+<span class="material-symbols-outlined" data-icon="quiz">quiz</span>
+<span class="font-['Inter'] text-sm font-medium">Quizzes</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg transition-all text-[#D6C3B6] opacity-80 hover:bg-[#20201E] hover:opacity-100" href="#">
+<span class="material-symbols-outlined" data-icon="edit_note">edit_note</span>
+<span class="font-['Inter'] text-sm font-medium">Notes</span>
+</a>
+</nav>
+<div class="mt-auto border-t border-outline-variant/10 pt-6">
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg transition-all text-[#D6C3B6] opacity-80 hover:bg-[#20201E] hover:opacity-100" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="font-['Inter'] text-sm font-medium">Settings</span>
+</a>
+<div class="mt-4 px-4 flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-surface-container-highest flex items-center justify-center border border-outline-variant/20 overflow-hidden">
+<img alt="User Profile" class="w-full h-full object-cover" data-alt="Minimalistic profile avatar for user Kast" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCLP5NQRVsQgZjj9duZXGvq9Ugm-rVMOSmLFv7360oMqDc_W5F1Ms9NO_d0jYwggEIcbmVWlQBZ6UjMxJwWFN9aCR_cSZ67Gc_-i2LZEPw-kLNu8ALlOimLnNQekxs6Fw58gOjXU-48lJp95hvADA4kFyjjOal-yiDdaHtUL1uqIMd52V4-V78WENL0FAadRatZ1gVUZPPGeIbRWpGY-Jgt1Jwo5B_QiTXN7ukH7CQEJeTbZTmbrInBJn8M0qQnDZRMiZNZxw_Rn34"/>
+</div>
+<div class="text-xs">
+<p class="font-medium text-on-surface">Kast</p>
+<p class="text-on-surface-variant opacity-70">Premium Scholar</p>
+</div>
+</div>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="ml-64 min-h-screen flex flex-col items-center justify-start pt-24 pb-32 px-12">
+<!-- Header Section -->
+<header class="w-full max-w-5xl mb-16 text-center">
+<h1 class="font-headline text-5xl md:text-6xl text-on-surface mb-6 leading-tight">
+                Good Evening, Kast.<br/>
+<span class="italic text-primary-container">What would you like to master today?</span>
+</h1>
+</header>
+<!-- Bento Grid Focus Area -->
+<section class="w-full max-w-6xl grid grid-cols-1 md:grid-cols-12 gap-6">
+<!-- Quiz Mode (Large) -->
+<div class="md:col-span-8 group cursor-pointer relative overflow-hidden bg-surface-container-low rounded-xl p-8 border border-outline-variant/5 hover:bg-surface-container transition-all duration-300">
+<div class="relative z-10 flex flex-col h-full justify-between">
+<div>
+<div class="flex items-center gap-2 mb-4">
+<span class="bg-primary/20 text-primary text-[10px] font-bold px-2 py-0.5 rounded tracking-widest uppercase">New</span>
+<span class="material-symbols-outlined text-primary" data-icon="quiz">quiz</span>
+</div>
+<h3 class="font-headline text-3xl mb-3 text-on-surface">Quiz Mode</h3>
+<p class="text-on-surface-variant text-lg max-w-md leading-relaxed">Test your knowledge with AI-generated assessments tailored to your current curriculum.</p>
+</div>
+<div class="mt-8 flex items-center text-primary font-medium group-hover:translate-x-2 transition-transform">
+                        Launch Assessment <span class="material-symbols-outlined ml-2" data-icon="arrow_forward">arrow_forward</span>
+</div>
+</div>
+<div class="absolute -right-12 -bottom-12 opacity-10 group-hover:opacity-20 transition-opacity">
+<span class="material-symbols-outlined text-[240px]" data-icon="lightbulb">lightbulb</span>
+</div>
+</div>
+<!-- Summarize -->
+<div class="md:col-span-4 group cursor-pointer bg-surface-container-low rounded-xl p-8 border border-outline-variant/5 hover:bg-surface-container transition-all duration-300">
+<div class="flex flex-col h-full justify-between">
+<div>
+<span class="material-symbols-outlined text-secondary mb-4 block" data-icon="auto_awesome">auto_awesome</span>
+<h3 class="font-headline text-2xl mb-2 text-on-surface">Summarize</h3>
+<p class="text-on-surface-variant text-sm leading-relaxed">Turn long lectures into concise, actionable notes and key takeaways.</p>
+</div>
+<div class="mt-6 text-on-surface-variant group-hover:text-primary transition-colors">
+<span class="material-symbols-outlined" data-icon="add_circle">add_circle</span>
+</div>
+</div>
+</div>
+<!-- Explain -->
+<div class="md:col-span-4 group cursor-pointer bg-surface-container-low rounded-xl p-8 border border-outline-variant/5 hover:bg-surface-container transition-all duration-300">
+<div class="flex flex-col h-full justify-between">
+<div>
+<span class="material-symbols-outlined text-secondary mb-4 block" data-icon="psychology">psychology</span>
+<h3 class="font-headline text-2xl mb-2 text-on-surface">Explain</h3>
+<p class="text-on-surface-variant text-sm leading-relaxed">Get simplified breakdowns of complex concepts using first-principles thinking.</p>
+</div>
+<div class="mt-6 text-on-surface-variant group-hover:text-primary transition-colors">
+<span class="material-symbols-outlined" data-icon="forum">forum</span>
+</div>
+</div>
+</div>
+<!-- Flashcards -->
+<div class="md:col-span-4 group cursor-pointer bg-surface-container-low rounded-xl p-8 border border-outline-variant/5 hover:bg-surface-container transition-all duration-300">
+<div class="flex flex-col h-full justify-between">
+<div>
+<span class="material-symbols-outlined text-secondary mb-4 block" data-icon="style">style</span>
+<h3 class="font-headline text-2xl mb-2 text-on-surface">Flashcards</h3>
+<p class="text-on-surface-variant text-sm leading-relaxed">Active recall practice for long-term retention via spaced repetition.</p>
+</div>
+<div class="mt-6 text-on-surface-variant group-hover:text-primary transition-colors">
+<span class="material-symbols-outlined" data-icon="history">history</span>
+</div>
+</div>
+</div>
+<!-- Notes (Wide Vertical/Horizontal depending on context) -->
+<div class="md:col-span-4 group cursor-pointer bg-surface-container-low rounded-xl p-8 border border-outline-variant/5 hover:bg-surface-container transition-all duration-300 relative overflow-hidden">
+<div class="flex flex-col h-full justify-between relative z-10">
+<div>
+<div class="flex items-center gap-2 mb-4">
+<span class="bg-primary/20 text-primary text-[10px] font-bold px-2 py-0.5 rounded tracking-widest uppercase">New</span>
+<span class="material-symbols-outlined text-secondary" data-icon="edit_note">edit_note</span>
+</div>
+<h3 class="font-headline text-2xl mb-2 text-on-surface">Notes</h3>
+<p class="text-on-surface-variant text-sm leading-relaxed">A visual canvas to connect ideas and build your second brain.</p>
+</div>
+<div class="mt-6 flex items-center text-on-surface-variant group-hover:text-primary transition-colors">
+<span class="material-symbols-outlined" data-icon="draw">draw</span>
+<span class="ml-2 text-xs font-label">Open Canvas</span>
+</div>
+</div>
+<!-- Subtle decorative graph lines -->
+<div class="absolute inset-0 opacity-5 pointer-events-none">
+<svg class="w-full h-full" viewbox="0 0 100 100">
+<circle cx="20" cy="20" fill="white" r="2"></circle>
+<circle cx="80" cy="40" fill="white" r="2"></circle>
+<circle cx="50" cy="70" fill="white" r="2"></circle>
+<line stroke="white" stroke-width="0.5" x1="20" x2="80" y1="20" y2="40"></line>
+<line stroke="white" stroke-width="0.5" x1="80" x2="50" y1="40" y2="70"></line>
+</svg>
+</div>
+</div>
+</section>
+<!-- Bottom AI Input Bar -->
+<div class="fixed bottom-10 left-64 right-0 flex justify-center px-12 z-50">
+<div class="w-full max-w-3xl glass-panel rounded-full p-1.5 shadow-2xl border border-outline-variant/20 flex items-center">
+<div class="flex items-center justify-center w-10 h-10 ml-2">
+<span class="material-symbols-outlined text-primary-container" data-icon="temp_preferences_custom">temp_preferences_custom</span>
+</div>
+<input class="flex-1 bg-transparent border-none focus:ring-0 text-on-surface placeholder:text-on-surface-variant/40 text-sm px-4" placeholder="Ask DualAssist to create a summary, quiz, or explain a topic..." type="text"/>
+<button class="bg-gradient-to-br from-primary to-primary-container text-on-primary w-10 h-10 rounded-full flex items-center justify-center transition-transform active:scale-90 hover:shadow-lg hover:shadow-primary/20">
+<span class="material-symbols-outlined" data-icon="north">north</span>
+</button>
+</div>
+</div>
+</main>
+<!-- Visual Polish: Soft Glows -->
+<div class="fixed -top-24 -left-24 w-96 h-96 bg-primary/5 rounded-full blur-[120px] pointer-events-none"></div>
+<div class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-primary/2 rounded-full blur-[160px] pointer-events-none"></div>
+</body></html>

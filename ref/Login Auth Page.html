@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>DualAssist | Studio Login</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&amp;family=Inter:wght@300;400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              colors: {
+                "on-background": "#e5e2e0",
+                "background": "#131312",
+                "on-primary-fixed-variant": "#683c11",
+                "tertiary-fixed-dim": "#90d0e3",
+                "primary-fixed": "#ffdcc2",
+                "primary-container": "#c68b59",
+                "tertiary": "#90d0e3",
+                "surface-container-highest": "#353533",
+                "surface-container-high": "#2a2a29",
+                "surface-container-lowest": "#0e0e0d",
+                "on-secondary-fixed-variant": "#484742",
+                "secondary": "#cac6bf",
+                "on-surface-variant": "#d6c3b6",
+                "error": "#ffb4ab",
+                "primary": "#fab983",
+                "on-secondary-container": "#b8b5ae",
+                "surface-container": "#20201e",
+                "surface": "#131312",
+                "primary-fixed-dim": "#fab983",
+                "inverse-on-surface": "#31302f",
+                "on-tertiary-fixed": "#001f26",
+                "tertiary-container": "#61a1b3",
+                "on-tertiary-fixed-variant": "#004e5d",
+                "surface-bright": "#3a3938",
+                "tertiary-fixed": "#aeecff",
+                "surface-dim": "#131312",
+                "on-primary": "#4d2700",
+                "on-secondary-fixed": "#1c1c17",
+                "surface-variant": "#353533",
+                "on-tertiary-container": "#003540",
+                "on-secondary": "#31302c",
+                "on-error": "#690005",
+                "outline": "#9e8e82",
+                "surface-container-low": "#1c1c1a",
+                "error-container": "#93000a",
+                "inverse-primary": "#845326",
+                "secondary-fixed-dim": "#cac6bf",
+                "surface-tint": "#fab983",
+                "on-error-container": "#ffdad6",
+                "on-tertiary": "#003641",
+                "on-primary-container": "#4c2600",
+                "inverse-surface": "#e5e2e0",
+                "on-surface": "#e5e2e0",
+                "secondary-fixed": "#e6e2db",
+                "secondary-container": "#484742",
+                "outline-variant": "#51443b",
+                "on-primary-fixed": "#2e1500"
+              },
+              fontFamily: {
+                "headline": ["Newsreader", "serif"],
+                "body": ["Inter", "sans-serif"],
+                "label": ["Inter", "sans-serif"]
+              },
+              borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+            },
+          },
+        }
+      </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+        }
+        .smooth-shadow {
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+        }
+        .glass-panel {
+            background: rgba(28, 28, 26, 0.7);
+            backdrop-filter: blur(20px);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body min-h-screen selection:bg-primary/30 relative overflow-hidden flex flex-col">
+<!-- Subtle Background Glows (Matching Study Mode/Homepage) -->
+<div class="fixed -top-24 -left-24 w-96 h-96 bg-primary/5 rounded-full blur-[120px] pointer-events-none"></div>
+<div class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-primary/2 rounded-full blur-[160px] pointer-events-none"></div>
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-[0.03] pointer-events-none select-none">
+<h1 class="text-[20vw] font-headline italic tracking-tighter whitespace-nowrap">DualAssist Atelier</h1>
+</div>
+<main class="flex-grow flex items-center justify-center p-6 relative z-10">
+<div class="w-full max-w-md">
+<!-- Branding Header -->
+<div class="text-center mb-10">
+<div class="inline-block mb-4">
+<span class="text-4xl font-headline italic tracking-[0.2em] text-primary">DualAssist</span>
+<div class="h-px w-full bg-outline-variant/20 mt-2"></div>
+</div>
+<p class="font-label uppercase tracking-[0.3em] text-[10px] text-on-surface-variant/60">Est. 1934 Atelier Service</p>
+</div>
+<!-- Login Form Container -->
+<div class="glass-panel p-10 rounded-xl border border-outline-variant/10 smooth-shadow relative group">
+<!-- Decorative Subtle Corners -->
+<div class="absolute top-3 left-3 w-3 h-3 border-t border-l border-outline-variant/10"></div>
+<div class="absolute bottom-3 right-3 w-3 h-3 border-b border-r border-outline-variant/10"></div>
+<div class="space-y-8">
+<header>
+<h2 class="text-2xl font-headline italic text-on-background mb-1">Welcome back, Specialist.</h2>
+<p class="text-sm text-on-surface-variant/70 font-light">Please authenticate your station access.</p>
+</header>
+<form class="space-y-6">
+<div class="space-y-2">
+<label class="font-label uppercase tracking-widest text-[10px] text-primary" for="identifier">Registry Identifier</label>
+<div class="relative">
+<input class="w-full bg-surface-container-low border border-outline-variant/5 rounded-lg py-3 px-4 text-on-background placeholder:text-on-surface-variant/30 focus:ring-1 focus:ring-primary/40 focus:border-primary/40 transition-all text-sm" id="identifier" placeholder="specialist@dualassist.com" type="text"/>
+</div>
+</div>
+<div class="space-y-2">
+<div class="flex justify-between items-center">
+<label class="font-label uppercase tracking-widest text-[10px] text-primary" for="secret">Pass-Key</label>
+<a class="text-[10px] uppercase tracking-widest text-on-surface-variant/60 hover:text-primary transition-colors" href="#">Forgot Key?</a>
+</div>
+<div class="relative">
+<input class="w-full bg-surface-container-low border border-outline-variant/5 rounded-lg py-3 px-4 text-on-background placeholder:text-on-surface-variant/30 focus:ring-1 focus:ring-primary/40 focus:border-primary/40 transition-all text-sm" id="secret" placeholder="••••••••" type="password"/>
+</div>
+</div>
+<div class="pt-4">
+<button class="w-full bg-gradient-to-br from-primary to-primary-container text-on-primary font-headline italic text-lg py-4 rounded-lg shadow-lg hover:brightness-105 active:scale-[0.98] transition-all flex items-center justify-center gap-3" type="submit">
+<span>Sign In</span>
+<span class="material-symbols-outlined text-lg" style="font-variation-settings: 'FILL' 1;">shield_lock</span>
+</button>
+</div>
+</form>
+<footer class="pt-6 text-center border-t border-outline-variant/5">
+<p class="text-xs text-on-surface-variant/70 font-light">
+                            New to the Atelier? 
+                            <a class="text-primary font-medium hover:underline underline-offset-4 ml-1 transition-all" href="#">Create an account</a>
+</p>
+</footer>
+</div>
+</div>
+<!-- Footer Meta -->
+<div class="mt-12 flex flex-col items-center gap-4">
+<div class="flex items-center gap-6">
+<a class="font-label uppercase tracking-[0.2em] text-[9px] text-on-surface-variant/60 hover:text-on-background transition-colors" href="#">Security Protocol</a>
+<span class="w-0.5 h-0.5 rounded-full bg-outline-variant/30"></span>
+<a class="font-label uppercase tracking-[0.2em] text-[9px] text-on-surface-variant/60 hover:text-on-background transition-colors" href="#">Privacy Charter</a>
+</div>
+<p class="font-label uppercase tracking-[0.2em] text-[9px] text-on-surface-variant/40">© 1934 DualAssist Atelier. All Rights Reserved.</p>
+</div>
+</div>
+</main>
+<!-- Side Decoration (Refined) -->
+<aside class="hidden xl:block absolute right-12 top-1/2 -translate-y-1/2 w-px h-64 bg-gradient-to-b from-transparent via-outline-variant/20 to-transparent">
+<div class="absolute top-0 -left-1.5 p-1 bg-background">
+<span class="material-symbols-outlined text-outline-variant/40 text-sm">architecture</span>
+</div>
+</aside>
+</body></html>

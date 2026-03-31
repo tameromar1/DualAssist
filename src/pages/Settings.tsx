@@ -1,16 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-  ArrowLeft,
-  SlidersHorizontal,
-  BookOpen,
-  Code2,
-  Save,
-  RotateCcw,
-  Loader2,
-  CheckCheck,
-} from 'lucide-react';
 import { useAppStore } from '../store/appStore';
 import { useAgentConfigStore, DEFAULT_STUDY_PROMPT, DEFAULT_CODE_PROMPT } from '../store/agentConfigStore';
 import { toast } from '../store/toastStore';
@@ -118,8 +108,8 @@ export default function Settings() {
     <div
       style={{
         minHeight: '100vh',
-        background: '#0A0A0F',
-        color: '#fff',
+        background: 'var(--background)',
+        color: 'var(--on-surface)',
         display: 'flex',
         flexDirection: 'column',
       }}
@@ -131,7 +121,7 @@ export default function Settings() {
           alignItems: 'center',
           gap: '16px',
           padding: '20px 32px',
-          borderBottom: '1px solid rgba(255,255,255,0.06)',
+          borderBottom: '1px solid rgba(81,68,59,0.15)',
           flexShrink: 0,
         }}
       >
@@ -144,7 +134,7 @@ export default function Settings() {
             padding: '8px 14px',
             borderRadius: '8px',
             background: 'rgba(255,255,255,0.04)',
-            border: '1px solid rgba(255,255,255,0.08)',
+            border: '1px solid rgba(81,68,59,0.15)',
             color: 'rgba(255,255,255,0.6)',
             fontSize: '13px',
             cursor: 'pointer',
@@ -152,21 +142,21 @@ export default function Settings() {
           }}
           onMouseEnter={(e) => {
             (e.currentTarget as HTMLButtonElement).style.background = 'rgba(255,255,255,0.08)';
-            (e.currentTarget as HTMLButtonElement).style.color = '#fff';
+            (e.currentTarget as HTMLButtonElement).style.color = 'var(--on-surface)';
           }}
           onMouseLeave={(e) => {
             (e.currentTarget as HTMLButtonElement).style.background = 'rgba(255,255,255,0.04)';
             (e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.6)';
           }}
         >
-          <ArrowLeft size={14} />
+          <span className="material-symbols-outlined" style={{fontSize:'14px'}}>arrow_back</span>
           Back
         </button>
         <div style={{ flex: 1 }} />
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <SlidersHorizontal size={20} color="#7C3AED" />
+          <span className="material-symbols-outlined" style={{fontSize:'20px',color:'var(--primary)'}}>tune</span>
           <div>
-            <h1 style={{ fontSize: '18px', fontWeight: 700, margin: 0 }}>Agent Settings</h1>
+            <h1 className="font-headline" style={{ fontSize: '18px', fontWeight: 700, margin: 0, fontStyle: 'italic' }}>Agent Settings</h1>
             <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.35)', margin: 0 }}>
               Customize how each AI agent behaves and responds to you
             </p>
@@ -200,9 +190,9 @@ export default function Settings() {
             maxWidth: '580px',
             minWidth: '380px',
             borderRadius: '16px',
-            background: 'rgba(13,13,24,0.85)',
+            background: 'var(--surface-container-low)',
             backdropFilter: 'blur(20px)',
-            border: '1px solid rgba(124,58,237,0.15)',
+            border: '1px solid rgba(250,185,131,0.15)',
             overflow: 'hidden',
           }}
         >
@@ -210,7 +200,7 @@ export default function Settings() {
           <div
             style={{
               padding: '20px 24px',
-              borderBottom: '1px solid rgba(255,255,255,0.06)',
+              borderBottom: '1px solid rgba(81,68,59,0.15)',
               display: 'flex',
               alignItems: 'center',
               gap: '12px',
@@ -221,14 +211,14 @@ export default function Settings() {
                 width: '36px',
                 height: '36px',
                 borderRadius: '10px',
-                background: 'rgba(124,58,237,0.15)',
-                border: '1px solid rgba(124,58,237,0.3)',
+                background: 'rgba(250,185,131,0.15)',
+                border: '1px solid rgba(250,185,131,0.3)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
             >
-              <BookOpen size={18} color="#A78BFA" />
+              <span className="material-symbols-outlined" style={{fontSize:'18px',color:'var(--primary)'}}>auto_stories</span>
             </div>
             <div style={{ flex: 1 }}>
               <h3 style={{ fontSize: '15px', fontWeight: 600, margin: 0 }}>Study Agent</h3>
@@ -242,8 +232,8 @@ export default function Settings() {
                 fontWeight: 600,
                 padding: '3px 8px',
                 borderRadius: '4px',
-                background: 'rgba(124,58,237,0.15)',
-                color: '#A78BFA',
+                background: 'rgba(250,185,131,0.15)',
+                color: 'var(--primary)',
                 textTransform: 'uppercase',
                 letterSpacing: '0.04em',
               }}
@@ -291,7 +281,7 @@ export default function Settings() {
                   padding: '14px 16px',
                   borderRadius: '10px',
                   background: 'rgba(255,255,255,0.04)',
-                  border: '1px solid rgba(255,255,255,0.08)',
+                  border: '1px solid rgba(81,68,59,0.15)',
                   color: 'rgba(255,255,255,0.85)',
                   fontSize: '12px',
                   fontFamily: "'JetBrains Mono', 'Fira Code', monospace",
@@ -302,10 +292,10 @@ export default function Settings() {
                   transition: 'border-color 0.2s',
                 }}
                 onFocus={(e) => {
-                  e.currentTarget.style.borderColor = 'rgba(124,58,237,0.5)';
+                  e.currentTarget.style.borderColor = 'rgba(250,185,131,0.5)';
                 }}
                 onBlur={(e) => {
-                  e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)';
+                  e.currentTarget.style.borderColor = 'rgba(81,68,59,0.15)';
                 }}
               />
               {studyPrompt.length > 0 && (
@@ -343,7 +333,7 @@ export default function Settings() {
               alignItems: 'center',
               justifyContent: 'space-between',
               padding: '14px 24px',
-              borderTop: '1px solid rgba(255,255,255,0.06)',
+              borderTop: '1px solid rgba(81,68,59,0.15)',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -356,7 +346,7 @@ export default function Settings() {
                   fontWeight: 500,
                   color: 'rgba(255,255,255,0.45)',
                   background: 'none',
-                  border: '1px solid rgba(255,255,255,0.1)',
+                  border: '1px solid rgba(81,68,59,0.2)',
                   cursor: 'pointer',
                   transition: 'all 0.15s',
                   display: 'flex',
@@ -372,7 +362,7 @@ export default function Settings() {
                   (e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.45)';
                 }}
               >
-                <RotateCcw size={12} />
+                <span className="material-symbols-outlined" style={{fontSize:'12px'}}>restart_alt</span>
                 Reset to Default
               </button>
               {lastSaved && (
@@ -394,7 +384,7 @@ export default function Settings() {
                 borderRadius: '8px',
                 fontSize: '13px',
                 fontWeight: 600,
-                color: '#fff',
+                color: 'var(--on-surface)',
                 border: 'none',
                 cursor: studySaveState === 'saving' ? 'default' : 'pointer',
                 background:
@@ -402,15 +392,15 @@ export default function Settings() {
                     ? 'linear-gradient(135deg, #16A34A, #15803D)'
                     : studySaveState === 'error'
                       ? 'linear-gradient(135deg, #DC2626, #B91C1C)'
-                      : 'linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%)',
+                      : 'linear-gradient(135deg, #fab983 0%, #c68b59 100%)',
                 opacity: studySaveState === 'saving' ? 0.7 : 1,
                 transition: 'opacity 0.15s',
               }}
             >
-              {studySaveState === 'saving' && <Loader2 size={13} style={{ animation: 'spin 1s linear infinite' }} />}
-              {studySaveState === 'saved' && <CheckCheck size={13} />}
-              {studySaveState === 'idle' && <Save size={13} />}
-              {studySaveState === 'error' && <Save size={13} />}
+              {studySaveState === 'saving' && <span className="material-symbols-outlined" style={{fontSize:'13px',animation:'spin 1s linear infinite'}}>progress_activity</span>}
+              {studySaveState === 'saved' && <span className="material-symbols-outlined" style={{fontSize:'13px'}}>done_all</span>}
+              {studySaveState === 'idle' && <span className="material-symbols-outlined" style={{fontSize:'13px'}}>save</span>}
+              {studySaveState === 'error' && <span className="material-symbols-outlined" style={{fontSize:'13px'}}>save</span>}
               {studySaveState === 'saving'
                 ? 'Saving...'
                 : studySaveState === 'saved'
@@ -432,9 +422,9 @@ export default function Settings() {
             maxWidth: '580px',
             minWidth: '380px',
             borderRadius: '16px',
-            background: 'rgba(13,13,24,0.85)',
+            background: 'var(--surface-container-low)',
             backdropFilter: 'blur(20px)',
-            border: '1px solid rgba(20,184,166,0.15)',
+            border: '1px solid rgba(144,208,227,0.15)',
             overflow: 'hidden',
           }}
         >
@@ -442,7 +432,7 @@ export default function Settings() {
           <div
             style={{
               padding: '20px 24px',
-              borderBottom: '1px solid rgba(255,255,255,0.06)',
+              borderBottom: '1px solid rgba(81,68,59,0.15)',
               display: 'flex',
               alignItems: 'center',
               gap: '12px',
@@ -453,14 +443,14 @@ export default function Settings() {
                 width: '36px',
                 height: '36px',
                 borderRadius: '10px',
-                background: 'rgba(20,184,166,0.15)',
-                border: '1px solid rgba(20,184,166,0.3)',
+                background: 'rgba(144,208,227,0.15)',
+                border: '1px solid rgba(144,208,227,0.3)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
             >
-              <Code2 size={18} color="#2DD4BF" />
+              <span className="material-symbols-outlined" style={{fontSize:'18px',color:'var(--tertiary)'}}>code</span>
             </div>
             <div style={{ flex: 1 }}>
               <h3 style={{ fontSize: '15px', fontWeight: 600, margin: 0 }}>Code Agent</h3>
@@ -474,8 +464,8 @@ export default function Settings() {
                 fontWeight: 600,
                 padding: '3px 8px',
                 borderRadius: '4px',
-                background: 'rgba(20,184,166,0.15)',
-                color: '#2DD4BF',
+                background: 'rgba(144,208,227,0.15)',
+                color: 'var(--tertiary)',
                 textTransform: 'uppercase',
                 letterSpacing: '0.04em',
               }}
@@ -523,7 +513,7 @@ export default function Settings() {
                   padding: '14px 16px',
                   borderRadius: '10px',
                   background: 'rgba(255,255,255,0.04)',
-                  border: '1px solid rgba(255,255,255,0.08)',
+                  border: '1px solid rgba(81,68,59,0.15)',
                   color: 'rgba(255,255,255,0.85)',
                   fontSize: '12px',
                   fontFamily: "'JetBrains Mono', 'Fira Code', monospace",
@@ -534,10 +524,10 @@ export default function Settings() {
                   transition: 'border-color 0.2s',
                 }}
                 onFocus={(e) => {
-                  e.currentTarget.style.borderColor = 'rgba(20,184,166,0.5)';
+                  e.currentTarget.style.borderColor = 'rgba(144,208,227,0.5)';
                 }}
                 onBlur={(e) => {
-                  e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)';
+                  e.currentTarget.style.borderColor = 'rgba(81,68,59,0.15)';
                 }}
               />
               {codePrompt.length > 0 && (
@@ -575,7 +565,7 @@ export default function Settings() {
               alignItems: 'center',
               justifyContent: 'space-between',
               padding: '14px 24px',
-              borderTop: '1px solid rgba(255,255,255,0.06)',
+              borderTop: '1px solid rgba(81,68,59,0.15)',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -588,7 +578,7 @@ export default function Settings() {
                   fontWeight: 500,
                   color: 'rgba(255,255,255,0.45)',
                   background: 'none',
-                  border: '1px solid rgba(255,255,255,0.1)',
+                  border: '1px solid rgba(81,68,59,0.2)',
                   cursor: 'pointer',
                   transition: 'all 0.15s',
                   display: 'flex',
@@ -604,7 +594,7 @@ export default function Settings() {
                   (e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.45)';
                 }}
               >
-                <RotateCcw size={12} />
+                <span className="material-symbols-outlined" style={{fontSize:'12px'}}>restart_alt</span>
                 Reset to Default
               </button>
               {lastSaved && (
@@ -626,7 +616,7 @@ export default function Settings() {
                 borderRadius: '8px',
                 fontSize: '13px',
                 fontWeight: 600,
-                color: '#fff',
+                color: 'var(--on-surface)',
                 border: 'none',
                 cursor: codeSaveState === 'saving' ? 'default' : 'pointer',
                 background:
@@ -634,15 +624,15 @@ export default function Settings() {
                     ? 'linear-gradient(135deg, #16A34A, #15803D)'
                     : codeSaveState === 'error'
                       ? 'linear-gradient(135deg, #DC2626, #B91C1C)'
-                      : 'linear-gradient(135deg, #14B8A6 0%, #0D9488 100%)',
+                      : 'linear-gradient(135deg, #90d0e3 0%, #61a1b3 100%)',
                 opacity: codeSaveState === 'saving' ? 0.7 : 1,
                 transition: 'opacity 0.15s',
               }}
             >
-              {codeSaveState === 'saving' && <Loader2 size={13} style={{ animation: 'spin 1s linear infinite' }} />}
-              {codeSaveState === 'saved' && <CheckCheck size={13} />}
-              {codeSaveState === 'idle' && <Save size={13} />}
-              {codeSaveState === 'error' && <Save size={13} />}
+              {codeSaveState === 'saving' && <span className="material-symbols-outlined" style={{fontSize:'13px',animation:'spin 1s linear infinite'}}>progress_activity</span>}
+              {codeSaveState === 'saved' && <span className="material-symbols-outlined" style={{fontSize:'13px'}}>done_all</span>}
+              {codeSaveState === 'idle' && <span className="material-symbols-outlined" style={{fontSize:'13px'}}>save</span>}
+              {codeSaveState === 'error' && <span className="material-symbols-outlined" style={{fontSize:'13px'}}>save</span>}
               {codeSaveState === 'saving'
                 ? 'Saving...'
                 : codeSaveState === 'saved'
@@ -678,14 +668,14 @@ export default function Settings() {
                   width: '360px',
                   padding: '24px',
                   borderRadius: '12px',
-                  background: 'rgba(13,13,24,0.97)',
-                  border: '1px solid rgba(255,255,255,0.1)',
+                  background: 'var(--surface-container-low)',
+                  border: '1px solid rgba(81,68,59,0.15)',
                   backdropFilter: 'blur(16px)',
                   WebkitBackdropFilter: 'blur(16px)',
                   boxShadow: '0 12px 40px rgba(0,0,0,0.6)',
                 }}
               >
-                <p style={{ fontSize: '15px', fontWeight: 600, color: '#fff', marginBottom: '8px' }}>
+                <p style={{ fontSize: '15px', fontWeight: 600, color: 'var(--on-surface)', marginBottom: '8px' }}>
                   Reset to default prompt?
                 </p>
                 <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.45)', marginBottom: '20px' }}>
@@ -711,9 +701,9 @@ export default function Settings() {
                       padding: '8px 18px',
                       fontSize: '13px',
                       fontWeight: 600,
-                      color: '#fff',
-                      background: 'rgba(124,58,237,0.3)',
-                      border: '1px solid rgba(124,58,237,0.5)',
+                      color: 'var(--on-surface)',
+                      background: 'rgba(250,185,131,0.3)',
+                      border: '1px solid rgba(250,185,131,0.5)',
                       borderRadius: '7px',
                       cursor: 'pointer',
                     }}
@@ -749,14 +739,14 @@ export default function Settings() {
                   width: '360px',
                   padding: '24px',
                   borderRadius: '12px',
-                  background: 'rgba(13,13,24,0.97)',
-                  border: '1px solid rgba(255,255,255,0.1)',
+                  background: 'var(--surface-container-low)',
+                  border: '1px solid rgba(81,68,59,0.15)',
                   backdropFilter: 'blur(16px)',
                   WebkitBackdropFilter: 'blur(16px)',
                   boxShadow: '0 12px 40px rgba(0,0,0,0.6)',
                 }}
               >
-                <p style={{ fontSize: '15px', fontWeight: 600, color: '#fff', marginBottom: '8px' }}>
+                <p style={{ fontSize: '15px', fontWeight: 600, color: 'var(--on-surface)', marginBottom: '8px' }}>
                   Reset to default prompt?
                 </p>
                 <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.45)', marginBottom: '20px' }}>
@@ -782,9 +772,9 @@ export default function Settings() {
                       padding: '8px 18px',
                       fontSize: '13px',
                       fontWeight: 600,
-                      color: '#fff',
-                      background: 'rgba(20,184,166,0.3)',
-                      border: '1px solid rgba(20,184,166,0.5)',
+                      color: 'var(--on-surface)',
+                      background: 'rgba(144,208,227,0.3)',
+                      border: '1px solid rgba(144,208,227,0.5)',
                       borderRadius: '7px',
                       cursor: 'pointer',
                     }}

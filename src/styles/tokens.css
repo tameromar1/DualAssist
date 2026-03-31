@@ -1,0 +1,128 @@
+/* ============================================
+   The Curated Hearth — Design Tokens
+   From DESIGN.md specification
+   ============================================ */
+
+:root {
+  /* ── Surfaces ── */
+  --surface: #131312;
+  --surface-dim: #131312;
+  --surface-bright: #3a3938;
+  --surface-container-lowest: #0e0e0d;
+  --surface-container-low: #1c1c1a;
+  --surface-container: #20201e;
+  --surface-container-high: #2a2a29;
+  --surface-container-highest: #353533;
+  --surface-variant: #353533;
+
+  /* ── On Surfaces ── */
+  --on-surface: #e5e2e0;
+  --on-surface-variant: #d6c3b6;
+  --on-background: #e5e2e0;
+  --background: #131312;
+
+  /* ── Primary (Warm Sand) ── */
+  --primary: #fab983;
+  --primary-container: #c68b59;
+  --primary-fixed: #ffdcc2;
+  --primary-fixed-dim: #fab983;
+  --on-primary: #4d2700;
+  --on-primary-container: #4c2600;
+  --on-primary-fixed: #2e1500;
+
+  /* ── Secondary ── */
+  --secondary: #cac6bf;
+  --secondary-container: #484742;
+  --on-secondary: #31302c;
+  --on-secondary-container: #b8b5ae;
+
+  /* ── Tertiary (Cool Teal) ── */
+  --tertiary: #90d0e3;
+  --tertiary-container: #61a1b3;
+  --on-tertiary: #003641;
+  --on-tertiary-container: #003540;
+
+  /* ── Outline ── */
+  --outline: #9e8e82;
+  --outline-variant: #51443b;
+
+  /* ── Error ── */
+  --error: #ffb4ab;
+  --error-container: #93000a;
+  --on-error: #690005;
+  --on-error-container: #ffdad6;
+
+  /* ── Typography ── */
+  --font-headline: 'Newsreader', serif;
+  --font-body: 'Public Sans', sans-serif;
+  --font-label: 'Public Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  /* ── Radius ── */
+  --radius-sm: 2px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-full: 9999px;
+
+  /* ── Transitions ── */
+  --transition: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+html.light {
+  --background: #EDDAC5;
+  --surface: #EDDAC5;
+  --surface-dim: #DCC2A6;
+  --surface-bright: #F3E4D2;
+  --surface-container-lowest: #F8EFE4;
+  --surface-container-low: #D9C2A5;
+  --surface-container: #F8EFE4;
+  --surface-container-high: #EFE0CB;
+  --surface-container-highest: #E8D5B8;
+  --surface-variant: #D9C2A5;
+  --on-surface: #1E1A16;
+  --on-surface-variant: #4A3B2C;
+  --on-background: #1E1A16;
+  --primary: #A56A3A;
+  --primary-container: #9F744B;
+  --primary-fixed: #E7D2B8;
+  --primary-fixed-dim: #A56A3A;
+  --on-primary: #FFFFFF;
+  --on-primary-container: #FFFFFF;
+  --on-primary-fixed: #1E1A16;
+  --secondary: #6B5E4F;
+  --secondary-container: #E7D2B8;
+  --on-secondary: #FFFFFF;
+  --on-secondary-container: #5F5245;
+  --tertiary: #2a7a8a;
+  --tertiary-container: #c0e0e8;
+  --on-tertiary: #FFFFFF;
+  --on-tertiary-container: #003540;
+  --outline: #8C6E52;
+  --outline-variant: #C4A882;
+  --error: #ba1a1a;
+  --error-container: #ffdad6;
+  --on-error: #FFFFFF;
+  --on-error-container: #690005;
+
+  /* Light mode specific extras */
+  --canvas-bg: #EDDAC5;
+  --canvas-grid: #B8966E;
+  --sidebar-bg: #D9C2A5;
+  --card-bg: #F8EFE4;
+  --card-border: #C4A882;
+  --input-bg: #F8EFE4;
+  --input-border: #C4A882;
+  --input-focus: #A56A3A;
+  --border-primary: #C4A882;
+  --border-soft: #E7D2B8;
+  --divider: #DCC2A6;
+  --text-primary: #1E1A16;
+  --text-secondary: #4A3B2C;
+  --text-muted: #7A6248;
+  --text-accent: #A56A3A;
+  --accent-primary: #A56A3A;
+  --accent-hover: #8A5A30;
+  --accent-soft: #E7D2B8;
+}

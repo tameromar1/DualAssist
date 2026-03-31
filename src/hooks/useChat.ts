@@ -184,13 +184,18 @@ export function useChat() {
       }
 
       // Add user message to UI immediately
+      // For images: use base64 data URL as fallback when Supabase upload failed
+      const localPreviewUrl =
+        !fileUrl && processedFile?.base64Data && processedFile.type === 'image'
+          ? `data:${processedFile.mimeType};base64,${processedFile.base64Data}`
+          : null;
       const tempUserMsg: Message = {
         id: crypto.randomUUID(),
         session_id: sessionId,
         role: 'user',
         content: displayContent,
-        file_url: fileUrl ?? null,
-        file_type: fileType ?? null,
+        file_url: fileUrl ?? localPreviewUrl ?? null,
+        file_type: fileType ?? (localPreviewUrl ? processedFile!.mimeType : null),
         created_at: new Date().toISOString(),
       };
       addMessage(tempUserMsg);
