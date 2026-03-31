@@ -71,7 +71,7 @@ export function NoteNode({ id, data, selected }: NodeProps) {
             </svg>
             Note
           </div>
-          {data.noteId && (
+          {!!data.noteId && (
             <button
               onMouseDown={e => { e.stopPropagation(); setActiveNote(data.noteId as string) }}
               title="Open in notes editor"

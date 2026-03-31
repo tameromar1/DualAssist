@@ -11,7 +11,8 @@ import {
   type Connection,
   type NodeTypes,
   type Viewport,
-  type Node,
+  type Node as FlowNode,
+  type Edge,
 } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 import { NoteNode } from './nodes/NoteNode'
@@ -40,8 +41,8 @@ const EDGE_TYPES = { custom: CustomEdge }
 // ─── The inner component — has access to useReactFlow() ────────────────────
 function CanvasInner() {
   const { screenToFlowPosition, zoomIn, zoomOut, fitView, getZoom } = useReactFlow()
-  const [nodes, setNodes, onNodesChange] = useNodesState([])
-  const [edges, setEdges, onEdgesChange] = useEdgesState([])
+  const [nodes, setNodes, onNodesChange] = useNodesState<FlowNode>([])
+  const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([])
   const [showMenu, setShowMenu] = useState(false)
   const [nodeCount, setNodeCount] = useState(0)
   const [zoomLevel, setZoomLevel] = useState(100)
@@ -294,7 +295,7 @@ function CanvasInner() {
   )
 
   // ── Save node position after drag — direct DB write, no debounce-only ──────
-  const onNodeDragStop = useCallback(async (_event: React.MouseEvent, node: Node) => {
+  const onNodeDragStop = useCallback(async (_event: React.MouseEvent, node: FlowNode) => {
     const isRealId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(node.id)
     if (!isRealId) return
     console.log('[canvas] drag stop saving position:', node.id, node.position)
